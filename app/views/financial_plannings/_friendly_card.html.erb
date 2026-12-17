@@ -1,0 +1,32 @@
+<section class="<%= planning_card_classes %>" aria-labelledby="friendly-heading">
+  <h2 id="friendly-heading" class="text-lg font-semibold mb-1">Amistosos da 1ª hora</h2>
+  <p class="text-sm text-neutral-600 mb-3">
+    O valor entra no caixa geral. 6v6 com 12 jogadores a <%= brl(setting.friendly_fee) %> rende
+    <%= brl(FinancialPlanning.friendly_game_revenue(setting, players_per_team: 6)) %> por jogo.
+  </p>
+  <%= form_with model: form, scope: :friendly_income, url: friendly_incomes_path, class: "grid grid-cols-3 gap-2 items-end" do |f| %>
+    <label class="grid gap-1 text-xs">
+      <span>Data</span>
+      <%= f.date_field :date, class: planning_input_classes %>
+    </label>
+    <label class="grid gap-1 text-xs">
+      <span>Jogadores</span>
+      <%= f.number_field :players, min: 1, required: true, class: planning_input_classes %>
+    </label>
+    <label class="grid gap-1 text-xs">
+      <span>R$ por jogador</span>
+      <%= f.number_field :fee, value: money_input_value(f.object.fee), min: 0, step: "0.01", class: planning_input_classes %>
+    </label>
+    <%= f.submit "Lançar amistoso", class: "#{button_classes(size: :sm)} col-span-3" %>
+  <% end %>
+  <% if recent.any? %>
+    <ul class="mt-3 text-sm divide-y divide-neutral-100">
+      <% recent.each do |income| %>
+        <li class="flex justify-between py-1">
+          <span><%= l(income.date, format: "%d/%m/%Y") %></span>
+          <span class="font-semibold"><%= brl(income.unit_value) %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

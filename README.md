@@ -9,6 +9,8 @@ Pickup Game Manager is a Rails 8 application that tracks pickup matches, athlete
 - Record incomes and expenses using shared transaction categories for consistent reporting.
 - Visualize revenue, cost, and profit over time through the `/dashboard` view.
 - Estimate the equilibrium point for any combination of income and expense categories.
+- Plan the pelada at `/planejamento`: current cash, pessimistic/realistic/optimistic projections from the last six months of attendance, monthly rent break even, and one-click friendly game income.
+- Simulate quarterly events: budget planned costs (referee, barbecue, goalkeepers, prize, plus custom lines such as drinks, food, shows, or vests), see how many mensalistas and diaristas are needed, and try registration discounts against each cash scenario.
 
 ## Tech Stack
 
@@ -63,6 +65,9 @@ Pickup Game Manager is a Rails 8 application that tracks pickup matches, athlete
 - `Match` links to many athletes and tracks payments by transaction category.
 - `Income` and `Expense` entries rely on shared `TransactionCategory` definitions.
 - `FinancialSummary` aggregates cashflow over custom date ranges, while `EquilibriumPoint` calculates the break even threshold.
+- `FinancialSetting` stores the planning parameters (rent, fees, event defaults) and maps which categories mean mensalidade, diária, and amistoso.
+- `PlannedEvent` owns `PlannedEventCost` lines. Planned costs never touch the real cash; actual spending is still recorded as `Expense`.
+- `FinancialPlanning::CurrentCash` sums paid payments plus incomes minus expenses, and `FinancialPlanning::AttendanceProjection` derives the scenarios from paid monthly and daily payments.
 
 ## Deployment Notes
 

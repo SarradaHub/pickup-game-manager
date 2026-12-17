@@ -1,0 +1,38 @@
+<section class="<%= planning_card_classes %>" aria-labelledby="discount-heading">
+  <h2 id="discount-heading" class="text-lg font-semibold mb-1">Simular desconto</h2>
+  <p class="text-sm text-neutral-600 mb-3">Escolha a inscrição do mensalista e veja quanto o diarista precisa pagar em cada caixa.</p>
+  <%= form_with url: planned_event_path(event), method: :get, data: { controller: "planning", turbo_frame: "event_budget" },
+                class: "flex flex-wrap items-end gap-3 mb-3" do %>
+    <label class="grid gap-1 text-sm">
+      <span>Inscrição do mensalista (R$)</span>
+      <%= number_field_tag :mensalista, money_input_value(monthly_fee), min: 0, step: "0.01", id: "discount_mensalista", class: planning_input_classes,
+                                                     data: { action: "input->planning#submit", turbo_permanent: true } %>
+    </label>
+    <%= submit_tag "Simular", name: nil, class: button_classes(variant: :secondary, size: :sm) %>
+  <% end %>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-left text-neutral-500">
+        <tr>
+          <th class="py-1 pr-3"></th>
+          <% break_evens.each_key do |label| %><th class="py-1 pr-3 text-right"><%= label %></th><% end %>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-neutral-100">
+        <% simulations = break_evens.transform_values { |break_even| break_even.simulation(monthly_fee) } %>
+        <tr>
+          <th class="py-1.5 pr-3 text-left font-normal text-neutral-600">Diarista paga</th>
+          <% simulations.each_value do |simulation| %><td class="py-1.5 pr-3 text-right font-semibold"><%= brl_or_dash(simulation[:daily_fee]) %></td><% end %>
+        </tr>
+        <tr>
+          <th class="py-1.5 pr-3 text-left font-normal text-neutral-600">Desconto do diarista sobre <%= brl(event.daily_registration) %></th>
+          <% simulations.each_value do |simulation| %><td class="py-1.5 pr-3 text-right"><%= brl_or_dash(simulation[:daily_discount]) %></td><% end %>
+        </tr>
+        <tr>
+          <th class="py-1.5 pr-3 text-left font-normal text-neutral-600">Desconto do mensalista sobre <%= brl(event.monthly_registration) %></th>
+          <% simulations.each_value do |simulation| %><td class="py-1.5 pr-3 text-right"><%= brl(simulation[:monthly_discount]) %></td><% end %>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

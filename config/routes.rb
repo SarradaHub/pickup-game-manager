@@ -17,6 +17,14 @@ Rails.application.routes.draw do
   resources :expenses
   resources :incomes
   get "dashboard", to: "dashboard#index"
+  get "planejamento", to: "financial_plannings#show", as: :planejamento
+  scope "planejamento" do
+    resource :financial_setting, path: "configuracao", only: %i(edit update)
+    resources :friendly_incomes, path: "amistosos", only: %i(create)
+    resources :planned_events, path: "eventos", except: %i(index) do
+      resources :planned_event_costs, path: "custos", only: %i(create update destroy)
+    end
+  end
   post "dashboard/calculate_equilibrium", to: "dashboard#calculate_equilibrium"
 
   get "up" => "rails/health#show", as: :rails_health_check
