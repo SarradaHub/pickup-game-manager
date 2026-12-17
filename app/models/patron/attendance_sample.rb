@@ -22,10 +22,10 @@ module Patron
         peladas: peladas,
         presences: presences,
         average: peladas.zero? ? 0 : (presences.to_f / peladas).round(2),
-        with_1: counts.count { |total| total == 1 },
-        with_at_least_2: counts.count { |total| total >= 2 },
-        with_at_least_3: counts.count { |total| total >= 3 },
-        with_at_least_4: counts.count { |total| total >= 4 },
+        with_one: counts.count { |total| total == 1 },
+        with_at_least_two: counts.count { |total| total >= 2 },
+        with_at_least_three: counts.count { |total| total >= 3 },
+        with_at_least_four: counts.count { |total| total >= 4 },
       }
     end
   end

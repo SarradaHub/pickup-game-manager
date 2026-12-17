@@ -86,14 +86,14 @@ RSpec.describe(FinancialPlanning) do
   describe ".annual" do
     it "calcula o saldo pessimista da planilha" do
       result = described_class.annual(
-        monthly_revenue: 660,
-        monthly_rent: 650,
+        annual_monthly_revenue: 660,
+        annual_rent: 650,
         events_per_year: 4,
-        event_cost: 4400,
-        mensalistas: 10,
-        diaristas: 26,
-        monthly_registration: 50,
-        daily_registration: 100,
+        annual_event_cost: 4400,
+        annual_mensalistas: 10,
+        annual_diaristas: 26,
+        annual_monthly_registration: 50,
+        annual_daily_registration: 100,
       )
 
       expect(result[:annual_balance]).to(eq(-5080))

@@ -10,7 +10,8 @@ jobs:
     uses: SarradaHub/platform/.github/workflows/rails-service-ci.yaml@main
     with:
       working-directory: .
-      ruby-version: '3.3.6'
+      # ubuntu-latest is 26.04; setup-ruby only ships the latest 3.3.x patch there.
+      ruby-version: '3.3.14'
       run-brakeman: true
       run-importmap-audit: true
       run-rubycritic: true

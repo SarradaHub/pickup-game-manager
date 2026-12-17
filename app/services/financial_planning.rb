@@ -34,42 +34,37 @@ class FinancialPlanning
 
   def self.from_params(params)
     source = params || {}
-    values = DEFAULTS.each_with_object({}) do |(key, default), acc|
+    DEFAULTS.each_with_object({}) do |(key, default), acc|
       acc[key] = key == :cash_levels ? cash_levels(source, default) : integer(source, key, default)
     end
-    values
   end
 
-  def self.monthly(mensalistas:, diarias:, amistosos:, players_per_side:, monthly_fee:, daily_fee:, friendly_fee:, rent:, months_per_quarter:)
-    revenue = (mensalistas * monthly_fee) + (diarias * daily_fee) + (amistosos * 2 * players_per_side * friendly_fee)
-    surplus = revenue - rent
+  def self.monthly(inputs)
+    values = DEFAULTS.merge(inputs)
+    revenue = (values[:mensalistas] * values[:monthly_fee]) +
+              (values[:diarias] * values[:daily_fee]) +
+              (values[:amistosos] * 2 * values[:players_per_side] * values[:friendly_fee])
+    surplus = revenue - values[:rent]
     {
       revenue: revenue,
-      rent: rent,
+      rent: values[:rent],
       surplus: surplus,
-      quarterly_cash: surplus * months_per_quarter,
+      quarterly_cash: surplus * values[:months_per_quarter],
     }
   end
 
-  def self.event(teams:, line_per_team:, gk_per_team:, prize:, matches_per_event:, cost_per_match:, bbq_per_person:, gk_extra:, monthly_registration:, cash_levels:)
-    line_players = teams * line_per_team
-    goalkeepers = teams * gk_per_team
-    people = line_players + goalkeepers
-    match_cost = matches_per_event * cost_per_match
-    barbecue = (people * bbq_per_person) + (goalkeepers * gk_extra)
-    cost = prize + match_cost + barbecue
+  def self.event(inputs)
+    values = DEFAULTS.merge(inputs)
+    people = event_people(values)
+    match_cost = values[:matches_per_event] * values[:cost_per_match]
+    barbecue = event_barbecue(people, values)
+    cost = values[:prize] + match_cost + barbecue
     mensalistas = (people * 0.4).round
     diaristas = people - mensalistas
-    mensalista_revenue = mensalistas * monthly_registration
-    balance_for_daily = cost - mensalista_revenue
-    fees = Array(cash_levels).map do |cash|
-      next nil if diaristas.zero?
-
-      (balance_for_daily - cash).to_f / diaristas
-    end
+    mensalista_revenue = mensalistas * values[:monthly_registration]
     {
-      line_players: line_players,
-      goalkeepers: goalkeepers,
+      line_players: values[:teams] * values[:line_per_team],
+      goalkeepers: values[:teams] * values[:gk_per_team],
       people: people,
       match_cost: match_cost,
       barbecue: barbecue,
@@ -77,7 +72,7 @@ class FinancialPlanning
       mensalistas: mensalistas,
       diaristas: diaristas,
       mensalista_revenue: mensalista_revenue,
-      daily_fees: Array(cash_levels).zip(fees),
+      daily_fees: daily_fees(cost - mensalista_revenue, diaristas, values[:cash_levels]),
     }
   end
 
@@ -87,14 +82,16 @@ class FinancialPlanning
     ((cost - fund).to_f / people).ceil
   end
 
-  def self.annual(monthly_revenue:, monthly_rent:, events_per_year:, event_cost:, mensalistas:, diaristas:, monthly_registration:, daily_registration:)
-    annual_revenue = monthly_revenue * 12
-    annual_rent = monthly_rent * 12
+  def self.annual(inputs)
+    values = DEFAULTS.merge(inputs)
+    annual_revenue = values[:annual_monthly_revenue] * 12
+    annual_rent = values[:annual_rent] * 12
     annual_cash = annual_revenue - annual_rent
-    cash_per_event = Rational(annual_cash, events_per_year)
-    inscription_revenue = (mensalistas * monthly_registration) + (diaristas * daily_registration)
-    event_balance = inscription_revenue + cash_per_event - event_cost
-    annual_balance = event_balance * events_per_year
+    cash_per_event = Rational(annual_cash, values[:events_per_year])
+    inscription_revenue = (values[:annual_mensalistas] * values[:annual_monthly_registration]) +
+                          (values[:annual_diaristas] * values[:annual_daily_registration])
+    event_balance = inscription_revenue + cash_per_event - values[:annual_event_cost]
+    annual_balance = event_balance * values[:events_per_year]
     {
       annual_revenue: annual_revenue,
       annual_rent: annual_rent,
@@ -106,6 +103,26 @@ class FinancialPlanning
       status: annual_balance.negative? ? "Déficit" : "Superávit",
     }
   end
+
+  def self.event_people(values)
+    (values[:teams] * values[:line_per_team]) + (values[:teams] * values[:gk_per_team])
+  end
+  private_class_method :event_people
+
+  def self.event_barbecue(people, values)
+    (people * values[:bbq_per_person]) + ((values[:teams] * values[:gk_per_team]) * values[:gk_extra])
+  end
+  private_class_method :event_barbecue
+
+  def self.daily_fees(balance_for_daily, diaristas, cash_levels)
+    fees = Array(cash_levels).map do |cash|
+      next nil if diaristas.zero?
+
+      (balance_for_daily - cash).to_f / diaristas
+    end
+    Array(cash_levels).zip(fees)
+  end
+  private_class_method :daily_fees
 
   def self.integer(params, key, default)
     raw = params[key]
