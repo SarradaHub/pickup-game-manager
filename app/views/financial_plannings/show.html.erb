@@ -1,126 +1,28 @@
-<div class="grid grid-cols-1 gap-8">
-  <header>
-    <h1 class="text-3xl font-bold mb-2">Planejamento da pelada</h1>
-    <p class="text-sm text-neutral-600">Caixa mensal, custo do campeonato trimestral e projeção anual. Os números iniciais são os da planilha.</p>
-    <%= link_to "Voltar ao painel", root_path, class: "text-secondary-700 underline text-sm" %>
+<% content_for :title, "Planejamento da pelada" %>
+
+<div class="grid grid-cols-1 gap-6 py-6">
+  <header class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold mb-2">Planejamento da pelada</h1>
+      <p class="text-sm text-neutral-600">Caixa de hoje, projeção da rotina e o equilíbrio de cada evento trimestral.</p>
+      <%= link_to "Voltar ao painel", root_path, class: "text-secondary-700 underline text-sm" %>
+    </div>
+    <div class="flex gap-2">
+      <%= link_to "Configuração", edit_financial_setting_path, class: button_classes(variant: :secondary, size: :sm) %>
+      <%= link_to "Novo evento", new_planned_event_path, class: button_classes(size: :sm) %>
+    </div>
   </header>
 
-  <section class="rounded-xl border border-neutral-200 p-4">
-    <h2 class="text-xl font-semibold mb-3">Amostra de quem jogou</h2>
-    <% if @sample %>
-      <dl class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-        <div><dt class="text-neutral-500">Jogadores únicos</dt><dd class="font-semibold"><%= @sample[:unique_players] %></dd></div>
-        <div><dt class="text-neutral-500">Peladas</dt><dd class="font-semibold"><%= @sample[:peladas] %></dd></div>
-        <div><dt class="text-neutral-500">Presenças</dt><dd class="font-semibold"><%= @sample[:presences] %></dd></div>
-        <div><dt class="text-neutral-500">Média por pelada</dt><dd class="font-semibold"><%= @sample[:average] %></dd></div>
-        <div><dt class="text-neutral-500">Com 1 pelada</dt><dd class="font-semibold"><%= @sample[:with_one] %></dd></div>
-        <div><dt class="text-neutral-500">Com 2 ou mais</dt><dd class="font-semibold"><%= @sample[:with_at_least_two] %></dd></div>
-        <div><dt class="text-neutral-500">Com 3 ou mais</dt><dd class="font-semibold"><%= @sample[:with_at_least_three] %></dd></div>
-        <div><dt class="text-neutral-500">Com 4 ou mais</dt><dd class="font-semibold"><%= @sample[:with_at_least_four] %></dd></div>
-      </dl>
-    <% else %>
-      <p class="text-sm text-neutral-600">Amostra histórica indisponível. O cálculo abaixo usa os números digitados.</p>
-    <% end %>
-  </section>
+  <%= render "financial_plannings/flash" %>
 
-  <%= form_with url: planejamento_path, method: :get, class: "grid gap-8" do %>
-    <section class="rounded-xl border border-neutral-200 p-4 grid gap-4">
-      <h2 class="text-xl font-semibold">Rotina mensal</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <% {
-          mensalistas: "Mensalistas",
-          diarias: "Diárias no mês",
-          amistosos: "Amistosos no mês",
-          players_per_side: "Jogadores por time no amistoso",
-          monthly_fee: "Taxa mensalista (R$)",
-          daily_fee: "Taxa diarista (R$)",
-          friendly_fee: "Taxa do amistoso (R$)",
-          rent: "Aluguel mensal (R$)",
-          months_per_quarter: "Meses no trimestre",
-        }.each do |key, label| %>
-          <label class="grid gap-1 text-sm">
-            <span><%= label %></span>
-            <%= number_field_tag key, @inputs[key], class: "rounded-lg border border-neutral-300 px-3 py-2" %>
-          </label>
-        <% end %>
-      </div>
-      <dl class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-        <div><dt class="text-neutral-500">Receita mensal</dt><dd class="font-semibold"><%= brl(@monthly[:revenue]) %></dd></div>
-        <div><dt class="text-neutral-500">Aluguel</dt><dd class="font-semibold"><%= brl(@monthly[:rent]) %></dd></div>
-        <div><dt class="text-neutral-500">Sobra mensal</dt><dd class="font-semibold"><%= brl(@monthly[:surplus]) %></dd></div>
-        <div><dt class="text-neutral-500">Caixa trimestral</dt><dd class="font-semibold"><%= brl(@monthly[:quarterly_cash]) %></dd></div>
-      </dl>
-    </section>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <%= render "financial_plannings/cash_card", outlook: @outlook %>
+    <%= render "financial_plannings/routine_card", routine: @routine, setting: @setting %>
+    <%= render "financial_plannings/friendly_card", form: @friendly_income, recent: @recent_friendlies, setting: @setting %>
+  </div>
 
-    <section class="rounded-xl border border-neutral-200 p-4 grid gap-4">
-      <h2 class="text-xl font-semibold">Campeonato trimestral</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <% {
-          teams: "Times",
-          line_per_team: "Jogadores de linha por time",
-          gk_per_team: "Goleiros por time",
-          prize: "Premiação (R$)",
-          matches_per_event: "Partidas",
-          cost_per_match: "Custo por partida (R$)",
-          bbq_per_person: "Churrasco por pessoa (R$)",
-          gk_extra: "Acréscimo por goleiro (R$)",
-          monthly_registration: "Inscrição mensalista (R$)",
-          single_fund: "Fundo para taxa única (R$)",
-        }.each do |key, label| %>
-          <label class="grid gap-1 text-sm">
-            <span><%= label %></span>
-            <%= number_field_tag key, @inputs[key], class: "rounded-lg border border-neutral-300 px-3 py-2" %>
-          </label>
-        <% end %>
-        <label class="grid gap-1 text-sm sm:col-span-2">
-          <span>Caixas de referência, separados por vírgula</span>
-          <%= text_field_tag :cash_levels, @inputs[:cash_levels].join(","), class: "rounded-lg border border-neutral-300 px-3 py-2" %>
-        </label>
-      </div>
-      <dl class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-        <div><dt class="text-neutral-500">Pessoas</dt><dd class="font-semibold"><%= @event[:people] %></dd></div>
-        <div><dt class="text-neutral-500">Custo do evento</dt><dd class="font-semibold"><%= brl(@event[:cost]) %></dd></div>
-        <div><dt class="text-neutral-500">Mensalistas (40%)</dt><dd class="font-semibold"><%= @event[:mensalistas] %></dd></div>
-        <div><dt class="text-neutral-500">Diaristas</dt><dd class="font-semibold"><%= @event[:diaristas] %></dd></div>
-        <div><dt class="text-neutral-500">Taxa única</dt><dd class="font-semibold"><%= brl(@single_fee) %></dd></div>
-      </dl>
-      <ul class="text-sm grid gap-1">
-        <% @event[:daily_fees].each do |cash, fee| %>
-          <li>Diarista com caixa <%= brl(cash) %>: <%= fee.nil? ? "—" : brl(fee) %></li>
-        <% end %>
-      </ul>
-    </section>
-
-    <section class="rounded-xl border border-neutral-200 p-4 grid gap-4">
-      <h2 class="text-xl font-semibold">Projeção anual</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <% {
-          annual_monthly_revenue: "Receita mensal da rotina (R$)",
-          annual_rent: "Aluguel mensal da rotina (R$)",
-          events_per_year: "Eventos no ano",
-          annual_event_cost: "Custo de um evento (R$)",
-          annual_mensalistas: "Mensalistas no evento anual",
-          annual_diaristas: "Diaristas no evento anual",
-          annual_monthly_registration: "Inscrição anual do mensalista (R$)",
-          annual_daily_registration: "Inscrição anual do diarista (R$)",
-        }.each do |key, label| %>
-          <label class="grid gap-1 text-sm">
-            <span><%= label %></span>
-            <%= number_field_tag key, @inputs[key], class: "rounded-lg border border-neutral-300 px-3 py-2" %>
-          </label>
-        <% end %>
-      </div>
-      <dl class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-        <div><dt class="text-neutral-500">Receita anual da rotina</dt><dd class="font-semibold"><%= brl(@annual[:annual_revenue]) %></dd></div>
-        <div><dt class="text-neutral-500">Caixa anual</dt><dd class="font-semibold"><%= brl(@annual[:annual_cash]) %></dd></div>
-        <div><dt class="text-neutral-500">Saldo do evento</dt><dd class="font-semibold"><%= brl(@annual[:event_balance]) %></dd></div>
-        <div><dt class="text-neutral-500">Saldo anual</dt><dd class="font-semibold"><%= brl(@annual[:annual_balance]) %></dd></div>
-        <div><dt class="text-neutral-500">Status</dt><dd class="font-semibold"><%= @annual[:status] %></dd></div>
-      </dl>
-    </section>
-
-    <div>
-      <%= submit_tag "Recalcular", class: button_classes(variant: :primary) %>
-    </div>
-  <% end %>
+  <%= render "financial_plannings/projection_card", projection: @projection, routine: @routine, outlook: @outlook,
+                                                    next_event: @event_break_evens.keys.first %>
+  <%= render "financial_plannings/events_card", break_evens: @event_break_evens %>
+  <%= render "financial_plannings/sample_card", sample: @sample %>
 </div>

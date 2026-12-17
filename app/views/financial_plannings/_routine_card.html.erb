@@ -1,0 +1,12 @@
+<section class="<%= planning_card_classes %>" aria-labelledby="routine-heading">
+  <h2 id="routine-heading" class="text-lg font-semibold mb-1">Aluguel do mês</h2>
+  <p class="text-sm text-neutral-600 mb-3">
+    <%= brl(setting.rent) %> com mensalidade de <%= brl(setting.monthly_fee) %> e diária de <%= brl(setting.daily_fee) %>.
+  </p>
+  <dl class="grid grid-cols-2 gap-2 text-sm">
+    <dt class="text-neutral-500">Só mensalistas</dt><dd class="text-right font-semibold"><%= routine.mensalistas_only %></dd>
+    <dt class="text-neutral-500">Só diárias</dt><dd class="text-right font-semibold"><%= routine.diarias_only %></dd>
+    <dt class="text-neutral-500">Metade de cada</dt><dd class="text-right font-semibold"><%= routine.each_kind %> de cada</dd>
+    <dt class="text-neutral-500">Piso por fim de semana</dt><dd class="text-right font-semibold"><%= setting.weekend_floor %> jogadores</dd>
+  </dl>
+</section>
