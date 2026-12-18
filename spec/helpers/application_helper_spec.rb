@@ -78,5 +78,23 @@ RSpec.describe(ApplicationHelper, type: :helper) do
       expect(classes).to(include("border-red-300", "text-red-700"))
       expect(classes).not_to(include("bg-red-600"))
     end
+
+    it "trata variante nula como primária e tamanho nulo como base" do
+      expect(helper.button_classes(variant: nil)).to(eq(helper.button_classes))
+      expect(helper.button_classes(size: nil)).to(include("min-h-[44px]", "px-4", "py-2", "text-base"))
+    end
+
+    it "trata error como o mesmo contorno do danger" do
+      expect(helper.button_classes(variant: :error)).to(eq(helper.button_classes(variant: :danger)))
+    end
+
+    it "mantém o tamanho pequeno e o grande" do
+      expect(helper.button_classes(size: :sm)).to(include("px-3", "py-1.5", "text-sm"))
+      expect(helper.button_classes(size: :lg)).to(include("px-6", "py-3", "text-lg"))
+    end
+
+    it "devolve uma string" do
+      expect(helper.button_classes).to(be_a(String))
+    end
   end
 end
