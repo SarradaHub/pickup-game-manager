@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe(IdentityAuthentication, type: :controller) do
   # Create a test controller that includes the concern
   controller(ApplicationController) do
-    include described_class
+    include IdentityAuthentication
 
     def index
       render(json: { message: "success", user: current_user })
