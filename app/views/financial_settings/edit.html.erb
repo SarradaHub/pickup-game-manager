@@ -27,36 +27,30 @@
         prize_economic: "Premiação econômica (R$)", prize_medium: "Premiação média (R$)",
         prize_maximum: "Premiação máxima (R$)",
       },
-    }.each do |title, fields| %>
-      <fieldset class="<%= planning_card_classes %> grid gap-3">
-        <legend class="text-lg font-semibold px-1"><%= title %></legend>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <% fields.each do |field, label| %>
-            <label class="grid gap-1 text-sm">
-              <span><%= label %></span>
-              <% money = FinancialSetting::MONEY_FIELDS.include?(field) %>
-              <%= f.number_field field, min: 0, step: money ? "0.01" : "1",
-                                 value: money ? money_input_value(f.object.public_send(field)) : f.object.public_send(field),
-                                 class: planning_input_classes %>
-            </label>
-          <% end %>
-        </div>
-      </fieldset>
-    <% end %>
-
-    <fieldset class="<%= planning_card_classes %> grid gap-3">
-      <legend class="text-lg font-semibold px-1">Categorias de pagamento e receita</legend>
-      <p class="text-sm text-neutral-600">Diz ao planejamento qual categoria é mensalidade, diária e amistoso.</p>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <% { monthly_category_id: "Mensalidade", daily_category_id: "Diária", friendly_category_id: "Amistoso" }.each do |field, label| %>
+    }.each_with_index do |(title, fields), index| %>
+      <%= form_section title, number: index + 1, columns: "sm:grid-cols-2 lg:grid-cols-3" do %>
+        <% fields.each do |field, label| %>
           <label class="grid gap-1 text-sm">
             <span><%= label %></span>
-            <%= f.collection_select field, @categories, :id, :name, { include_blank: "Sem categoria" }, class: planning_input_classes %>
+            <% money = FinancialSetting::MONEY_FIELDS.include?(field) %>
+            <%= f.number_field field, min: 0, step: money ? "0.01" : "1",
+                               value: money ? money_input_value(f.object.public_send(field)) : f.object.public_send(field),
+                               class: planning_input_classes %>
           </label>
         <% end %>
-      </div>
-    </fieldset>
+      <% end %>
+    <% end %>
 
-    <div><%= f.submit "Salvar configuração", class: button_classes %></div>
+    <%= form_section "Categorias de pagamento e receita", number: 3, columns: "sm:grid-cols-3",
+                                                          description: "Diz ao planejamento qual categoria é mensalidade, diária e amistoso." do %>
+      <% { monthly_category_id: "Mensalidade", daily_category_id: "Diária", friendly_category_id: "Amistoso" }.each do |field, label| %>
+        <label class="grid gap-1 text-sm">
+          <span><%= label %></span>
+          <%= f.collection_select field, @categories, :id, :name, { include_blank: "Sem categoria" }, class: planning_input_classes %>
+        </label>
+      <% end %>
+    <% end %>
+
+    <div><%= f.submit "Salvar configuração", class: "#{button_classes} w-full sm:w-auto" %></div>
   <% end %>
 </div>

@@ -1,4 +1,4 @@
-<%= form_with model: event, class: "#{planning_card_classes} grid gap-4" do |f| %>
+<%= form_with model: event, class: "grid gap-6" do |f| %>
   <% if event.errors.any? %>
     <div class="p-4 rounded-lg border bg-error-50 text-error-800 border-error-200 text-sm" role="alert">
       <ul class="list-disc list-inside">
@@ -6,8 +6,9 @@
       </ul>
     </div>
   <% end %>
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-    <label class="grid gap-1 text-sm sm:col-span-2">
+
+  <%= form_section "Evento", number: 1 do %>
+    <label class="grid gap-1 text-sm">
       <span>Nome</span>
       <%= f.text_field :name, required: true, placeholder: "Campeonato do 1º trimestre", class: planning_input_classes %>
     </label>
@@ -15,6 +16,9 @@
       <span>Data</span>
       <%= f.date_field :date, required: true, class: planning_input_classes %>
     </label>
+  <% end %>
+
+  <%= form_section "Formato", number: 2, description: "Times, premiação e tamanho dos elencos." do %>
     <label class="grid gap-1 text-sm">
       <span>Times</span>
       <%= f.select :teams, PlannedEvent::TEAM_RANGE.to_a, {}, class: planning_input_classes %>
@@ -31,6 +35,9 @@
       <span>Goleiros por time</span>
       <%= f.number_field :goalkeepers_per_team, min: 0, class: planning_input_classes %>
     </label>
+  <% end %>
+
+  <%= form_section "Inscrições de referência", number: 3, description: "Ponto de partida para simular o desconto depois." do %>
     <label class="grid gap-1 text-sm">
       <span>Inscrição mensalista (R$)</span>
       <%= f.number_field :monthly_registration, value: money_input_value(f.object.monthly_registration), min: 0, step: "0.01", class: planning_input_classes %>
@@ -39,9 +46,10 @@
       <span>Inscrição diarista (R$)</span>
       <%= f.number_field :daily_registration, value: money_input_value(f.object.daily_registration), min: 0, step: "0.01", class: planning_input_classes %>
     </label>
-  </div>
+  <% end %>
+
   <% if event.new_record? %>
     <p class="text-xs text-neutral-500">Arbitragem, churrasco, goleiros e premiação entram como despesas iniciais. Depois você edita e adiciona outras.</p>
   <% end %>
-  <div><%= f.submit event.new_record? ? "Criar evento" : "Salvar evento", class: button_classes %></div>
+  <div><%= f.submit event.new_record? ? "Criar evento" : "Salvar evento", class: "#{button_classes} w-full sm:w-auto" %></div>
 <% end %>

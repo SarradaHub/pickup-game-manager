@@ -80,3 +80,9 @@
   --color-info-950: #172554;
 }
 
+@layer components {
+  turbo-frame[aria-busy="true"] table {
+    opacity: 0.6;
+    transition: opacity 150ms;
+  }
+}

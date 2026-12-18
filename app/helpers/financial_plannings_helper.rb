@@ -24,7 +24,7 @@ module FinancialPlanningsHelper
   end
 
   def planning_input_classes
-    "rounded-lg border border-neutral-300 px-3 py-2 text-sm w-full"
+    "min-h-[44px] w-full rounded-lg border border-neutral-300 px-3 py-2 text-base md:text-sm"
   end
 
   def planning_card_classes

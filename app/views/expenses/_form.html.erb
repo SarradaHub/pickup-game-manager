@@ -1,26 +1,29 @@
-<%
-  # Design System Component Classes
-  button_primary = button_classes
-  alert_error = "flex gap-3 p-4 rounded-lg border bg-error-50 text-error-800 border-error-200"
-%>
+<%= form_with(model: expense, class: "grid gap-6", data: { controller: "expense-total" }) do |form| %>
+  <%= render "shared/form_errors", record: expense, subject: "esta despesa", saved: "salva" %>
 
-<%= form_with(model: expense, class: "space-y-6") do |form| %>
-  <% if expense.errors.any? %>
-    <div class="<%= alert_error %>" role="alert" aria-live="polite">
-      <div class="flex-1 min-w-0">
-        <h4 class="font-semibold mb-1">
-          <%= pluralize(expense.errors.count, "erro") %> impediu que esta despesa fosse salva:
-        </h4>
-        <ul class="list-disc list-inside space-y-1 text-sm">
-          <% expense.errors.each do |error| %>
-            <li><%= error.full_message %></li>
-          <% end %>
-        </ul>
-      </div>
+  <%= form_section "O que foi gasto", number: 1 do %>
+    <%= form_field form, :description, label: "Descrição", required: true, wrapper_class: "sm:col-span-2",
+                                       placeholder: "Ex.: Aluguel da quadra" %>
+    <%= form_field form, :type, label: "Tipo", required: true, list: "expense_types", placeholder: "Ex.: Basic" %>
+    <datalist id="expense_types">
+      <% Expense.distinct.order(:type).pluck(:type).compact.each do |type| %><option value="<%= type %>"></option><% end %>
+    </datalist>
+    <%= form_field form, :date, label: "Data", as: :date_field, required: true %>
+  <% end %>
+
+  <%= form_section "Quantidade e valor", number: 2, description: "O total é calculado enquanto você digita." do %>
+    <%= form_field form, :quantity, label: "Quantidade", as: :number_field, required: true, min: 1, step: 1, inputmode: "numeric",
+                                    data: { expense_total_target: "quantity", action: "input->expense-total#update" } %>
+    <%= form_field form, :unit_value, label: "Valor unitário (R$)", as: :number_field, required: true, min: 0, step: "0.01",
+                                      inputmode: "decimal", placeholder: "0,00",
+                                      data: { expense_total_target: "unitValue", action: "input->expense-total#update" } %>
+    <div class="flex items-center justify-between gap-3 rounded-lg bg-gray-50 px-4 py-3 sm:col-span-2">
+      <span class="text-sm text-gray-600">Total (quantidade × valor)</span>
+      <output data-expense-total-target="total" aria-live="polite" class="text-lg font-semibold tabular-nums text-red-700">
+        <%= format_brl_text(expense.quantity.to_i * expense.unit_value.to_f) %>
+      </output>
     </div>
   <% end %>
 
-  <div class="flex gap-2 pt-4 border-t border-neutral-200">
-    <%= form.submit expense.persisted? ? "Atualizar Despesa" : "Cadastrar Despesa", class: button_primary %>
-  </div>
+  <div><%= form.submit expense.persisted? ? "Atualizar despesa" : "Cadastrar despesa", class: button_classes(variant: :primary) + " w-full sm:w-auto" %></div>
 <% end %>

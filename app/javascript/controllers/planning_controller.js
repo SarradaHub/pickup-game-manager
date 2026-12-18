@@ -9,6 +9,19 @@ export default class extends Controller {
 
   submit() {
     clearTimeout(this.timeout)
-    this.timeout = setTimeout(() => this.element.requestSubmit(), this.delayValue)
+    this.timeout = setTimeout(() => {
+      this.markBusy()
+      this.element.requestSubmit()
+    }, this.delayValue)
+  }
+
+  markBusy() {
+    const frame = document.getElementById(this.element.dataset.turboFrame)
+    if (!frame) return
+
+    frame.setAttribute("aria-busy", "true")
+    const clear = () => frame.removeAttribute("aria-busy")
+    frame.addEventListener("turbo:frame-load", clear, { once: true })
+    frame.addEventListener("turbo:fetch-request-error", clear, { once: true })
   }
 }

@@ -75,7 +75,8 @@
             <% end %>
           </div>
         <% else %>
-          <p class="text-sm text-neutral-500 text-center py-4">Nenhum pagamento recente</p>
+          <%= render "shared/empty_state", compact: true, icon_name: "credit-card", message: "Nenhum pagamento registrado ainda.",
+                                           action_label: "Registrar pagamento", action_path: new_payment_path %>
         <% end %>
       </div>
 
@@ -92,7 +93,8 @@
             <% end %>
           </div>
         <% else %>
-          <p class="text-sm text-neutral-500 text-center py-4">Nenhuma despesa recente</p>
+          <%= render "shared/empty_state", compact: true, icon_name: "arrow-trend-down", message: "Nenhuma despesa registrada ainda.",
+                                           action_label: "Registrar despesa", action_path: new_expense_path %>
         <% end %>
       </div>
 
@@ -109,7 +111,8 @@
             <% end %>
           </div>
         <% else %>
-          <p class="text-sm text-neutral-500 text-center py-4">Nenhum atleta recente</p>
+          <%= render "shared/empty_state", compact: true, icon_name: "users", message: "Nenhum atleta cadastrado ainda.",
+                                           action_label: "Cadastrar atleta", action_path: new_athlete_path %>
         <% end %>
       </div>
     </div>
@@ -128,9 +131,8 @@
         <% end %>
       </div>
     <% else %>
-      <div class="<%= card_classes('text-center') %>">
-        <p class="text-sm text-neutral-500">Nenhum jogo agendado</p>
-      </div>
+      <%= render "shared/empty_state", icon_name: "futbol", message: "Nenhum jogo agendado. Agende o próximo para acompanhar presenças e pagamentos.",
+                                       action_label: "Agendar jogo", action_path: new_match_path %>
     <% end %>
   </section>
 
