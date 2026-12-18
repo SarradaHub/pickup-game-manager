@@ -6,7 +6,8 @@ module Events
   class PublishPaymentReceivedJob < ApplicationJob
     queue_as :default
 
-    retry_on Events::EventClient::MissingConfigurationError, wait: :exponentially_longer, attempts: 3
+    # Rails 8 renamed this backoff from :exponentially_longer. Same delay curve.
+    retry_on Events::EventClient::MissingConfigurationError, wait: :polynomially_longer, attempts: 3
 
     def perform(payment_id)
       payment = Payment.includes(:athlete, :match).find(payment_id)
@@ -15,7 +16,7 @@ module Events
 
       client.publish(
         subject: "finance.payment.received.v1",
-        payload: build_payload(payment)
+        payload: build_payload(payment),
       )
     end
 
@@ -42,9 +43,9 @@ module Events
           method: "cash",
           receivedAt: payment.updated_at.iso8601,
           metadata: {
-            modality: payment.modality
-          }
-        }
+            modality: payment.modality,
+          },
+        },
       }
     end
   end

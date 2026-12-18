@@ -8,13 +8,14 @@ module Events
   class EventClient
     class MissingConfigurationError < StandardError; end
 
-    def initialize(endpoint: Rails.configuration.x.event_gateway[:endpoint], api_key: Rails.configuration.x.event_gateway[:api_key])
+    def initialize(endpoint: Rails.configuration.x.event_gateway[:endpoint],
+                   api_key: Rails.configuration.x.event_gateway[:api_key])
       @endpoint = endpoint
       @api_key = api_key
     end
 
     def publish(subject:, payload:)
-      raise MissingConfigurationError, "EVENT_GATEWAY_URL is not configured" if endpoint.blank?
+      raise(MissingConfigurationError, "EVENT_GATEWAY_URL is not configured") if endpoint.blank?
 
       uri = URI.join(endpoint, "/events/#{subject}")
       request = Net::HTTP::Post.new(uri)
@@ -26,15 +27,12 @@ module Events
 
       unless response.code.to_i.between?(200, 299)
         Rails.logger.error(
-          "Event gateway rejected message",
-          subject: subject,
-          status: response.code,
-          body: response.body
+          "Event gateway rejected message subject=#{subject} status=#{response.code} body=#{response.body}",
         )
-        raise StandardError, "Event gateway rejected message"
+        raise(StandardError, "Event gateway rejected message")
       end
 
-      true
+      response
     end
 
     private

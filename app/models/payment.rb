@@ -9,7 +9,7 @@ class Payment < ApplicationRecord
   scope :pending, -> { where(status: "pending") }
   scope :paid, -> { where(status: "paid") }
 
-  after_commit :enqueue_payment_event, if: :saved_change_to_status?, on: %i[create update]
+  after_commit :enqueue_payment_event, if: :saved_change_to_status?, on: %i(create update)
 
   def modality
     transaction_category&.name
