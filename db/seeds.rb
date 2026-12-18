@@ -25,6 +25,8 @@ Athlete.destroy_all
 Match.destroy_all
 Income.destroy_all
 Expense.destroy_all
+PlannedEvent.destroy_all
+FinancialSetting.destroy_all
 TransactionCategory.destroy_all
 
 puts "👥 Criando atletas..."
@@ -106,6 +108,10 @@ transaction_categories = {
   mensal: {
     name: "Mensal",
     description: "Receita de assinatura mensal"
+  },
+  amistoso: {
+    name: "Amistoso",
+    description: "Receita dos amistosos da 1ª hora"
   }
 }
 
@@ -236,6 +242,10 @@ payments_data.each do |data|
   status_pt = data[:status] == "paid" ? "pago" : "pendente"
   puts "  ✅ Pagamento criado: #{data[:athlete_name]} - R$ #{data[:amount]} (#{status_pt}) para COPM em #{data[:match_date]}"
 end
+
+puts "📈 Criando configuração do planejamento..."
+FinancialSetting.current
+puts "  ✅ Configuração com os valores da planilha"
 
 puts ""
 puts "🎉 População do banco de dados concluída com sucesso!"

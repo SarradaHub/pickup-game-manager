@@ -1,0 +1,28 @@
+<% content_for :title, "Planejamento da pelada" %>
+
+<div class="grid grid-cols-1 gap-6 py-6">
+  <header class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold mb-2">Planejamento da pelada</h1>
+      <p class="text-sm text-neutral-600">Caixa de hoje, projeção da rotina e o equilíbrio de cada evento trimestral.</p>
+      <%= link_to "Voltar ao painel", root_path, class: "text-secondary-700 underline text-sm" %>
+    </div>
+    <div class="flex gap-2">
+      <%= link_to "Configuração", edit_financial_setting_path, class: button_classes(variant: :secondary, size: :sm) %>
+      <%= link_to "Novo evento", new_planned_event_path, class: button_classes(size: :sm) %>
+    </div>
+  </header>
+
+  <%= render "financial_plannings/flash" %>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <%= render "financial_plannings/cash_card", outlook: @outlook %>
+    <%= render "financial_plannings/routine_card", routine: @routine, setting: @setting %>
+    <%= render "financial_plannings/friendly_card", form: @friendly_income, recent: @recent_friendlies, setting: @setting %>
+  </div>
+
+  <%= render "financial_plannings/projection_card", projection: @projection, routine: @routine, outlook: @outlook,
+                                                    next_event: @event_break_evens.keys.first %>
+  <%= render "financial_plannings/events_card", break_evens: @event_break_evens %>
+  <%= render "financial_plannings/sample_card", sample: @sample %>
+</div>

@@ -1,0 +1,10 @@
+<% content_for :title, "Editar evento" %>
+
+<div class="grid grid-cols-1 gap-6 py-6">
+  <header>
+    <h1 class="text-3xl font-bold mb-2">Editar <%= @event.name %></h1>
+    <%= link_to "Voltar ao evento", @event, class: "text-secondary-700 underline text-sm" %>
+  </header>
+  <p class="text-sm text-neutral-600">Mudar times ou goleiros não altera as despesas já lançadas. Ajuste churrasco e goleiros na tabela do evento.</p>
+  <%= render "planned_events/form", event: @event %>
+</div>

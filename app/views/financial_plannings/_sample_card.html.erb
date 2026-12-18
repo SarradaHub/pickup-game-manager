@@ -1,0 +1,17 @@
+<section class="<%= planning_card_classes %>" aria-labelledby="sample-heading">
+  <h2 id="sample-heading" class="text-lg font-semibold mb-3">Amostra de quem jogou</h2>
+  <% if sample %>
+    <dl class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+      <div><dt class="text-neutral-500">Jogadores únicos</dt><dd class="font-semibold"><%= sample[:unique_players] %></dd></div>
+      <div><dt class="text-neutral-500">Peladas</dt><dd class="font-semibold"><%= sample[:peladas] %></dd></div>
+      <div><dt class="text-neutral-500">Presenças</dt><dd class="font-semibold"><%= sample[:presences] %></dd></div>
+      <div><dt class="text-neutral-500">Média por pelada</dt><dd class="font-semibold"><%= sample[:average] %></dd></div>
+      <div><dt class="text-neutral-500">Com 1 pelada</dt><dd class="font-semibold"><%= sample[:with_one] %></dd></div>
+      <div><dt class="text-neutral-500">Com 2 ou mais</dt><dd class="font-semibold"><%= sample[:with_at_least_two] %></dd></div>
+      <div><dt class="text-neutral-500">Com 3 ou mais</dt><dd class="font-semibold"><%= sample[:with_at_least_three] %></dd></div>
+      <div><dt class="text-neutral-500">Com 4 ou mais</dt><dd class="font-semibold"><%= sample[:with_at_least_four] %></dd></div>
+    </dl>
+  <% else %>
+    <p class="text-sm text-neutral-600">Amostra histórica indisponível.</p>
+  <% end %>
+</section>

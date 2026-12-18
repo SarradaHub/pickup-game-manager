@@ -1,0 +1,46 @@
+<% content_for :title, "Novo evento" %>
+
+<div class="grid grid-cols-1 gap-6 py-6">
+  <header>
+    <h1 class="text-3xl font-bold mb-2">Novo evento trimestral</h1>
+    <%= link_to "Voltar ao planejamento", planejamento_path, class: "text-secondary-700 underline text-sm" %>
+  </header>
+
+  <%= render "planned_events/form", event: @event %>
+
+  <section class="<%= planning_card_classes %>" aria-labelledby="matrix-heading">
+    <h2 id="matrix-heading" class="text-lg font-semibold mb-1">Comparação de formatos</h2>
+    <p class="text-sm text-neutral-600 mb-3">
+      Custo com as despesas padrão e diarista de equilíbrio (mensalista a <%= brl(@event.monthly_registration) %>)
+      para o caixa de hoje e o caixa realista em <%= l(@event.date || Time.zone.today, format: "%d/%m/%Y") %>.
+    </p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="text-left text-neutral-500">
+          <tr>
+            <th class="py-1 pr-3">Times</th>
+            <th class="py-1 pr-3">Premiação</th>
+            <th class="py-1 pr-3 text-right">Pessoas</th>
+            <th class="py-1 pr-3 text-right">Custo</th>
+            <% @matrix.first.daily_by_cash.each_key do |label| %>
+              <th class="py-1 pr-3 text-right">Diarista (<%= label %>)</th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-neutral-100">
+          <% @matrix.each do |cell| %>
+            <tr>
+              <td class="py-1 pr-3"><%= cell.teams %></td>
+              <td class="py-1 pr-3"><%= PlannedEvent::PRIZE_TIERS[cell.prize_tier] %></td>
+              <td class="py-1 pr-3 text-right"><%= cell.people %></td>
+              <td class="py-1 pr-3 text-right"><%= brl(cell.cost) %></td>
+              <% cell.daily_by_cash.each_value do |fee| %>
+                <td class="py-1 pr-3 text-right"><%= brl_or_dash(fee) %></td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

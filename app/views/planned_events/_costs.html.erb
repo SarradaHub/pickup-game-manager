@@ -1,0 +1,43 @@
+<section class="<%= planning_card_classes %>" aria-labelledby="costs-heading">
+  <h2 id="costs-heading" class="text-lg font-semibold mb-1">Despesas previstas</h2>
+  <p class="text-sm text-neutral-600 mb-3">Não entram no caixa real. O gasto real continua em Despesas.</p>
+  <% if event.headcount_mismatch? %>
+    <p class="mb-3 p-3 rounded-lg border bg-warning-50 text-warning-800 border-warning-200 text-sm">
+      Churrasco ou goleiros não batem com <%= event.people %> pessoas e <%= event.goalkeepers %> goleiros. Confira as quantidades.
+    </p>
+  <% end %>
+
+  <div class="hidden md:grid md:grid-cols-12 gap-2 text-xs text-neutral-500 pb-1 border-b border-neutral-200">
+    <span class="md:col-span-2">Tipo</span>
+    <span class="md:col-span-3">Descrição</span>
+    <span class="md:col-span-1 text-right">Qtd</span>
+    <span class="md:col-span-2 text-right">Valor unitário</span>
+    <span class="md:col-span-2 text-right">Total</span>
+    <span class="md:col-span-2"></span>
+  </div>
+
+  <div class="divide-y divide-neutral-100">
+    <% event.planned_event_costs.each do |cost| %>
+      <div class="py-2" id="<%= dom_id(cost) %>">
+        <%= render "planned_events/cost_fields", event: event, cost: cost, submit_label: "Salvar" %>
+      </div>
+    <% end %>
+    <div class="py-2 px-1 bg-neutral-50 rounded-lg" id="new_planned_event_cost">
+      <%= render "planned_events/cost_fields", event: event, cost: new_cost, submit_label: "Adicionar despesa" %>
+    </div>
+  </div>
+
+  <% event.planned_event_costs.each do |cost| %>
+    <%= form_with url: planned_event_planned_event_cost_path(event, cost), method: :delete,
+                  id: "delete_#{dom_id(cost)}", class: "hidden" do %><% end %>
+  <% end %>
+
+  <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+    <dl class="grid grid-cols-2 gap-1">
+      <% event.costs_by_kind.each do |label, total| %>
+        <dt class="text-neutral-500"><%= label %></dt><dd class="text-right"><%= brl(total) %></dd>
+      <% end %>
+    </dl>
+    <p class="text-right text-lg font-semibold self-end">Total do evento: <%= brl(event.total_cost) %></p>
+  </div>
+</section>
