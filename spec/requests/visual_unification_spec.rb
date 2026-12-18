@@ -83,6 +83,9 @@ RSpec.describe("Unificação visual", type: :request) do
         doc.css("main a[class*='bg-secondary-600'], main a[class*='text-blue-600']").each do |link|
           expect(link["class"]).to(include("min-h-[44px]"), "link sem área de toque: #{link.text.strip}")
         end
+        doc.css("main button, main input[type='submit']").each do |button|
+          expect(button["class"]).to(include("min-h-[44px]"), "botão sem área de toque: #{button.text.strip}")
+        end
       end
     end
 
