@@ -1,0 +1,19 @@
+<%= form_with model: [event, cost], class: "grid grid-cols-2 md:grid-cols-12 gap-2 items-center" do |f| %>
+  <%= f.select :kind, PlannedEventCost::KINDS.invert, {}, class: "#{planning_input_classes} md:col-span-2",
+                                                          aria: { label: "Tipo" } %>
+  <%= f.text_field :description, placeholder: "Bebidas, DJ, coletes...", class: "#{planning_input_classes} md:col-span-3",
+                                 aria: { label: "Descrição" } %>
+  <%= f.number_field :quantity, min: 1, required: true, class: "#{planning_input_classes} md:col-span-1 text-right",
+                                aria: { label: "Quantidade" } %>
+  <%= f.number_field :unit_amount, value: (money_input_value(cost.unit_amount) if cost.persisted?), min: 0, step: "0.01",
+                                   required: true, placeholder: "0,00",
+                                   class: "#{planning_input_classes} md:col-span-2 text-right", aria: { label: "Valor unitário" } %>
+  <span class="md:col-span-2 text-right font-semibold text-sm whitespace-nowrap"><%= brl(cost.total) if cost.persisted? %></span>
+  <span class="col-span-2 md:col-span-2 flex justify-end gap-1">
+    <%= f.submit submit_label, class: button_classes(size: :sm) %>
+    <% if cost.persisted? %>
+      <button type="submit" form="delete_<%= dom_id(cost) %>" class="<%= button_classes(variant: :secondary, size: :sm) %>"
+              aria-label="Remover <%= cost.description.presence || cost.kind_label %>">Remover</button>
+    <% end %>
+  </span>
+<% end %>

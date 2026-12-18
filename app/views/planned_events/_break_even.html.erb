@@ -1,0 +1,44 @@
+<section class="<%= planning_card_classes %>" aria-labelledby="break-even-heading">
+  <h2 id="break-even-heading" class="text-lg font-semibold mb-1">Ponto de equilíbrio</h2>
+  <p class="text-sm text-neutral-600 mb-3">
+    <%= event.people %> pessoas: 40% mensalistas e 60% diaristas. Inscrição de referência
+    <%= brl(event.monthly_registration) %> e <%= brl(event.daily_registration) %>. Valores por pessoa arredondados para cima.
+  </p>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-left text-neutral-500">
+        <tr>
+          <th class="py-1 pr-3"></th>
+          <% break_evens.each_key do |label| %><th class="py-1 pr-3 text-right"><%= label %></th><% end %>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-neutral-100">
+        <% [
+          ["Caixa disponível", ->(b) { brl(b.cash) }],
+          ["Custo do evento", ->(b) { brl(b.cost) }],
+          ["Falta cobrir", ->(b) { brl(b.shortfall) }],
+          ["Mensalistas / diaristas", ->(b) { "#{b.mensalistas} / #{b.diaristas}" }],
+          ["Diarista de equilíbrio", ->(b) { brl_or_dash(b.break_even_daily) }],
+          ["Desconto para diarista", ->(b) { brl_or_dash(b.daily_discount) }],
+          ["Mensalista de equilíbrio", ->(b) { brl_or_dash(b.break_even_monthly) }],
+          ["Desconto para mensalista", ->(b) { brl_or_dash(b.monthly_discount) }],
+          ["Taxa única para todos", ->(b) { brl_or_dash(b.single_fee) }],
+          ["Saldo com a referência", ->(b) { brl(b.balance) }],
+          ["Pessoas para cobrir na referência", lambda { |b|
+            split = b.people_needed_split
+            split ? "#{b.people_needed} (#{split[:mensalistas]} M + #{split[:diaristas]} D)#{' acima da capacidade' unless b.within_capacity?}" : "—"
+          }],
+        ].each do |label, value| %>
+          <tr>
+            <th class="py-1.5 pr-3 text-left font-normal text-neutral-600"><%= label %></th>
+            <% break_evens.each_value do |break_even| %><td class="py-1.5 pr-3 text-right"><%= value.call(break_even) %></td><% end %>
+          </tr>
+        <% end %>
+        <tr>
+          <th class="py-1.5 pr-3 text-left font-normal text-neutral-600">Status</th>
+          <% break_evens.each_value do |break_even| %><td class="py-1.5 pr-3 text-right"><%= planning_status_badge(break_even.status) %></td><% end %>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

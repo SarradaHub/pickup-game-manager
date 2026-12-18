@@ -1,0 +1,47 @@
+<section class="<%= planning_card_classes %>" aria-labelledby="projection-heading">
+  <h2 id="projection-heading" class="text-lg font-semibold mb-1">Projeção da rotina</h2>
+  <% if projection.empty? %>
+    <p class="text-sm text-neutral-600">Sem pagamentos nos últimos 6 meses. Lance pagamentos mensais e diários para projetar o caixa.</p>
+  <% else %>
+    <p class="text-sm text-neutral-600 mb-3">
+      Pior mês, média e melhor mês dos pagamentos de <%= l(projection.months.first.month, format: "%m/%Y") %>
+      a <%= l(projection.months.last.month, format: "%m/%Y") %>.
+      <% if next_event %>Caixa projetado até <%= next_event.name %> (<%= l(next_event.date, format: "%d/%m/%Y") %>).<% end %>
+    </p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="text-left text-neutral-500">
+          <tr>
+            <th class="py-1 pr-3">Cenário</th>
+            <th class="py-1 pr-3 text-right">Mensalistas</th>
+            <th class="py-1 pr-3 text-right">Diárias/mês</th>
+            <th class="py-1 pr-3 text-right">Amistosos/mês</th>
+            <th class="py-1 pr-3 text-right">Receita/mês</th>
+            <th class="py-1 pr-3 text-right">Sobra/mês</th>
+            <th class="py-1 pr-3 text-right">Jogadores por fim de semana</th>
+            <% if next_event %><th class="py-1 text-right">Caixa no evento</th><% end %>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-neutral-100">
+          <% projection.scenarios.each_value do |scenario| %>
+            <tr>
+              <th class="py-2 pr-3 text-left font-semibold"><%= scenario.label %></th>
+              <td class="py-2 pr-3 text-right"><%= scenario.mensalistas %></td>
+              <td class="py-2 pr-3 text-right"><%= scenario.diarias %></td>
+              <td class="py-2 pr-3 text-right"><%= brl(scenario.friendly) %></td>
+              <td class="py-2 pr-3 text-right"><%= brl(scenario.revenue) %></td>
+              <td class="py-2 pr-3 text-right <%= scenario.surplus.negative? ? 'text-error-700' : '' %>"><%= brl(scenario.surplus) %></td>
+              <td class="py-2 pr-3 text-right">
+                <%= routine.weekend_players(scenario) %>
+                <% if routine.below_floor?(scenario) %><span class="text-error-700 text-xs">Abaixo do piso</span><% end %>
+              </td>
+              <% if next_event %>
+                <td class="py-2 text-right font-semibold"><%= brl(projection.cash_at(next_event.date, scenario.key, outlook.current)) %></td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

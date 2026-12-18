@@ -1,21 +1,46 @@
 default: &default
   adapter: postgresql
   host: <%= ENV.fetch("POSTGRES_HOST", "localhost") %>
+  port: <%= ENV.fetch("POSTGRES_PORT", 5432) %>
   username: <%= ENV.fetch("POSTGRES_USER", "postgres") %>
   password: <%= ENV.fetch("POSTGRES_PASSWORD", "") %>
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
   timeout: 5000
 
+# Leitura do Postgres do patron-team. Sem PATRON_DATABASE_URL a conexão fica ociosa
+# e a página de planejamento não consulta presença.
+patron_connection: &patron_connection
+  adapter: postgresql
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  timeout: 5000
+  database_tasks: false
+<% if ENV["PATRON_DATABASE_URL"].present? %>
+  url: <%= ENV["PATRON_DATABASE_URL"] %>
+  prepared_statements: <%= ENV["PATRON_DATABASE_URL"].include?(":6543/") ? false : true %>
+<% else %>
+  host: <%= ENV.fetch("POSTGRES_HOST", "localhost") %>
+  port: <%= ENV.fetch("POSTGRES_PORT", 5432) %>
+  username: <%= ENV.fetch("POSTGRES_USER", "postgres") %>
+  password: <%= ENV.fetch("POSTGRES_PASSWORD", "") %>
+  database: patron_unconfigured
+<% end %>
+
 development:
-  <<: *default
-  database: <%= ENV.fetch("POSTGRES_DB", "pickup_game_manager_development") %>
+  primary:
+    <<: *default
+    database: <%= ENV.fetch("POSTGRES_DB", "pickup_game_manager_development") %>
+  patron:
+    <<: *patron_connection
 
 # Warning: The database defined as "test" will be erased and
 # re-generated from your development database when you run "rake".
 # Do not set this db to the same as development or production.
 test:
-  <<: *default
-  database: <%= ENV.fetch("POSTGRES_DB", "pickup_game_manager_test") %>
+  primary:
+    <<: *default
+    database: <%= ENV.fetch("POSTGRES_DB", "pickup_game_manager_test") %>
+  patron:
+    <<: *patron_connection
 
 
 # Store production database in the storage/ directory, which by default
@@ -36,4 +61,6 @@ production:
     <<: *default
     database: pickup_game_manager_production_cable
     migrations_paths: db/cable_migrate
+  patron:
+    <<: *patron_connection
 
