@@ -1,7 +1,7 @@
 <% content_for :title, "Receitas" %>
 
 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-  <%= page_header "Receitas", subtitle: "Gerencie todas as receitas cadastradas no sistema" %>
+  <%= page_header "Receitas", subtitle: "Gerencie todas as receitas cadastradas no sistema", actions: primary_action_link("Nova receita", new_income_path) %>
 
   <%= render "shared/finance_tabs" %>
 
@@ -10,11 +10,4 @@
   <%= turbo_frame_tag list_frame_id(:incomes), class: "md:col-span-12", target: "_top" do %>
     <%= render "incomes/list" %>
   <% end %>
-
-  <section class="md:col-span-12">
-    <%= link_to new_income_path, class: button_classes, aria: { label: "Cadastrar nova receita" } do %>
-      <%= icon('💰', size: 'md', aria_hidden: true) %>
-      <span>Nova Receita</span>
-    <% end %>
-  </section>
 </div>

@@ -25,13 +25,7 @@
           aria: { label: "Voltar para lista de despesas" } do %>
         Voltar para Despesas
       <% end %>
-      <%= button_to expense_path(@expense), 
-          method: :delete, 
-          class: button_classes(variant: :danger),
-          data: { confirm: "Tem certeza que deseja excluir esta despesa?" },
-          aria: { label: "Excluir despesa" } do %>
-        Excluir Despesa
-      <% end %>
+      <%= destroy_button "Excluir despesa", expense_path(@expense), confirm: "Tem certeza que deseja excluir esta despesa?" %>
     </div>
   </section>
 </div>

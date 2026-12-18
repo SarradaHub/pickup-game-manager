@@ -1,5 +1,5 @@
-<%# Mobile row (< 768px): the whole card opens the record; at most three lines plus a text badge. %>
-<li class="<%= card_classes("group relative transition-colors hover:border-secondary-300 hover:bg-secondary-50/30") %>">
+<%# Clickable record card: the whole card opens the record; actions sit above the stretched link (relative z-10). %>
+<li class="<%= card_classes("group relative cursor-pointer transition-colors hover:border-secondary-300 hover:bg-secondary-50/30") %>">
   <div class="flex items-start justify-between gap-3">
     <%= link_to title, path, class: "inline-flex min-h-[44px] min-w-0 items-center font-semibold text-blue-600 group-hover:underline underline-offset-2 " \
                                     "after:absolute after:inset-0 after:rounded-xl after:content-[''] " \
@@ -8,5 +8,8 @@
   </div>
   <% Array(local_assigns[:lines]).compact_blank.first(2).each do |line| %>
     <p class="mt-1 text-sm text-gray-600"><%= line %></p>
+  <% end %>
+  <% if local_assigns[:actions] %>
+    <div class="mt-2 flex flex-wrap gap-2"><%= actions %></div>
   <% end %>
 </li>

@@ -1,0 +1,22 @@
+<%# Single destructive confirmation used by every form with data-turbo-confirm. %>
+<dialog id="confirm_modal" role="alertdialog" aria-modal="true"
+        aria-labelledby="confirm_modal_title" aria-describedby="confirm_modal_message"
+        data-controller="confirm-modal" data-action="cancel->confirm-modal#cancel"
+        class="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-gray-200 bg-white p-5 text-gray-900 shadow-xs backdrop:bg-gray-900/50">
+  <div class="flex items-start gap-3">
+    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-700">
+      <%= icon("triangle-exclamation", class_name: "fa-fw", aria_hidden: true) %>
+    </span>
+    <div class="min-w-0">
+      <h2 id="confirm_modal_title" class="text-lg font-semibold">Confirmar exclusão</h2>
+      <p id="confirm_modal_message" data-confirm-modal-target="message" class="mt-1 text-sm text-gray-600"></p>
+      <p class="mt-1 text-sm text-gray-500">Esta ação não pode ser desfeita.</p>
+    </div>
+  </div>
+  <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+    <button type="button" autofocus data-confirm-modal-target="cancel" data-action="confirm-modal#cancel"
+            class="<%= button_classes(variant: :secondary) %>">Cancelar</button>
+    <button type="button" data-confirm-modal-target="confirm" data-action="confirm-modal#accept"
+            class="<%= button_classes(variant: :destructive) %>">Excluir</button>
+  </div>
+</dialog>

@@ -1,7 +1,7 @@
 <% content_for :title, "Despesas" %>
 
 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-  <%= page_header "Despesas", subtitle: "Gerencie todas as despesas cadastradas no sistema" %>
+  <%= page_header "Despesas", subtitle: "Gerencie todas as despesas cadastradas no sistema", actions: primary_action_link("Nova despesa", new_expense_path) %>
 
   <%= render "shared/finance_tabs" %>
 
@@ -10,11 +10,4 @@
   <%= turbo_frame_tag list_frame_id(:expenses), class: "md:col-span-12", target: "_top" do %>
     <%= render "expenses/list" %>
   <% end %>
-
-  <section class="md:col-span-12">
-    <%= link_to new_expense_path, class: button_classes, aria: { label: "Cadastrar nova despesa" } do %>
-      <%= icon('📝', size: 'md', aria_hidden: true) %>
-      <span>Nova Despesa</span>
-    <% end %>
-  </section>
 </div>

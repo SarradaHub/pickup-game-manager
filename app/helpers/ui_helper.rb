@@ -14,6 +14,7 @@ module UiHelper
     secondary: "bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 focus:ring-gray-400",
     tertiary: "text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:ring-gray-400",
     danger: "bg-white border border-red-300 text-red-700 hover:bg-red-50 focus:ring-red-500",
+    destructive: "bg-red-600 text-white hover:bg-red-700 focus:ring-red-500 active:bg-red-800",
   }.freeze
   BUTTON_SIZES = {
     sm: "px-3 py-1.5 text-sm gap-1.5",
@@ -51,5 +52,20 @@ module UiHelper
   def page_header(title, wrapper: "md:col-span-12", **slots)
     slots = { subtitle: nil, crumbs: nil, extra: nil, actions: nil }.merge(slots)
     render("shared/page_header", title: title, wrapper: wrapper, **slots)
+  end
+
+  # The page's single solid primary action; full width below 640px.
+  def primary_action_link(label, path, icon_name: "plus", **options)
+    options[:class] = [button_classes, "w-full sm:w-auto", options[:class]].compact_blank.join(" ")
+    link_to(path, **options) do
+      safe_join([icon(icon_name, class_name: "fa-fw", aria_hidden: true), tag.span(label)])
+    end
+  end
+
+  # Destructive submit confirmed by shared/_confirm_modal (Turbo's confirm method is replaced there).
+  def destroy_button(label, path, confirm:, size: :base, **options)
+    classes = [button_classes(variant: :danger, size: size), options.delete(:class)].compact_blank.join(" ")
+    button_to(label, path, method: :delete, class: classes,
+                           form: { data: { turbo_confirm: confirm, confirm_label: label } }, **options)
   end
 end

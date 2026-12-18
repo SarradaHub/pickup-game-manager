@@ -41,12 +41,17 @@
       <span class="w-1 h-6 bg-secondary-500 rounded-full"></span>
       Ações Rápidas
     </h2>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <%= render 'dashboard/action_button', path: new_athlete_path, icon: '👤', text: 'Adicionar Atleta', variant: :primary %>
-      <%= render 'dashboard/action_button', path: new_match_path, icon: '⚽', text: 'Agendar Jogo', variant: :primary %>
-      <%= render 'dashboard/action_button', path: new_payment_path, icon: '💳', text: 'Registrar Pagamento', variant: :secondary %>
-      <%= render 'dashboard/action_button', path: new_expense_path, icon: '📝', text: 'Adicionar Despesa', variant: :secondary %>
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <%= render "dashboard/action_button", path: new_athlete_path, icon: "user-plus", text: "Novo atleta",
+                                            description: "Cadastrar jogador" %>
+      <%= render "dashboard/action_button", path: new_payment_path, icon: "credit-card", text: "Registrar pagamento",
+                                            description: "Lançar mensalidade ou diária", variant: :primary %>
+      <%= render "dashboard/action_button", path: new_income_path, icon: "arrow-trend-up", text: "Nova receita",
+                                            description: "Entrada no caixa" %>
+      <%= render "dashboard/action_button", path: new_expense_path, icon: "arrow-trend-down", text: "Nova despesa",
+                                            description: "Saída do caixa" %>
     </div>
+    <p class="mt-2"><%= ui_link_to "Ver jogos agendados", matches_path %></p>
   </section>
 
   <!-- Recent Activity -->

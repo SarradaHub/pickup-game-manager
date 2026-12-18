@@ -24,7 +24,7 @@ module ApplicationHelper
   # Buttons run an action: height >= 44px, solid purple only for the primary action.
   # Links navigate: use ui_link_to (blue, never a solid pill).
   def button_classes(variant: :primary, size: :base)
-    variant = :primary unless %i(primary secondary tertiary danger error).include?(variant)
+    variant = :primary unless %i(primary secondary tertiary danger destructive error).include?(variant)
     size = :base unless %i(sm base lg).include?(size)
 
     "#{UiHelper::BUTTON_BASE_CLASSES} #{UiHelper::BUTTON_VARIANTS.fetch(variant == :error ? :danger : variant)} " \

@@ -25,13 +25,7 @@
           aria: { label: "Voltar para lista de atletas" } do %>
         Voltar para Atletas
       <% end %>
-      <%= button_to athlete_path(@athlete), 
-          method: :delete, 
-          class: button_classes(variant: :danger),
-          data: { confirm: "Tem certeza que deseja excluir este atleta?" },
-          aria: { label: "Excluir atleta" } do %>
-        Excluir Atleta
-      <% end %>
+      <%= destroy_button "Excluir atleta", athlete_path(@athlete), confirm: "Tem certeza que deseja excluir este atleta?" %>
     </div>
   </section>
 </div>

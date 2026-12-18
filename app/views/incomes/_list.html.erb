@@ -20,7 +20,8 @@
     <% @incomes.each do |income| %>
       <%= render "shared/list_card", title: l(income.date, format: "%d/%m/%Y"), path: income_path(income),
                                      lines: [format_brl(income.unit_value, tipo: :income, class_name: "font-semibold")],
-                                     badge: text_badge(income.type || "Sem categoria", tone: :success) %>
+                                     badge: text_badge(income.type || "Sem categoria", tone: :success),
+                                     actions: ui_link_to("Editar", edit_income_path(income), class: "relative z-10 min-w-[44px]") %>
     <% end %>
   </ul>
   <%= render "shared/pagination", pagy: @pagy, frame: list_frame_id(:incomes) %>

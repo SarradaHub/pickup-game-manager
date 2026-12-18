@@ -5,7 +5,7 @@
   </span>
   <p class="max-w-md text-sm text-gray-600"><%= message %></p>
   <% if local_assigns[:action_label] && local_assigns[:action_path] %>
-    <%= link_to action_label, action_path, class: button_classes(variant: local_assigns.fetch(:action_variant, :primary)),
+    <%= link_to action_label, action_path, class: button_classes(variant: local_assigns.fetch(:action_variant, :secondary)),
                                            data: local_assigns.fetch(:action_data, {}) %>
   <% end %>
 </div>

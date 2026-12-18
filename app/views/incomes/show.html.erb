@@ -25,13 +25,7 @@
           aria: { label: "Voltar para lista de receitas" } do %>
         Voltar para Receitas
       <% end %>
-      <%= button_to income_path(@income), 
-          method: :delete, 
-          class: button_classes(variant: :danger),
-          data: { confirm: "Tem certeza que deseja excluir esta receita?" },
-          aria: { label: "Excluir receita" } do %>
-        Excluir Receita
-      <% end %>
+      <%= destroy_button "Excluir receita", income_path(@income), confirm: "Tem certeza que deseja excluir esta receita?" %>
     </div>
   </section>
 </div>

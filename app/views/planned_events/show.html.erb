@@ -4,8 +4,7 @@
 <div class="grid grid-cols-1 gap-6 py-6">
   <% header_actions = capture do %>
     <%= link_to "Editar evento", edit_planned_event_path(@event), class: button_classes(variant: :secondary, size: :sm) %>
-    <%= button_to "Apagar evento", @event, method: :delete, class: button_classes(variant: :danger, size: :sm),
-                                           form: { data: { turbo_confirm: "Apagar #{@event.name}?" } } %>
+    <%= destroy_button "Apagar evento", @event, confirm: "Apagar o evento #{@event.name} e todos os seus custos?", size: :sm %>
   <% end %>
   <% header_subtitle = capture do %>
     <%= l(@event.date, format: "%d/%m/%Y") %> · <%= @event.teams %> times · <%= @event.people %> pessoas

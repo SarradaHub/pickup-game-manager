@@ -23,7 +23,8 @@
       <%= render "shared/list_card", title: payment.athlete&.name || "Pagamento", path: payment_path(payment),
                                      lines: [format_brl(payment.amount, tipo: payment.status == "pending" ? :expense : :income, class_name: "font-semibold"),
                                              safe_join([l(payment.date, format: "%d/%m/%Y"), payment.match&.location].compact, " · ")],
-                                     badge: payment_status_badge(payment.status) %>
+                                     badge: payment_status_badge(payment.status),
+                                     actions: ui_link_to("Editar", edit_payment_path(payment), class: "relative z-10 min-w-[44px]") %>
     <% end %>
   </ul>
   <%= render "shared/pagination", pagy: @pagy, frame: list_frame_id(:payments) %>

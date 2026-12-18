@@ -25,13 +25,7 @@
           aria: { label: "Voltar para lista de jogos" } do %>
         Voltar para Jogos
       <% end %>
-      <%= button_to match_path(@match), 
-          method: :delete, 
-          class: button_classes(variant: :danger),
-          data: { confirm: "Tem certeza que deseja excluir este jogo?" },
-          aria: { label: "Excluir jogo" } do %>
-        Excluir Jogo
-      <% end %>
+      <%= destroy_button "Excluir jogo", match_path(@match), confirm: "Tem certeza que deseja excluir este jogo?" %>
     </div>
   </section>
 </div>

@@ -21,7 +21,8 @@
     <% @athletes.each do |athlete| %>
       <%= render "shared/list_card", title: athlete.name, path: athlete_path(athlete),
                                      lines: ["Telefone: #{athlete.phone}", "Nascimento: #{l(athlete.date_of_birth, format: '%d/%m/%Y')}"],
-                                     badge: @pending_athlete_ids.include?(athlete.id) ? text_badge("Pendente", tone: :warning) : text_badge("Em dia", tone: :success) %>
+                                     badge: @pending_athlete_ids.include?(athlete.id) ? text_badge("Pendente", tone: :warning) : text_badge("Em dia", tone: :success),
+                                     actions: ui_link_to("Editar", edit_athlete_path(athlete), class: "relative z-10 min-w-[44px]") %>
     <% end %>
   </ul>
   <%= render "shared/pagination", pagy: @pagy, frame: list_frame_id(:athletes) %>
