@@ -1,5 +1,5 @@
 <%# Equilibrium Point Result Partial %>
-<div id="equilibrium-point-result" class="rounded-lg bg-white border border-neutral-200 p-6 shadow-sm hover:shadow-md transition-shadow">
+<div id="equilibrium-point-result" class="<%= card_classes %>">
   <div class="flex gap-4 mb-4">
     <div class="flex items-center" aria-hidden="true"><%= icon('⚖️', size: 'xl', aria_hidden: true) %></div>
     <div class="flex-1">
@@ -16,7 +16,7 @@
   <div class="space-y-6">
     <% if @equilibrium_point.is_a?(Hash) %>
       <!-- Main Result -->
-      <div class="rounded-lg bg-gradient-to-br from-primary-50 to-primary-100 border-2 border-primary-300 p-4 shadow-sm">
+      <div class="rounded-lg bg-primary-50 border border-primary-200 p-4">
         <p class="text-base font-semibold text-neutral-900 mb-1">
           <strong class="text-primary-700">Ponto de Equilíbrio:</strong> 
           <span class="text-primary-600"><%= @equilibrium_point[:equilibrium_point] %></span>
@@ -30,7 +30,7 @@
       <div>
         <h4 class="text-base font-semibold text-neutral-900 mb-4">Resumo Financeiro</h4>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="rounded-lg bg-white border-l-4 border-l-success-500 border-r border-t border-b border-neutral-200 p-4 bg-gradient-to-r from-success-50/30 to-white shadow-sm">
+          <div class="rounded-lg bg-white border-l-4 border-l-success-500 border-r border-t border-b border-neutral-200 p-4">
             <div class="flex items-center gap-3">
               <div class="flex items-center" aria-hidden="true"><%= icon('💰', size: 'lg', aria_hidden: true) %></div>
               <div class="flex-1">
@@ -41,7 +41,7 @@
             </div>
           </div>
 
-          <div class="rounded-lg bg-white border-l-4 border-l-error-500 border-r border-t border-b border-neutral-200 p-4 bg-gradient-to-r from-error-50/30 to-white shadow-sm">
+          <div class="rounded-lg bg-white border-l-4 border-l-error-500 border-r border-t border-b border-neutral-200 p-4">
             <div class="flex items-center gap-3">
               <div class="flex items-center" aria-hidden="true"><%= icon('💸', size: 'lg', aria_hidden: true) %></div>
               <div class="flex-1">
@@ -64,7 +64,7 @@
             <h5 class="text-sm font-semibold text-neutral-700 mb-3">Receitas Selecionadas</h5>
             <div class="space-y-2">
               <% @equilibrium_point[:income_unit_values].each do |type, data| %>
-                <div class="rounded-lg bg-gradient-to-r from-success-50/50 to-white border-l-4 border-l-success-400 border-r border-t border-b border-neutral-200 p-3 shadow-sm">
+                <div class="rounded-lg border-l-4 border-l-success-400 border-r border-t border-b border-neutral-200 p-3">
                   <div class="flex justify-between items-start mb-2">
                     <span class="text-sm font-medium text-neutral-900"><%= type %></span>
                     <span class="text-xs text-neutral-500">(<%= data[:count] %> registro(s))</span>
@@ -86,7 +86,7 @@
             <div class="space-y-4">
               <% @equilibrium_point[:expenses_by_type].each do |type, expenses| %>
                 <% type_summary = @equilibrium_point[:expenses_unit_values][type] || {} %>
-                <div class="rounded-lg bg-gradient-to-r from-error-50/50 to-white border-l-4 border-l-error-400 border-r border-t border-b border-neutral-200 p-4 shadow-sm">
+                <div class="rounded-lg border-l-4 border-l-error-400 border-r border-t border-b border-neutral-200 p-4">
                   <div class="flex justify-between items-start mb-3">
                     <span class="text-base font-semibold text-neutral-900"><%= type %></span>
                     <span class="text-xs text-neutral-500"><%= expenses.length %> registro(s)</span>
@@ -150,7 +150,7 @@
         </p>
       </div>
 
-      <div class="rounded-lg bg-white border border-neutral-200 p-4">
+      <div class="<%= card_classes %>">
         <h4 class="text-base font-semibold text-neutral-900 mb-3">Como interpretar este resultado:</h4>
         <ul class="list-disc list-inside space-y-2 text-sm text-neutral-700 mb-4">
           <li>

@@ -1,5 +1,5 @@
 <%# Recent Payment Item Partial %>
-<div class="flex gap-3 p-3 rounded-lg bg-gradient-to-r from-success-50/50 to-white border-l-4 border-l-success-500 hover:shadow-sm transition-all">
+<div class="flex gap-3 p-3 rounded-lg bg-gray-50 border-l-4 border-l-success-500">
   <div class="flex items-center" aria-hidden="true"><%= icon('💳', size: 'lg', aria_hidden: true) %></div>
   <div class="flex-1 min-w-0">
     <p class="text-sm font-medium text-neutral-900"><%= payment.athlete.name %> pagou R$<%= number_with_precision(payment.amount, precision: 2) %></p>

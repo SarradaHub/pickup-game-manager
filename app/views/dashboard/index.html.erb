@@ -1,18 +1,13 @@
 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
   <!-- Header Section -->
-  <header class="md:col-span-12">
-    <h1 class="text-3xl font-bold mb-2 flex items-center gap-3">
-      <span class="w-2 h-10 bg-gradient-to-b from-secondary-500 via-secondary-600 to-primary-600 rounded-full"></span>
-      <span>Painel de Controle - Gerenciador de Jogos</span>
-    </h1>
-    <p class="text-sm text-neutral-600 ml-5">Gerencie seus jogos, atletas e finanças</p>
-    <p class="text-sm ml-5 mt-2"><%= link_to "Planejamento da pelada", planejamento_path, class: "text-secondary-700 underline" %></p>
-  </header>
+  <%= page_header "Painel de Controle - Gerenciador de Jogos",
+                  subtitle: "Gerencie seus jogos, atletas e finanças",
+                  extra: tag.p(link_to("Planejamento da pelada", planejamento_path, class: "text-secondary-700 underline"), class: "text-sm mt-2") %>
 
   <!-- Financial Overview Cards -->
   <section class="md:col-span-12">
     <h2 class="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-      <span class="w-1 h-6 bg-gradient-to-b from-success-500 to-success-600 rounded-full"></span>
+      <span class="w-1 h-6 bg-success-500 rounded-full"></span>
       Visão Geral Financeira
     </h2>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -29,7 +24,7 @@
   <!-- Quick Stats -->
   <section class="md:col-span-12">
     <h2 class="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-      <span class="w-1 h-6 bg-gradient-to-b from-primary-500 to-primary-600 rounded-full"></span>
+      <span class="w-1 h-6 bg-primary-500 rounded-full"></span>
       Estatísticas Rápidas
     </h2>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -43,7 +38,7 @@
   <!-- Action Buttons -->
   <section class="md:col-span-12">
     <h2 class="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-      <span class="w-1 h-6 bg-gradient-to-b from-secondary-500 to-secondary-600 rounded-full"></span>
+      <span class="w-1 h-6 bg-secondary-500 rounded-full"></span>
       Ações Rápidas
     </h2>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -57,13 +52,13 @@
   <!-- Recent Activity -->
   <section class="md:col-span-12">
     <h2 class="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-      <span class="w-1 h-6 bg-gradient-to-b from-info-500 to-info-600 rounded-full"></span>
+      <span class="w-1 h-6 bg-info-500 rounded-full"></span>
       Atividade Recente
     </h2>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Recent Payments -->
-      <div class="rounded-lg bg-white border border-neutral-200 p-6 shadow-sm hover:shadow-md transition-shadow">
+      <div class="<%= card_classes %>">
         <h3 class="text-lg font-semibold text-neutral-900 mb-4 flex items-center gap-2">
           <span class="w-1 h-5 bg-success-500 rounded-full"></span>
           Pagamentos Recentes
@@ -80,7 +75,7 @@
       </div>
 
       <!-- Recent Expenses -->
-      <div class="rounded-lg bg-white border border-neutral-200 p-6 shadow-sm hover:shadow-md transition-shadow">
+      <div class="<%= card_classes %>">
         <h3 class="text-lg font-semibold text-neutral-900 mb-4 flex items-center gap-2">
           <span class="w-1 h-5 bg-error-500 rounded-full"></span>
           Despesas Recentes
@@ -97,7 +92,7 @@
       </div>
 
       <!-- Recent Athletes -->
-      <div class="rounded-lg bg-white border border-neutral-200 p-6 shadow-sm hover:shadow-md transition-shadow">
+      <div class="<%= card_classes %>">
         <h3 class="text-lg font-semibold text-neutral-900 mb-4 flex items-center gap-2">
           <span class="w-1 h-5 bg-primary-500 rounded-full"></span>
           Atletas Recentes
@@ -118,7 +113,7 @@
   <!-- Upcoming Matches -->
   <section class="md:col-span-12">
     <h2 class="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-      <span class="w-1 h-6 bg-gradient-to-b from-warning-500 to-warning-600 rounded-full"></span>
+      <span class="w-1 h-6 bg-warning-500 rounded-full"></span>
       Próximos Jogos
     </h2>
     <% if @upcoming_matches.any? %>
@@ -128,7 +123,7 @@
         <% end %>
       </div>
     <% else %>
-      <div class="rounded-lg bg-white border border-neutral-200 p-6 text-center">
+      <div class="<%= card_classes('text-center') %>">
         <p class="text-sm text-neutral-500">Nenhum jogo agendado</p>
       </div>
     <% end %>
@@ -137,7 +132,7 @@
   <!-- Equilibrium Point Analysis -->
   <section class="md:col-span-12">
     <h2 class="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-      <span class="w-1 h-6 bg-gradient-to-b from-primary-500 to-primary-600 rounded-full"></span>
+      <span class="w-1 h-6 bg-primary-500 rounded-full"></span>
       Análise do Ponto de Equilíbrio
     </h2>
 
@@ -147,7 +142,7 @@
       <% if @equilibrium_point.present? %>
         <%= render 'dashboard/equilibrium_point_result' %>
       <% else %>
-        <div id="equilibrium-point-result" class="rounded-lg bg-white border border-neutral-200 p-6 shadow-sm">
+        <div id="equilibrium-point-result" class="<%= card_classes %>">
           <div class="text-center py-8">
             <p class="text-base font-semibold text-neutral-900 mb-2">Nenhuma seleção realizada</p>
             <p class="text-sm text-neutral-600">
@@ -163,10 +158,10 @@
   <% if @debtors.present? %>
     <section class="md:col-span-12">
       <h2 class="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-        <span class="w-1 h-6 bg-gradient-to-b from-error-500 to-error-600 rounded-full"></span>
+        <span class="w-1 h-6 bg-error-500 rounded-full"></span>
         Visão Geral de Pagamentos Pendentes
       </h2>
-      <div class="rounded-lg bg-white border border-neutral-200 p-4 mb-6">
+      <div class="<%= card_classes('mb-6') %>">
         <div class="text-center">
           <span class="text-3xl font-bold text-neutral-900"><%= @debtors.count %></span>
           <span class="block text-sm text-neutral-600 mt-1">Atletas com Pagamentos Pendentes</span>

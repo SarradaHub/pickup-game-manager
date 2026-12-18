@@ -1,22 +1,21 @@
 <% content_for :title, @event.name %>
 
 <div class="grid grid-cols-1 gap-6 py-6">
-  <header class="flex flex-wrap items-end justify-between gap-4">
-    <div>
-      <%= breadcrumb :planning, @event.name %>
-      <h1 class="text-3xl font-bold mb-2"><%= @event.name %></h1>
-      <p class="text-sm text-neutral-600">
-        <%= l(@event.date, format: "%d/%m/%Y") %> · <%= @event.teams %> times · <%= @event.people %> pessoas
-        (<%= @event.goalkeepers %> goleiros) · premiação <%= @event.prize_tier_label.downcase %>
-      </p>
-      <%= link_to "Voltar ao planejamento", planejamento_path, class: "text-secondary-700 underline text-sm" %>
-    </div>
-    <div class="flex gap-2">
-      <%= link_to "Editar evento", edit_planned_event_path(@event), class: button_classes(variant: :secondary, size: :sm) %>
-      <%= button_to "Apagar evento", @event, method: :delete, class: button_classes(variant: :danger, size: :sm),
-                                             form: { data: { turbo_confirm: "Apagar #{@event.name}?" } } %>
-    </div>
-  </header>
+  <% header_actions = capture do %>
+    <%= link_to "Editar evento", edit_planned_event_path(@event), class: button_classes(variant: :secondary, size: :sm) %>
+    <%= button_to "Apagar evento", @event, method: :delete, class: button_classes(variant: :danger, size: :sm),
+                                           form: { data: { turbo_confirm: "Apagar #{@event.name}?" } } %>
+  <% end %>
+  <% header_subtitle = capture do %>
+    <%= l(@event.date, format: "%d/%m/%Y") %> · <%= @event.teams %> times · <%= @event.people %> pessoas
+    (<%= @event.goalkeepers %> goleiros) · premiação <%= @event.prize_tier_label.downcase %>
+  <% end %>
+  <%= page_header @event.name,
+                  crumbs: breadcrumb(:planning, @event.name),
+                  subtitle: header_subtitle,
+                  extra: link_to("Voltar ao planejamento", planejamento_path, class: "text-secondary-700 underline text-sm"),
+                  actions: header_actions,
+                  wrapper: nil %>
 
   <%= turbo_frame_tag "event_budget", class: "grid grid-cols-1 gap-6" do %>
     <%= render "financial_plannings/flash" %>

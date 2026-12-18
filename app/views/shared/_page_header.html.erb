@@ -1,0 +1,15 @@
+<%= tag.header class: wrapper.presence do %>
+  <%= crumbs %>
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div class="min-w-0">
+      <h1 class="<%= UiHelper::PAGE_TITLE_CLASSES %>"><%= title %></h1>
+      <% if subtitle.present? %>
+        <p class="<%= UiHelper::PAGE_SUBTITLE_CLASSES %> mt-1"><%= subtitle %></p>
+      <% end %>
+      <%= extra %>
+    </div>
+    <% if actions.present? %>
+      <div class="flex flex-wrap gap-2"><%= actions %></div>
+    <% end %>
+  </div>
+<% end %>

@@ -1,4 +1,4 @@
-<div id="<%= dom_id expense %>" class="rounded-lg bg-white border border-neutral-200 p-6 hover:shadow-md transition-shadow">
+<%= card_container id: dom_id(expense) do %>
   <div class="text-neutral-700 space-y-2">
     <% if expense.type.present? %>
       <p class="text-sm font-medium">
@@ -26,4 +26,4 @@
       </p>
     <% end %>
   </div>
-</div>
+<% end %>

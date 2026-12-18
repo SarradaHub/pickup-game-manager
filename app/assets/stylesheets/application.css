@@ -18,14 +18,11 @@
 /* Basic app styling */
 .app-container {
   min-height: 100vh;
-  background: var(--color-neutral-50);
 }
 
 body {
   margin: 0;
   padding: 0;
-  background: var(--color-neutral-50);
-  color: var(--color-neutral-700);
   line-height: 1.6;
 }
 

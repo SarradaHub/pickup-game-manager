@@ -1,5 +1,5 @@
 <%# Equilibrium Point Form Partial %>
-<div class="rounded-lg bg-white border border-neutral-200 p-6 mb-6 shadow-sm hover:shadow-md transition-shadow" data-controller="equilibrium-point">
+<div class="<%= card_classes('mb-6') %>" data-controller="equilibrium-point">
   <h3 class="text-lg font-semibold text-neutral-900 mb-2 flex items-center gap-2">
     <span class="w-1 h-5 bg-primary-500 rounded-full"></span>
     Calcular Novo Ponto de Equilíbrio
@@ -8,7 +8,7 @@
     Selecione os tipos de receita e despesa para calcular o ponto de equilíbrio. O cálculo é atualizado automaticamente.
   </p>
 
-  <div class="rounded-lg bg-gradient-to-br from-info-50 to-info-100/50 border-2 border-info-200 p-4 mb-6 shadow-sm">
+  <div class="rounded-lg bg-info-50 border border-info-200 p-4 mb-6">
     <h4 class="text-base font-semibold text-neutral-900 mb-2 flex items-center gap-2">
       <span class="w-1 h-4 bg-info-500 rounded-full"></span>
       O que é o Ponto de Equilíbrio?
@@ -16,7 +16,7 @@
     <p class="text-sm text-neutral-700 mb-4">O ponto de equilíbrio é o número mínimo de unidades de receita necessárias para cobrir todas as despesas selecionadas. É uma ferramenta importante para planejamento financeiro e tomada de decisões.</p>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="flex gap-3 p-3 rounded-lg bg-gradient-to-r from-success-50/50 to-white border-l-4 border-l-success-400">
+      <div class="flex gap-3 p-3 rounded-lg border-l-4 border-l-success-400">
         <div class="flex items-center" aria-hidden="true"><%= icon('💰', size: 'lg', aria_hidden: true) %></div>
         <div>
           <h5 class="text-sm font-semibold text-neutral-900 mb-1">Tipos de Receita</h5>
@@ -24,7 +24,7 @@
         </div>
       </div>
 
-      <div class="flex gap-3 p-3 rounded-lg bg-gradient-to-r from-error-50/50 to-white border-l-4 border-l-error-400">
+      <div class="flex gap-3 p-3 rounded-lg border-l-4 border-l-error-400">
         <div class="flex items-center" aria-hidden="true"><%= icon('💸', size: 'lg', aria_hidden: true) %></div>
         <div>
           <h5 class="text-sm font-semibold text-neutral-900 mb-1">Tipos de Despesa</h5>
@@ -35,7 +35,7 @@
   </div>
 
   <!-- Info Section: All Available Options -->
-  <div class="rounded-lg bg-gradient-to-br from-neutral-50 to-white border-2 border-neutral-200 p-6 mb-6 shadow-sm">
+  <div class="rounded-lg bg-gray-50 border border-gray-200 p-4 sm:p-5 mb-6">
     <h4 class="text-lg font-semibold text-neutral-900 mb-6 flex items-center gap-2">
       <span class="w-1 h-5 bg-primary-500 rounded-full"></span>
       Informações das Opções Disponíveis
@@ -43,7 +43,7 @@
     
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <!-- Income Types Info -->
-      <div class="rounded-lg bg-white border-2 border-success-200 p-4 shadow-sm">
+      <div class="rounded-lg bg-white border border-success-200 p-4">
         <h5 class="text-base font-semibold text-success-700 mb-4 flex items-center gap-2">
           <span class="w-1 h-4 bg-success-500 rounded-full"></span>
           Tipos de Receita Disponíveis
@@ -51,7 +51,7 @@
         <div class="space-y-3">
           <% if @income_types_metadata.present? && @income_types_metadata.respond_to?(:each) %>
             <% @income_types_metadata.each do |name, metadata| %>
-              <div class="rounded-lg bg-gradient-to-r from-success-50/50 to-white border-l-4 border-l-success-400 border-r border-t border-b border-success-200 p-4 shadow-sm hover:shadow-md transition-shadow">
+              <div class="rounded-lg border-l-4 border-l-success-400 border-r border-t border-b border-success-200 p-4">
                 <div class="font-semibold text-neutral-900 mb-2 text-sm"><%= name %></div>
                 <% if metadata.present? && metadata[:description].present? %>
                   <div class="text-xs text-neutral-600 mb-3 italic"><%= metadata[:description] %></div>
@@ -83,7 +83,7 @@
       </div>
 
       <!-- Expense Types Info -->
-      <div class="rounded-lg bg-white border-2 border-error-200 p-4 shadow-sm">
+      <div class="rounded-lg bg-white border border-error-200 p-4">
         <h5 class="text-base font-semibold text-error-700 mb-4 flex items-center gap-2">
           <span class="w-1 h-4 bg-error-500 rounded-full"></span>
           Tipos de Despesa Disponíveis
@@ -91,7 +91,7 @@
         <div class="space-y-3">
           <% if @expense_types_metadata.present? && @expense_types_metadata.respond_to?(:each) %>
             <% @expense_types_metadata.each do |type, metadata| %>
-              <div class="rounded-lg bg-gradient-to-r from-error-50/50 to-white border-l-4 border-l-error-400 border-r border-t border-b border-error-200 p-4 shadow-sm hover:shadow-md transition-shadow">
+              <div class="rounded-lg border-l-4 border-l-error-400 border-r border-t border-b border-error-200 p-4">
                 <div class="font-semibold text-neutral-900 mb-2 text-sm"><%= type %></div>
                 <% if metadata.present? %>
                   <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">

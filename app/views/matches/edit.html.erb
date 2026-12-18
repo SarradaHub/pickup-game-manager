@@ -2,15 +2,11 @@
 
 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
   <!-- Header Section -->
-  <header class="md:col-span-12">
-    <%= breadcrumb :matches, ["Detalhes do jogo", match_path(@match)], "Editar" %>
-    <h1 class="text-3xl font-bold mb-2">Editar Jogo</h1>
-    <p class="text-sm text-neutral-600">Atualize as informações do jogo no sistema</p>
-  </header>
+  <%= page_header "Editar Jogo", subtitle: "Atualize as informações do jogo no sistema", crumbs: breadcrumb(:matches, ["Detalhes do jogo", match_path(@match)], "Editar") %>
 
   <!-- Form Section -->
   <section class="md:col-span-12">
-    <div class="rounded-lg bg-white border border-neutral-200 p-6">
+    <div class="<%= card_classes %>">
       <h2 class="sr-only">Formulário de Edição</h2>
       <%= render "form", match: @match %>
     </div>

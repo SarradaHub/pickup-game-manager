@@ -2,15 +2,11 @@
 
 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
   <!-- Header Section -->
-  <header class="md:col-span-12">
-    <%= breadcrumb :expenses, "Nova despesa" %>
-    <h1 class="text-3xl font-bold mb-2">Nova Despesa</h1>
-    <p class="text-sm text-neutral-600">Preencha os dados abaixo para cadastrar uma nova despesa no sistema</p>
-  </header>
+  <%= page_header "Nova Despesa", subtitle: "Preencha os dados abaixo para cadastrar uma nova despesa no sistema", crumbs: breadcrumb(:expenses, "Nova despesa") %>
 
   <!-- Form Section -->
   <section class="md:col-span-12">
-    <div class="rounded-lg bg-white border border-neutral-200 p-6">
+    <div class="<%= card_classes %>">
       <h2 class="sr-only">Formulário de Cadastro</h2>
       <%= render "form", expense: @expense %>
     </div>

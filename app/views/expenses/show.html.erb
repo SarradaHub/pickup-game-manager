@@ -10,15 +10,11 @@
 
 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
   <!-- Header Section -->
-  <header class="md:col-span-12">
-    <%= breadcrumb :expenses, "Detalhes da despesa" %>
-    <h1 class="text-3xl font-bold mb-2">Detalhes da Despesa</h1>
-    <p class="text-sm text-neutral-600">Visualize e gerencie as informações da despesa</p>
-  </header>
+  <%= page_header "Detalhes da Despesa", subtitle: "Visualize e gerencie as informações da despesa", crumbs: breadcrumb(:expenses, "Detalhes da despesa") %>
 
   <!-- Expense Details Section -->
   <section class="md:col-span-12">
-    <div class="rounded-lg bg-white border border-neutral-200 p-6">
+    <div>
       <h2 class="sr-only">Informações da Despesa</h2>
       <%= render @expense %>
     </div>

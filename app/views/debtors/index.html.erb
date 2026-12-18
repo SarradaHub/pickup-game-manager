@@ -1,10 +1,7 @@
 <% content_for :title, "Devedores" %>
 
 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-  <header class="md:col-span-12">
-    <h1 class="text-3xl font-bold mb-2">Devedores</h1>
-    <p class="text-sm text-neutral-600">Atletas com pelo menos um pagamento pendente</p>
-  </header>
+  <%= page_header "Devedores", subtitle: "Atletas com pelo menos um pagamento pendente" %>
 
   <%= render "shared/finance_tabs" %>
 
@@ -16,7 +13,7 @@
         <% end %>
       </div>
     <% else %>
-      <div class="rounded-lg bg-white border border-neutral-200 p-6 text-center">
+      <div class="<%= card_classes('text-center') %>">
         <p class="text-neutral-500">Nenhum atleta com pagamento pendente.</p>
       </div>
     <% end %>
