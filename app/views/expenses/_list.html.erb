@@ -1,0 +1,35 @@
+<%= render "shared/list_summary", pagy: @pagy, clear_url: despesas_path %>
+<% if @expenses.any? %>
+  <div class="<%= ListHelper::TABLE_WRAPPER_CLASSES %>">
+    <table class="<%= ListHelper::TABLE_CLASSES %>">
+      <thead class="bg-gray-50">
+        <tr><%= list_th "Data" %><%= list_th "Descrição" %><%= list_th "Tipo" %><%= list_th "Qtd. × valor", align: :right %><%= list_th "Total", align: :right %></tr>
+      </thead>
+      <tbody id="expenses" class="divide-y divide-gray-100">
+        <% @expenses.each do |expense| %>
+          <tr id="<%= dom_id(expense, :row) %>" class="hover:bg-gray-50">
+            <%= list_td { tag.span(l(expense.date, format: "%d/%m/%Y"), class: "tabular-nums") } %>
+            <%= list_td { ui_link_to(expense.description, expense_path(expense), class: "font-medium") } %>
+            <%= list_td { text_badge(expense.type, tone: :neutral) } %>
+            <%= list_td(align: :right) { tag.span("#{expense.quantity} × #{format_brl_text(expense.unit_value)}", class: "tabular-nums text-gray-600") } %>
+            <%= list_td(align: :right) { format_brl(expense.total_value, tipo: :expense, class_name: "font-semibold") } %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <ul class="grid gap-3 md:hidden" aria-label="Despesas">
+    <% @expenses.each do |expense| %>
+      <%= render "shared/list_card", title: expense.description, path: expense_path(expense),
+                                     lines: [format_brl(expense.total_value, tipo: :expense, class_name: "font-semibold"),
+                                             "#{l(expense.date, format: '%d/%m/%Y')} · #{expense.quantity} × #{format_brl_text(expense.unit_value)}"],
+                                     badge: text_badge(expense.type, tone: :neutral) %>
+    <% end %>
+  </ul>
+  <%= render "shared/pagination", pagy: @pagy, frame: list_frame_id(:expenses) %>
+<% elsif active_list_filters.any? %>
+  <%= render "shared/empty_state", icon_name: "magnifying-glass", message: "Nenhuma despesa corresponde aos filtros." %>
+<% else %>
+  <%= render "shared/empty_state", icon_name: "file-invoice-dollar", message: "Nenhuma despesa registrada ainda. Lance aluguel, bolas e coletes para fechar o caixa.",
+                                   action_label: "Registrar primeira despesa", action_path: new_expense_path %>
+<% end %>

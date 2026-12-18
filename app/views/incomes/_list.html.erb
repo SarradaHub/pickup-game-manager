@@ -1,0 +1,32 @@
+<%= render "shared/list_summary", pagy: @pagy, clear_url: receitas_path %>
+<% if @incomes.any? %>
+  <div class="<%= ListHelper::TABLE_WRAPPER_CLASSES %>">
+    <table class="<%= ListHelper::TABLE_CLASSES %>">
+      <thead class="bg-gray-50">
+        <tr><%= list_th "Data" %><%= list_th "Categoria" %><%= list_th "Valor", align: :right %></tr>
+      </thead>
+      <tbody id="incomes" class="divide-y divide-gray-100">
+        <% @incomes.each do |income| %>
+          <tr id="<%= dom_id(income, :row) %>" class="hover:bg-gray-50">
+            <%= list_td { ui_link_to(l(income.date, format: "%d/%m/%Y"), income_path(income), class: "font-medium tabular-nums", aria: { label: "Receita #{income.type} em #{l(income.date, format: '%d/%m/%Y')}" }) } %>
+            <%= list_td { text_badge(income.type || "Sem categoria", tone: :success) } %>
+            <%= list_td(align: :right) { format_brl(income.unit_value, tipo: :income, class_name: "font-semibold") } %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <ul class="grid gap-3 md:hidden" aria-label="Receitas">
+    <% @incomes.each do |income| %>
+      <%= render "shared/list_card", title: l(income.date, format: "%d/%m/%Y"), path: income_path(income),
+                                     lines: [format_brl(income.unit_value, tipo: :income, class_name: "font-semibold")],
+                                     badge: text_badge(income.type || "Sem categoria", tone: :success) %>
+    <% end %>
+  </ul>
+  <%= render "shared/pagination", pagy: @pagy, frame: list_frame_id(:incomes) %>
+<% elsif active_list_filters.any? %>
+  <%= render "shared/empty_state", icon_name: "magnifying-glass", message: "Nenhuma receita corresponde aos filtros." %>
+<% else %>
+  <%= render "shared/empty_state", icon_name: "sack-dollar", message: "Nenhuma receita registrada ainda. Lance amistosos, patrocínios e outras entradas além das mensalidades.",
+                                   action_label: "Registrar primeira receita", action_path: new_income_path %>
+<% end %>

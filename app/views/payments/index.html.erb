@@ -1,45 +1,18 @@
 <% content_for :title, "Pagamentos" %>
 
 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-  <!-- Header Section -->
   <%= page_header "Pagamentos", subtitle: "Gerencie todos os pagamentos cadastrados no sistema" %>
 
   <%= render "shared/finance_tabs" %>
 
-  <!-- Payments Grid -->
-  <section class="md:col-span-12" aria-labelledby="payments-heading">
-    <% if @payments.any? %>
-      <div id="payments" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <% @payments.each do |payment| %>
-          <div>
-            <%= render payment %>
-            <p class="mt-2">
-              <%= link_to payment_path(payment), 
-                  class: ui_link_classes,
-                  aria: { label: "Ver detalhes do pagamento" } do %>
-                Ver detalhes
-              <% end %>
-            </p>
-          </div>
-        <% end %>
-      </div>
-    <% else %>
-      <div class="<%= card_classes('text-center') %>">
-        <p class="text-neutral-500 mb-4">Nenhum pagamento cadastrado ainda.</p>
-        <%= link_to new_payment_path, 
-            class: button_classes,
-            aria: { label: "Registrar primeiro pagamento" } do %>
-          Registrar Primeiro Pagamento
-        <% end %>
-      </div>
-    <% end %>
-  </section>
+  <%= render "shared/list_toolbar", url: pagamentos_path, frame: list_frame_id(:payments), placeholder: "Buscar por atleta ou descrição" %>
 
-  <!-- Actions Section -->
+  <%= turbo_frame_tag list_frame_id(:payments), class: "md:col-span-12", target: "_top" do %>
+    <%= render "payments/list" %>
+  <% end %>
+
   <section class="md:col-span-12">
-    <%= link_to new_payment_path, 
-        class: button_classes,
-        aria: { label: "Registrar novo pagamento" } do %>
+    <%= link_to new_payment_path, class: button_classes, aria: { label: "Registrar novo pagamento" } do %>
       <%= icon('💳', size: 'md', aria_hidden: true) %>
       <span>Novo Pagamento</span>
     <% end %>

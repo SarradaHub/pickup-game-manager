@@ -1,0 +1,33 @@
+<%= render "shared/list_summary", pagy: @pagy, clear_url: atletas_path %>
+<% if @athletes.any? %>
+  <div class="<%= ListHelper::TABLE_WRAPPER_CLASSES %>">
+    <table class="<%= ListHelper::TABLE_CLASSES %>">
+      <thead class="bg-gray-50">
+        <tr><%= list_th "Nome" %><%= list_th "Telefone" %><%= list_th "Nascimento" %><%= list_th "Situação" %></tr>
+      </thead>
+      <tbody id="athletes" class="divide-y divide-gray-100">
+        <% @athletes.each do |athlete| %>
+          <tr id="<%= dom_id(athlete, :row) %>" class="hover:bg-gray-50">
+            <%= list_td { ui_link_to(athlete.name, athlete_path(athlete), class: "font-medium") } %>
+            <%= list_td athlete.phone, align: :left %>
+            <%= list_td l(athlete.date_of_birth, format: "%d/%m/%Y") %>
+            <%= list_td { @pending_athlete_ids.include?(athlete.id) ? text_badge("Pendente", tone: :warning) : text_badge("Em dia", tone: :success) } %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <ul class="grid gap-3 md:hidden" aria-label="Atletas">
+    <% @athletes.each do |athlete| %>
+      <%= render "shared/list_card", title: athlete.name, path: athlete_path(athlete),
+                                     lines: ["Telefone: #{athlete.phone}", "Nascimento: #{l(athlete.date_of_birth, format: '%d/%m/%Y')}"],
+                                     badge: @pending_athlete_ids.include?(athlete.id) ? text_badge("Pendente", tone: :warning) : text_badge("Em dia", tone: :success) %>
+    <% end %>
+  </ul>
+  <%= render "shared/pagination", pagy: @pagy, frame: list_frame_id(:athletes) %>
+<% elsif active_list_filters.any? %>
+  <%= render "shared/empty_state", icon_name: "magnifying-glass", message: "Nenhum atleta corresponde aos filtros." %>
+<% else %>
+  <%= render "shared/empty_state", icon_name: "users", message: "Nenhum atleta cadastrado ainda. Cadastre o primeiro para registrar pagamentos e presenças.",
+                                   action_label: "Cadastrar primeiro atleta", action_path: new_athlete_path %>
+<% end %>

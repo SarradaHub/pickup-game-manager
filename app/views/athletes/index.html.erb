@@ -1,43 +1,16 @@
 <% content_for :title, "Atletas" %>
 
 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-  <!-- Header Section -->
   <%= page_header "Atletas", subtitle: "Gerencie todos os atletas cadastrados no sistema" %>
 
-  <!-- Athletes Grid -->
-  <section class="md:col-span-12" aria-labelledby="athletes-heading">
-    <% if @athletes.any? %>
-      <div id="athletes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <% @athletes.each do |athlete| %>
-          <div>
-            <%= render athlete %>
-            <p class="mt-2">
-              <%= link_to athlete_path(athlete), 
-                  class: ui_link_classes,
-                  aria: { label: "Ver detalhes de #{athlete.name}" } do %>
-                Ver detalhes
-              <% end %>
-            </p>
-          </div>
-        <% end %>
-      </div>
-    <% else %>
-      <div class="<%= card_classes('text-center') %>">
-        <p class="text-neutral-500 mb-4">Nenhum atleta cadastrado ainda.</p>
-        <%= link_to new_athlete_path, 
-            class: button_classes,
-            aria: { label: "Cadastrar primeiro atleta" } do %>
-          Cadastrar Primeiro Atleta
-        <% end %>
-      </div>
-    <% end %>
-  </section>
+  <%= render "shared/list_toolbar", url: atletas_path, frame: list_frame_id(:athletes), placeholder: "Buscar por nome ou telefone" %>
 
-  <!-- Actions Section -->
+  <%= turbo_frame_tag list_frame_id(:athletes), class: "md:col-span-12", target: "_top" do %>
+    <%= render "athletes/list" %>
+  <% end %>
+
   <section class="md:col-span-12">
-    <%= link_to new_athlete_path, 
-        class: button_classes,
-        aria: { label: "Cadastrar novo atleta" } do %>
+    <%= link_to new_athlete_path, class: button_classes, aria: { label: "Cadastrar novo atleta" } do %>
       <%= icon('👤', size: 'md', aria_hidden: true) %>
       <span>Novo Atleta</span>
     <% end %>

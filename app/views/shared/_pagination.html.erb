@@ -1,0 +1,25 @@
+<% if pagy.last > 1 %>
+  <% page_classes = button_classes(variant: :secondary, size: :sm) + " min-w-[44px]" %>
+  <% frame_data = { turbo_frame: local_assigns[:frame], turbo_action: "advance" }.compact %>
+  <nav aria-label="Paginação" class="mt-4 flex flex-wrap items-center justify-center gap-2">
+    <% if pagy.previous %>
+      <%= link_to pagy.page_url(:previous), class: page_classes, rel: "prev", data: frame_data do %>
+        <%= icon("chevron-left", class_name: "fa-fw") %><span>Anterior</span>
+      <% end %>
+    <% end %>
+    <% pagination_series(pagy).each do |item| %>
+      <% if item == :gap %>
+        <span class="px-1 text-gray-400" aria-hidden="true">…</span>
+      <% elsif item == pagy.page %>
+        <span aria-current="page" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-secondary-600 px-3 text-sm font-semibold text-white"><%= item %></span>
+      <% else %>
+        <%= link_to item, pagy.page_url(item), class: page_classes, data: frame_data, aria: { label: "Página #{item}" } %>
+      <% end %>
+    <% end %>
+    <% if pagy.next %>
+      <%= link_to pagy.page_url(:next), class: page_classes, rel: "next", data: frame_data do %>
+        <span>Próxima</span><%= icon("chevron-right", class_name: "fa-fw") %>
+      <% end %>
+    <% end %>
+  </nav>
+<% end %>

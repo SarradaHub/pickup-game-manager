@@ -1,45 +1,18 @@
 <% content_for :title, "Despesas" %>
 
 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-  <!-- Header Section -->
   <%= page_header "Despesas", subtitle: "Gerencie todas as despesas cadastradas no sistema" %>
 
   <%= render "shared/finance_tabs" %>
 
-  <!-- Expenses Grid -->
-  <section class="md:col-span-12" aria-labelledby="expenses-heading">
-    <% if @expenses.any? %>
-      <div id="expenses" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <% @expenses.each do |expense| %>
-          <div>
-            <%= render expense %>
-            <p class="mt-2">
-              <%= link_to expense_path(expense), 
-                  class: ui_link_classes,
-                  aria: { label: "Ver detalhes da despesa" } do %>
-                Ver detalhes
-              <% end %>
-            </p>
-          </div>
-        <% end %>
-      </div>
-    <% else %>
-      <div class="<%= card_classes('text-center') %>">
-        <p class="text-neutral-500 mb-4">Nenhuma despesa cadastrada ainda.</p>
-        <%= link_to new_expense_path, 
-            class: button_classes,
-            aria: { label: "Cadastrar primeira despesa" } do %>
-          Cadastrar Primeira Despesa
-        <% end %>
-      </div>
-    <% end %>
-  </section>
+  <%= render "shared/list_toolbar", url: despesas_path, frame: list_frame_id(:expenses), placeholder: "Buscar por descrição ou tipo" %>
 
-  <!-- Actions Section -->
+  <%= turbo_frame_tag list_frame_id(:expenses), class: "md:col-span-12", target: "_top" do %>
+    <%= render "expenses/list" %>
+  <% end %>
+
   <section class="md:col-span-12">
-    <%= link_to new_expense_path, 
-        class: button_classes,
-        aria: { label: "Cadastrar nova despesa" } do %>
+    <%= link_to new_expense_path, class: button_classes, aria: { label: "Cadastrar nova despesa" } do %>
       <%= icon('📝', size: 'md', aria_hidden: true) %>
       <span>Nova Despesa</span>
     <% end %>

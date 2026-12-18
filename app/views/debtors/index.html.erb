@@ -5,17 +5,10 @@
 
   <%= render "shared/finance_tabs" %>
 
-  <section class="md:col-span-12" aria-label="Lista de devedores">
-    <% if @debtors.any? %>
-      <div id="debtors" class="space-y-3">
-        <% @debtors.each do |debtor| %>
-          <%= render "dashboard/debtor_item", debtor: debtor %>
-        <% end %>
-      </div>
-    <% else %>
-      <div class="<%= card_classes('text-center') %>">
-        <p class="text-neutral-500">Nenhum atleta com pagamento pendente.</p>
-      </div>
-    <% end %>
-  </section>
+  <%= render "shared/list_toolbar", url: devedores_path, frame: list_frame_id(:debtors), placeholder: "Buscar por nome ou telefone" %>
+
+  <%= turbo_frame_tag list_frame_id(:debtors), class: "md:col-span-12", target: "_top" do %>
+    <%= render "debtors/list" %>
+  <% end %>
+
 </div>

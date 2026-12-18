@@ -1,0 +1,35 @@
+<%= render "shared/list_summary", pagy: @pagy, clear_url: pagamentos_path %>
+<% if @payments.any? %>
+  <div class="<%= ListHelper::TABLE_WRAPPER_CLASSES %>">
+    <table class="<%= ListHelper::TABLE_CLASSES %>">
+      <thead class="bg-gray-50">
+        <tr><%= list_th "Data" %><%= list_th "Atleta" %><%= list_th "Jogo" %><%= list_th "Situação" %><%= list_th "Valor", align: :right %></tr>
+      </thead>
+      <tbody id="payments" class="divide-y divide-gray-100">
+        <% @payments.each do |payment| %>
+          <tr id="<%= dom_id(payment, :row) %>" class="hover:bg-gray-50">
+            <%= list_td { ui_link_to(l(payment.date, format: "%d/%m/%Y"), payment_path(payment), class: "font-medium tabular-nums", aria: { label: "Pagamento de #{payment.athlete&.name} em #{l(payment.date, format: '%d/%m/%Y')}" }) } %>
+            <%= list_td payment.athlete&.name %>
+            <%= list_td payment.match&.location %>
+            <%= list_td { payment_status_badge(payment.status) } %>
+            <%= list_td(align: :right) { format_brl(payment.amount, tipo: payment.status == "pending" ? :expense : :income, class_name: "font-semibold") } %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <ul class="grid gap-3 md:hidden" aria-label="Pagamentos">
+    <% @payments.each do |payment| %>
+      <%= render "shared/list_card", title: payment.athlete&.name || "Pagamento", path: payment_path(payment),
+                                     lines: [format_brl(payment.amount, tipo: payment.status == "pending" ? :expense : :income, class_name: "font-semibold"),
+                                             safe_join([l(payment.date, format: "%d/%m/%Y"), payment.match&.location].compact, " · ")],
+                                     badge: payment_status_badge(payment.status) %>
+    <% end %>
+  </ul>
+  <%= render "shared/pagination", pagy: @pagy, frame: list_frame_id(:payments) %>
+<% elsif active_list_filters.any? %>
+  <%= render "shared/empty_state", icon_name: "magnifying-glass", message: "Nenhum pagamento corresponde aos filtros." %>
+<% else %>
+  <%= render "shared/empty_state", icon_name: "credit-card", message: "Nenhum pagamento registrado ainda. Registre o primeiro para acompanhar quem pagou e quem deve.",
+                                   action_label: "Registrar primeiro pagamento", action_path: new_payment_path %>
+<% end %>

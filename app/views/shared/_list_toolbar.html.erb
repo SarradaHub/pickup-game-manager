@@ -1,0 +1,32 @@
+<%# Search, up to two filters and sort. Submits into the list frame so the search field keeps focus. %>
+<% field_classes = "min-h-[44px] w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base text-gray-900 focus:border-secondary-600 focus:outline-none focus:ring-2 focus:ring-secondary-600/30 md:text-sm" %>
+<%= form_with url: url, method: :get, html: { role: "search" },
+              class: "md:col-span-12 flex flex-col gap-2 md:flex-row md:items-end md:gap-3",
+              data: { controller: "filter-form", turbo_frame: frame, turbo_action: "advance",
+                      action: "submit->filter-form#flush" } do %>
+  <div class="flex-1">
+    <%= label_tag :q, "Buscar", class: "mb-1 block text-xs font-medium text-gray-600" %>
+    <div class="relative">
+      <%= icon("magnifying-glass", class_name: "fa-fw pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400") %>
+      <%= search_field_tag :q, params[:q], placeholder: placeholder, autocomplete: "off",
+                           class: "#{field_classes} pl-9",
+                           data: { action: "input->filter-form#queue" } %>
+    </div>
+  </div>
+  <% list_filters.each do |filter| %>
+    <div class="md:w-48">
+      <%= label_tag filter[:name], filter[:label], class: "mb-1 block text-xs font-medium text-gray-600" %>
+      <%= select_tag filter[:name], options_for_select(filter[:options], params[filter[:name]]),
+                     include_blank: "Todos", class: field_classes,
+                     data: { action: "change->filter-form#submit" } %>
+    </div>
+  <% end %>
+  <% if list_sorts.size > 1 %>
+    <div class="md:w-52">
+      <%= label_tag :sort, "Ordenar por", class: "mb-1 block text-xs font-medium text-gray-600" %>
+      <%= select_tag :sort, options_for_select(list_sorts.map { |key, sort| [sort[:label], key] }, current_sort),
+                     class: field_classes, data: { action: "change->filter-form#submit" } %>
+    </div>
+  <% end %>
+  <noscript><%= submit_tag "Filtrar", name: nil, class: button_classes(variant: :secondary) %></noscript>
+<% end %>

@@ -1,8 +1,25 @@
 class AthletesController < ApplicationController
+  include Listable
+
   before_action :set_athlete, only: %i(show edit update destroy)
 
+  SORTS = {
+    "nome" => { label: "Nome (A–Z)", order: { name: :asc } },
+    "recentes" => { label: "Cadastro mais recente", order: { created_at: :desc } },
+  }.freeze
+  SITUATIONS = [["Com pendência", "pendente"], ["Em dia", "em_dia"]].freeze
+
   def index
-    @athletes = Athlete.all
+    scope = Athlete.all
+    scope = scope.where(*ilike(%w(athletes.name athletes.phone), search_term)) if search_term
+    pending_ids = Payment.pending.select(:athlete_id)
+    scope = case filter_value(:situacao)
+            when "pendente" then scope.where(id: pending_ids)
+            when "em_dia" then scope.where.not(id: pending_ids)
+            else scope
+            end
+    @athletes = paginate(sorted(scope))
+    @pending_athlete_ids = Payment.pending.where(athlete_id: @athletes.map(&:id)).distinct.pluck(:athlete_id).to_set
   end
 
   def show; end
@@ -49,6 +66,10 @@ class AthletesController < ApplicationController
   end
 
   private
+
+  def list_filters = [{ name: :situacao, label: "Situação", options: SITUATIONS }]
+
+  def list_sorts = SORTS
 
   def set_athlete
     @athlete = Athlete.find(params[:id])

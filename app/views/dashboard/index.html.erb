@@ -177,7 +177,7 @@
       <% if @debtors.count > @debtors_display_limit %>
         <div class="rounded-lg bg-neutral-50 border border-neutral-200 p-4 mt-4 text-center">
           <p class="text-sm text-neutral-600 mb-2">Mostrando <%= @debtors_display_limit %> de <%= @debtors.count %> atletas com pagamentos pendentes</p>
-          <%= ui_link_to "Ver Todos os Devedores", athletes_path %>
+          <%= ui_link_to "Ver todos os devedores", devedores_path %>
         </div>
       <% end %>
     </section>

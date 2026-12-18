@@ -1,8 +1,19 @@
 class ExpensesController < ApplicationController
+  include Listable
+
   before_action :set_expense, only: %i(show edit update destroy)
 
+  SORTS = {
+    "recentes" => { label: "Data (mais recente)", order: { date: :desc, id: :desc } },
+    "antigos" => { label: "Data (mais antiga)", order: { date: :asc, id: :asc } },
+    "maior_valor" => { label: "Maior total", order: Arel.sql("unit_value * quantity DESC") },
+  }.freeze
+
   def index
-    @expenses = Expense.all
+    scope = Expense.all
+    scope = scope.where(*ilike(%w(expenses.description expenses.type), search_term)) if search_term
+    scope = scope.where(type: filter_value(:tipo)) if filter_value(:tipo)
+    @expenses = paginate(sorted(scope))
   end
 
   def show; end
@@ -49,6 +60,13 @@ class ExpensesController < ApplicationController
   end
 
   private
+
+  def list_filters
+    @list_filters ||= [{ name: :tipo, label: "Tipo",
+                         options: Expense.distinct.order(:type).pluck(:type).compact.map { |type| [type, type] } }]
+  end
+
+  def list_sorts = SORTS
 
   def set_expense
     @expense = Expense.find(params[:id])

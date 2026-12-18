@@ -1,45 +1,18 @@
 <% content_for :title, "Receitas" %>
 
 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-  <!-- Header Section -->
   <%= page_header "Receitas", subtitle: "Gerencie todas as receitas cadastradas no sistema" %>
 
   <%= render "shared/finance_tabs" %>
 
-  <!-- Incomes Grid -->
-  <section class="md:col-span-12" aria-labelledby="incomes-heading">
-    <% if @incomes.any? %>
-      <div id="incomes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <% @incomes.each do |income| %>
-          <div>
-            <%= render income %>
-            <p class="mt-2">
-              <%= link_to income_path(income), 
-                  class: ui_link_classes,
-                  aria: { label: "Ver detalhes da receita" } do %>
-                Ver detalhes
-              <% end %>
-            </p>
-          </div>
-        <% end %>
-      </div>
-    <% else %>
-      <div class="<%= card_classes('text-center') %>">
-        <p class="text-neutral-500 mb-4">Nenhuma receita cadastrada ainda.</p>
-        <%= link_to new_income_path, 
-            class: button_classes,
-            aria: { label: "Cadastrar primeira receita" } do %>
-          Cadastrar Primeira Receita
-        <% end %>
-      </div>
-    <% end %>
-  </section>
+  <%= render "shared/list_toolbar", url: receitas_path, frame: list_frame_id(:incomes), placeholder: "Buscar por categoria" %>
 
-  <!-- Actions Section -->
+  <%= turbo_frame_tag list_frame_id(:incomes), class: "md:col-span-12", target: "_top" do %>
+    <%= render "incomes/list" %>
+  <% end %>
+
   <section class="md:col-span-12">
-    <%= link_to new_income_path, 
-        class: button_classes,
-        aria: { label: "Cadastrar nova receita" } do %>
+    <%= link_to new_income_path, class: button_classes, aria: { label: "Cadastrar nova receita" } do %>
       <%= icon('💰', size: 'md', aria_hidden: true) %>
       <span>Nova Receita</span>
     <% end %>

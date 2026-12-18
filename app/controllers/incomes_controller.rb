@@ -1,8 +1,19 @@
 class IncomesController < ApplicationController
+  include Listable
+
   before_action :set_income, only: %i(show edit update destroy)
 
+  SORTS = {
+    "recentes" => { label: "Data (mais recente)", order: { date: :desc, id: :desc } },
+    "antigos" => { label: "Data (mais antiga)", order: { date: :asc, id: :asc } },
+    "maior_valor" => { label: "Maior valor", order: { unit_value: :desc } },
+  }.freeze
+
   def index
-    @incomes = Income.all
+    scope = Income.includes(:transaction_category).left_joins(:transaction_category)
+    scope = scope.where(*ilike(%w(transaction_categories.name), search_term)) if search_term
+    scope = scope.where(transaction_category_id: filter_value(:categoria)) if filter_value(:categoria)
+    @incomes = paginate(sorted(scope))
   end
 
   def show; end
@@ -49,6 +60,13 @@ class IncomesController < ApplicationController
   end
 
   private
+
+  def list_filters
+    @list_filters ||= [{ name: :categoria, label: "Categoria",
+                         options: TransactionCategory.order(:name).pluck(:name, :id) }]
+  end
+
+  def list_sorts = SORTS
 
   def set_income
     @income = Income.find(params[:id])
