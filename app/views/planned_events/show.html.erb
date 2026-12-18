@@ -3,6 +3,7 @@
 <div class="grid grid-cols-1 gap-6 py-6">
   <header class="flex flex-wrap items-end justify-between gap-4">
     <div>
+      <%= breadcrumb :planning, @event.name %>
       <h1 class="text-3xl font-bold mb-2"><%= @event.name %></h1>
       <p class="text-sm text-neutral-600">
         <%= l(@event.date, format: "%d/%m/%Y") %> · <%= @event.teams %> times · <%= @event.people %> pessoas

@@ -47,6 +47,13 @@ a:active {
   text-decoration: underline;
 }
 
+/* These link rules are unlayered and beat every Tailwind utility; navigation hands color back to its classes. */
+.app-nav a:is(:link, :visited, :hover, :active),
+.app-breadcrumb a:is(:link, :visited, :hover, :active) {
+  color: revert-layer;
+  text-decoration: revert-layer;
+}
+
 /* Ensure links in buttons and other styled elements maintain their styling */
 a.button,
 a.btn-primary,

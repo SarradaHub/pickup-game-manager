@@ -1,0 +1,24 @@
+<% content_for :title, "Devedores" %>
+
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+  <header class="md:col-span-12">
+    <h1 class="text-3xl font-bold mb-2">Devedores</h1>
+    <p class="text-sm text-neutral-600">Atletas com pelo menos um pagamento pendente</p>
+  </header>
+
+  <%= render "shared/finance_tabs" %>
+
+  <section class="md:col-span-12" aria-label="Lista de devedores">
+    <% if @debtors.any? %>
+      <div id="debtors" class="space-y-3">
+        <% @debtors.each do |debtor| %>
+          <%= render "dashboard/debtor_item", debtor: debtor %>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="rounded-lg bg-white border border-neutral-200 p-6 text-center">
+        <p class="text-neutral-500">Nenhum atleta com pagamento pendente.</p>
+      </div>
+    <% end %>
+  </section>
+</div>

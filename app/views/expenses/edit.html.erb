@@ -3,14 +3,7 @@
 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
   <!-- Header Section -->
   <header class="md:col-span-12">
-    <nav class="mb-4" aria-label="Breadcrumb">
-      <%= link_to expense_path(@expense), 
-          class: "text-sm text-neutral-600 hover:text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 rounded-md px-2 py-1 transition-colors",
-          aria: { label: "Voltar para detalhes da despesa" } do %>
-        <span class="mr-1" aria-hidden="true">←</span>
-        <span>Voltar para detalhes</span>
-      <% end %>
-    </nav>
+    <%= breadcrumb :expenses, ["Detalhes da despesa", expense_path(@expense)], "Editar" %>
     <h1 class="text-3xl font-bold mb-2">Editar Despesa</h1>
     <p class="text-sm text-neutral-600">Atualize as informações da despesa no sistema</p>
   </header>

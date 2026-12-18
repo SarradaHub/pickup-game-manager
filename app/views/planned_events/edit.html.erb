@@ -2,6 +2,7 @@
 
 <div class="grid grid-cols-1 gap-6 py-6">
   <header>
+    <%= breadcrumb :planning, [@event.name_was, planned_event_path(@event)], "Editar" %>
     <h1 class="text-3xl font-bold mb-2">Editar <%= @event.name %></h1>
     <%= link_to "Voltar ao evento", @event, class: "text-secondary-700 underline text-sm" %>
   </header>

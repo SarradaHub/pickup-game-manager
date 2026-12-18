@@ -11,14 +11,7 @@
 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
   <!-- Header Section -->
   <header class="md:col-span-12">
-    <nav class="mb-4" aria-label="Breadcrumb">
-      <%= link_to incomes_path, 
-          class: "text-sm text-neutral-600 hover:text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 rounded-md px-2 py-1 transition-colors",
-          aria: { label: "Voltar para lista de receitas" } do %>
-        <span class="mr-1" aria-hidden="true">←</span>
-        <span>Voltar para receitas</span>
-      <% end %>
-    </nav>
+    <%= breadcrumb :incomes, "Detalhes da receita" %>
     <h1 class="text-3xl font-bold mb-2">Detalhes da Receita</h1>
     <p class="text-sm text-neutral-600">Visualize e gerencie as informações da receita</p>
   </header>

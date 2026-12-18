@@ -15,6 +15,8 @@
     <p class="text-sm text-neutral-600">Gerencie todas as despesas cadastradas no sistema</p>
   </header>
 
+  <%= render "shared/finance_tabs" %>
+
   <!-- Expenses Grid -->
   <section class="md:col-span-12" aria-labelledby="expenses-heading">
     <% if @expenses.any? %>

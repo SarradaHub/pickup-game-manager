@@ -30,9 +30,10 @@
 
   <body>
     <div class="app-container">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <%= render "shared/navbar" %>
+      <main id="main" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-20 md:pb-8">
         <%= yield %>
-      </div>
+      </main>
     </div>
   </body>
 </html>
