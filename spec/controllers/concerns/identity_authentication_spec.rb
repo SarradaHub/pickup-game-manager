@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe(IdentityAuthentication, type: :controller) do
   # Create a test controller that includes the concern
   controller(ApplicationController) do
-    include IdentityAuthentication
+    include described_class
 
     def index
       render(json: { message: "success", user: current_user })
@@ -21,10 +21,10 @@ RSpec.describe(IdentityAuthentication, type: :controller) do
   describe "#authenticate_user" do
     context "with valid token" do
       before do
-        allow(IdentityServiceClient).to receive(:validate_token).with(valid_token).and_return({
-          valid: true,
-          user: valid_user,
-        })
+        allow(IdentityServiceClient).to(receive(:validate_token).with(valid_token).and_return({
+                                                                                                valid: true,
+                                                                                                user: valid_user,
+                                                                                              }))
         request.headers["Authorization"] = "Bearer #{valid_token}"
       end
 
@@ -51,10 +51,8 @@ RSpec.describe(IdentityAuthentication, type: :controller) do
 
     context "with invalid token" do
       before do
-        allow(IdentityServiceClient).to receive(:validate_token).with(invalid_token).and_return({
-          valid: false,
-          error: "Invalid token",
-        })
+        invalid_result = { valid: false, error: "Invalid token" }
+        allow(IdentityServiceClient).to(receive(:validate_token).with(invalid_token).and_return(invalid_result))
         request.headers["Authorization"] = "Bearer #{invalid_token}"
       end
 
@@ -80,17 +78,18 @@ RSpec.describe(IdentityAuthentication, type: :controller) do
       end
 
       it "does not call IdentityServiceClient" do
-        expect(IdentityServiceClient).not_to(receive(:validate_token))
+        allow(IdentityServiceClient).to(receive(:validate_token))
         get :index
+        expect(IdentityServiceClient).not_to(have_received(:validate_token))
       end
     end
 
     context "with blank token" do
       before do
-        allow(IdentityServiceClient).to receive(:validate_token).with("").and_return({
-          valid: false,
-          error: "Token required",
-        })
+        allow(IdentityServiceClient).to(receive(:validate_token).with("").and_return({
+                                                                                       valid: false,
+                                                                                       error: "Token required",
+                                                                                     }))
         request.headers["Authorization"] = "Bearer "
       end
 
@@ -188,4 +187,3 @@ RSpec.describe(IdentityAuthentication, type: :controller) do
     end
   end
 end
-

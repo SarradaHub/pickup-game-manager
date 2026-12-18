@@ -9,31 +9,31 @@ RSpec.describe(Api::V1::AthletesController, type: :controller) do
   let(:invalid_token) { "invalid_token_456" }
   let(:valid_user) { { id: 1, email: "test@example.com" } }
 
-  let(:valid_attributes) do
+  def valid_attributes
     { athlete: { name: "Test Athlete", email: "test@example.com", phone: "1234567890" } }
   end
 
-  let(:invalid_attributes) do
+  def invalid_attributes
     { athlete: { name: "", email: "", phone: nil } }
   end
 
   before do
     # Mock successful authentication
-    allow(IdentityServiceClient).to receive(:validate_token).with(valid_token).and_return({
-      valid: true,
-      user: valid_user,
-    })
+    allow(IdentityServiceClient).to(receive(:validate_token).with(valid_token).and_return({
+                                                                                            valid: true,
+                                                                                            user: valid_user,
+                                                                                          }))
 
     # Mock failed authentication
-    allow(IdentityServiceClient).to receive(:validate_token).with(invalid_token).and_return({
-      valid: false,
-      error: "Invalid token",
-    })
+    allow(IdentityServiceClient).to(receive(:validate_token).with(invalid_token).and_return({
+                                                                                              valid: false,
+                                                                                              error: "Invalid token",
+                                                                                            }))
 
-    allow(IdentityServiceClient).to receive(:validate_token).with(nil).and_return({
-      valid: false,
-      error: "Token required",
-    })
+    allow(IdentityServiceClient).to(receive(:validate_token).with(nil).and_return({
+                                                                                    valid: false,
+                                                                                    error: "Token required",
+                                                                                  }))
   end
 
   describe "GET #index" do
@@ -122,7 +122,7 @@ RSpec.describe(Api::V1::AthletesController, type: :controller) do
 
       it "raises ActiveRecord::RecordNotFound" do
         expect do
-          get :show, params: { id: 999_999 }
+          get(:show, params: { id: 999_999 })
         end.to(raise_error(ActiveRecord::RecordNotFound))
       end
     end
@@ -135,21 +135,19 @@ RSpec.describe(Api::V1::AthletesController, type: :controller) do
       end
 
       context "with valid params" do
-        # Note: The API controller expects email, but the model doesn't have email attribute
+        # NOTE: The API controller expects email, but the model doesn't have email attribute
         # This causes an UnknownAttributeError. We test what actually happens.
         it "does not create a new athlete due to unknown attribute error" do
           expect do
-            begin
-              post :create, params: valid_attributes
-            rescue ActiveModel::UnknownAttributeError
-              # Expected error
-            end
+            post(:create, params: valid_attributes)
+          rescue ActiveModel::UnknownAttributeError
+            # Expected error
           end.not_to(change(Athlete, :count))
         end
 
         it "raises unknown attribute error" do
           expect do
-            post :create, params: valid_attributes
+            post(:create, params: valid_attributes)
           end.to(raise_error(ActiveModel::UnknownAttributeError))
         end
       end
@@ -157,17 +155,15 @@ RSpec.describe(Api::V1::AthletesController, type: :controller) do
       context "with invalid params" do
         it "does not create a new athlete" do
           expect do
-            begin
-              post :create, params: invalid_attributes
-            rescue ActiveModel::UnknownAttributeError
-              # Expected error
-            end
+            post(:create, params: invalid_attributes)
+          rescue ActiveModel::UnknownAttributeError
+            # Expected error
           end.not_to(change(Athlete, :count))
         end
 
         it "raises unknown attribute error" do
           expect do
-            post :create, params: invalid_attributes
+            post(:create, params: invalid_attributes)
           end.to(raise_error(ActiveModel::UnknownAttributeError))
         end
       end
@@ -183,9 +179,9 @@ RSpec.describe(Api::V1::AthletesController, type: :controller) do
 
   describe "PUT #update" do
     let(:athlete) { athletes(:john_doe) }
-      let(:update_attributes) do
-        { athlete: { name: "Updated Athlete", email: "updated@example.com", phone: "9876543210" } }
-      end
+    let(:update_attributes) do
+      { athlete: { name: "Updated Athlete", email: "updated@example.com", phone: "9876543210" } }
+    end
 
     context "with valid authentication" do
       before do
@@ -193,11 +189,11 @@ RSpec.describe(Api::V1::AthletesController, type: :controller) do
       end
 
       context "with valid params" do
-        # Note: The API controller expects email, but the model doesn't have email attribute
+        # NOTE: The API controller expects email, but the model doesn't have email attribute
         # This causes an UnknownAttributeError
         it "raises unknown attribute error when trying to update with email" do
           expect do
-            put :update, params: { id: athlete.id }.merge(update_attributes)
+            put(:update, params: { id: athlete.id }.merge(update_attributes))
           end.to(raise_error(ActiveModel::UnknownAttributeError))
         end
       end
@@ -205,7 +201,7 @@ RSpec.describe(Api::V1::AthletesController, type: :controller) do
       context "with invalid params" do
         it "raises unknown attribute error when trying to update with email" do
           expect do
-            put :update, params: { id: athlete.id }.merge(invalid_attributes)
+            put(:update, params: { id: athlete.id }.merge(invalid_attributes))
           end.to(raise_error(ActiveModel::UnknownAttributeError))
         end
       end
@@ -221,7 +217,7 @@ RSpec.describe(Api::V1::AthletesController, type: :controller) do
 
   describe "DELETE #destroy" do
     context "with valid authentication" do
-      let(:athlete) { Athlete.create!(name: "To Delete", phone: 1111111111, date_of_birth: Time.zone.today) }
+      let(:athlete) { Athlete.create!(name: "To Delete", phone: 1_111_111_111, date_of_birth: Time.zone.today) }
 
       before do
         request.headers["Authorization"] = "Bearer #{valid_token}"
@@ -232,7 +228,7 @@ RSpec.describe(Api::V1::AthletesController, type: :controller) do
       it "destroys the athlete" do
         athlete_id = athlete.id
         expect do
-          delete :destroy, params: { id: athlete_id }
+          delete(:destroy, params: { id: athlete_id })
         end.to(change(Athlete, :count).by(-1))
       end
 
@@ -244,7 +240,7 @@ RSpec.describe(Api::V1::AthletesController, type: :controller) do
     end
 
     context "without authentication" do
-      let(:athlete) { Athlete.create!(name: "To Delete", phone: 1111111111, date_of_birth: Time.zone.today) }
+      let(:athlete) { Athlete.create!(name: "To Delete", phone: 1_111_111_111, date_of_birth: Time.zone.today) }
 
       it "returns unauthorized" do
         athlete_id = athlete.id
@@ -254,4 +250,3 @@ RSpec.describe(Api::V1::AthletesController, type: :controller) do
     end
   end
 end
-

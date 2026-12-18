@@ -103,8 +103,8 @@ RSpec.describe(DashboardHelper, type: :helper) do
     context "with custom colors" do
       it "allows both colors to be customized" do
         result = helper.currency_with_color(100.0,
-                                             positive_color: "text-blue-500",
-                                             negative_color: "text-yellow-500")
+                                            positive_color: "text-blue-500",
+                                            negative_color: "text-yellow-500")
         expect(result).to(include("text-blue-500"))
         expect(result).not_to(include("text-yellow-500"))
       end
@@ -114,8 +114,8 @@ RSpec.describe(DashboardHelper, type: :helper) do
                                                      positive_color: "text-blue-500",
                                                      negative_color: "text-yellow-500")
         negative_result = helper.currency_with_color(-50.0,
-                                                      positive_color: "text-blue-500",
-                                                      negative_color: "text-yellow-500")
+                                                     positive_color: "text-blue-500",
+                                                     negative_color: "text-yellow-500")
 
         expect(positive_result).to(include("text-blue-500"))
         expect(negative_result).to(include("text-yellow-500"))
@@ -140,4 +140,3 @@ RSpec.describe(DashboardHelper, type: :helper) do
     end
   end
 end
-

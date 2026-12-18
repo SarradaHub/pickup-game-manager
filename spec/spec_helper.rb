@@ -1,20 +1,20 @@
 # frozen_string_literal: true
 
-require 'simplecov'
+require "simplecov"
 
-SimpleCov.start 'rails' do
-  add_filter %w[
+SimpleCov.start("rails") do
+  add_filter %w(
     app/views lib/rails lib/templates
     bin coverage log test vendor node_modules db doc public storage tmp
     config/initializers config/environments
-  ]
+  )
 
-  add_group 'Controllers', 'app/controllers'
-  add_group 'Models', 'app/models'
-  add_group 'Services', 'app/services'
-  add_group 'Jobs', 'app/jobs'
-  add_group 'Mailers', 'app/mailers'
-  add_group 'Helpers', 'app/helpers'
+  add_group "Controllers", "app/controllers"
+  add_group "Models", "app/models"
+  add_group "Services", "app/services"
+  add_group "Jobs", "app/jobs"
+  add_group "Mailers", "app/mailers"
+  add_group "Helpers", "app/helpers"
 
   enable_coverage(:branch)
   enable_coverage_for_eval

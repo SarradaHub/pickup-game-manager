@@ -96,13 +96,17 @@ RSpec.describe(ApplicationHelper, type: :helper) do
     end
 
     describe "base classes" do
-      it "always includes base classes" do
+      it "always includes the layout classes" do
         classes = helper.button_classes
         expect(classes).to(include("inline-flex"))
         expect(classes).to(include("items-center"))
         expect(classes).to(include("justify-center"))
         expect(classes).to(include("rounded-lg"))
         expect(classes).to(include("font-medium"))
+      end
+
+      it "always includes the focus classes" do
+        classes = helper.button_classes
         expect(classes).to(include("focus:outline-none"))
         expect(classes).to(include("focus:ring-2"))
         expect(classes).to(include("focus:ring-offset-2"))
@@ -154,4 +158,3 @@ RSpec.describe(ApplicationHelper, type: :helper) do
     end
   end
 end
-

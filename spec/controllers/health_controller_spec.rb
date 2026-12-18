@@ -92,7 +92,7 @@ RSpec.describe(HealthController, type: :controller) do
 
     context "when database connection fails" do
       before do
-        allow(ActiveRecord::Base.connection).to receive(:execute).and_raise(StandardError.new("Connection failed"))
+        allow(ActiveRecord::Base.connection).to(receive(:execute).and_raise(StandardError.new("Connection failed")))
       end
 
       it "returns service_unavailable status" do
@@ -123,4 +123,3 @@ RSpec.describe(HealthController, type: :controller) do
     end
   end
 end
-

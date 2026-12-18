@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe(Api::V1::BaseController, type: :controller) do
   # Create a test controller to test the base controller behavior
-  controller(Api::V1::BaseController) do
+  controller(described_class) do
     def index
       render(json: { message: "success" })
     end
@@ -38,4 +38,3 @@ RSpec.describe(Api::V1::BaseController, type: :controller) do
     end
   end
 end
-

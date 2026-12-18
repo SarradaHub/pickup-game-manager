@@ -135,7 +135,7 @@ RSpec.describe(DashboardController, type: :controller) do
     end
   end
 
-  # Note: equilibrium_point is not a route, it's a private method called from index
+  # NOTE: equilibrium_point is not a route, it's a private method called from index
   # The tests for equilibrium_point functionality are already covered in the index tests above
 
   describe "POST #calculate_equilibrium" do

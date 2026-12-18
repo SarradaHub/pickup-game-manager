@@ -16,7 +16,7 @@ RSpec.describe(IdentityServiceClient) do
 
     context "when identity service is not configured" do
       before do
-        allow(ENV).to receive(:fetch).with("IDENTITY_SERVICE_URL", anything).and_return("")
+        allow(ENV).to(receive(:fetch).with("IDENTITY_SERVICE_URL", anything).and_return(""))
       end
 
       it "returns invalid with error message" do
@@ -41,8 +41,8 @@ RSpec.describe(IdentityServiceClient) do
       end
 
       before do
-        allow(CircuitBreakerService).to receive(:call_service).and_return(successful_response)
-        allow(ENV).to receive(:fetch).with("IDENTITY_SERVICE_URL", "http://identity-service:3001").and_return("http://identity-service:3001")
+        allow(CircuitBreakerService).to(receive(:call_service).and_return(successful_response))
+        allow(ENV).to(receive(:fetch).with("IDENTITY_SERVICE_URL", "http://identity-service:3001").and_return("http://identity-service:3001"))
       end
 
       it "returns valid with user data" do
@@ -52,13 +52,13 @@ RSpec.describe(IdentityServiceClient) do
 
       it "calls CircuitBreakerService with correct parameters" do
         described_class.validate_token(valid_token)
-        expect(CircuitBreakerService).to have_received(:call_service).with(
-          "identity-service",
-          method: :post,
-          path: "/api/v1/auth/validate",
-          params: { token: valid_token },
-          headers: { "Content-Type" => "application/json" },
-        )
+        expect(CircuitBreakerService).to(have_received(:call_service).with(
+                                           "identity-service",
+                                           method: :post,
+                                           path: "/api/v1/auth/validate",
+                                           params: { token: valid_token },
+                                           headers: { "Content-Type" => "application/json" },
+                                         ))
       end
     end
 
@@ -71,8 +71,8 @@ RSpec.describe(IdentityServiceClient) do
       end
 
       before do
-        allow(CircuitBreakerService).to receive(:call_service).and_return(failed_response)
-        allow(ENV).to receive(:fetch).with("IDENTITY_SERVICE_URL", "http://identity-service:3001").and_return("http://identity-service:3001")
+        allow(CircuitBreakerService).to(receive(:call_service).and_return(failed_response))
+        allow(ENV).to(receive(:fetch).with("IDENTITY_SERVICE_URL", "http://identity-service:3001").and_return("http://identity-service:3001"))
       end
 
       it "returns invalid with error from response" do
@@ -92,8 +92,8 @@ RSpec.describe(IdentityServiceClient) do
       end
 
       before do
-        allow(CircuitBreakerService).to receive(:call_service).and_return(response_with_false_success)
-        allow(ENV).to receive(:fetch).with("IDENTITY_SERVICE_URL", "http://identity-service:3001").and_return("http://identity-service:3001")
+        allow(CircuitBreakerService).to(receive(:call_service).and_return(response_with_false_success))
+        allow(ENV).to(receive(:fetch).with("IDENTITY_SERVICE_URL", "http://identity-service:3001").and_return("http://identity-service:3001"))
       end
 
       it "returns invalid with default error message" do
@@ -104,9 +104,9 @@ RSpec.describe(IdentityServiceClient) do
 
     context "when an exception is raised" do
       before do
-        allow(CircuitBreakerService).to receive(:call_service).and_raise(StandardError.new("Network error"))
-        allow(Rails.logger).to receive(:error)
-        allow(ENV).to receive(:fetch).with("IDENTITY_SERVICE_URL", "http://identity-service:3001").and_return("http://identity-service:3001")
+        allow(CircuitBreakerService).to(receive(:call_service).and_raise(StandardError.new("Network error")))
+        allow(Rails.logger).to(receive(:error))
+        allow(ENV).to(receive(:fetch).with("IDENTITY_SERVICE_URL", "http://identity-service:3001").and_return("http://identity-service:3001"))
       end
 
       it "returns invalid with error message" do
@@ -116,7 +116,7 @@ RSpec.describe(IdentityServiceClient) do
 
       it "logs the error" do
         described_class.validate_token("token")
-        expect(Rails.logger).to have_received(:error).with("Identity service validation error: Network error")
+        expect(Rails.logger).to(have_received(:error).with("Identity service validation error: Network error"))
       end
     end
   end
@@ -124,7 +124,7 @@ RSpec.describe(IdentityServiceClient) do
   describe ".get_user" do
     context "when identity service is not configured" do
       before do
-        allow(ENV).to receive(:fetch).with("IDENTITY_SERVICE_URL", anything).and_return("")
+        allow(ENV).to(receive(:fetch).with("IDENTITY_SERVICE_URL", anything).and_return(""))
       end
 
       it "returns nil" do
@@ -146,9 +146,9 @@ RSpec.describe(IdentityServiceClient) do
       end
 
       before do
-        allow(CircuitBreakerService).to receive(:call_service).and_return(successful_response)
-        allow(ENV).to receive(:fetch).with("IDENTITY_SERVICE_URL", "http://identity-service:3001").and_return("http://identity-service:3001")
-        allow(ENV).to receive(:fetch).with("SERVICE_API_KEY", "").and_return("api_key_123")
+        allow(CircuitBreakerService).to(receive(:call_service).and_return(successful_response))
+        allow(ENV).to(receive(:fetch).with("IDENTITY_SERVICE_URL", "http://identity-service:3001").and_return("http://identity-service:3001"))
+        allow(ENV).to(receive(:fetch).with("SERVICE_API_KEY", "").and_return("api_key_123"))
       end
 
       it "returns user data" do
@@ -158,12 +158,12 @@ RSpec.describe(IdentityServiceClient) do
 
       it "calls CircuitBreakerService with correct parameters" do
         described_class.get_user(user_id)
-        expect(CircuitBreakerService).to have_received(:call_service).with(
-          "identity-service",
-          method: :get,
-          path: "/api/v1/users/#{user_id}",
-          headers: { "Authorization" => "Bearer api_key_123" },
-        )
+        expect(CircuitBreakerService).to(have_received(:call_service).with(
+                                           "identity-service",
+                                           method: :get,
+                                           path: "/api/v1/users/#{user_id}",
+                                           headers: { "Authorization" => "Bearer api_key_123" },
+                                         ))
       end
     end
 
@@ -176,9 +176,9 @@ RSpec.describe(IdentityServiceClient) do
       end
 
       before do
-        allow(CircuitBreakerService).to receive(:call_service).and_return(failed_response)
-        allow(ENV).to receive(:fetch).with("IDENTITY_SERVICE_URL", "http://identity-service:3001").and_return("http://identity-service:3001")
-        allow(ENV).to receive(:fetch).with("SERVICE_API_KEY", "").and_return("api_key_123")
+        allow(CircuitBreakerService).to(receive(:call_service).and_return(failed_response))
+        allow(ENV).to(receive(:fetch).with("IDENTITY_SERVICE_URL", "http://identity-service:3001").and_return("http://identity-service:3001"))
+        allow(ENV).to(receive(:fetch).with("SERVICE_API_KEY", "").and_return("api_key_123"))
       end
 
       it "returns nil" do
@@ -189,10 +189,10 @@ RSpec.describe(IdentityServiceClient) do
 
     context "when an exception is raised" do
       before do
-        allow(CircuitBreakerService).to receive(:call_service).and_raise(StandardError.new("Connection error"))
-        allow(Rails.logger).to receive(:error)
-        allow(ENV).to receive(:fetch).with("IDENTITY_SERVICE_URL", "http://identity-service:3001").and_return("http://identity-service:3001")
-        allow(ENV).to receive(:fetch).with("SERVICE_API_KEY", "").and_return("api_key_123")
+        allow(CircuitBreakerService).to(receive(:call_service).and_raise(StandardError.new("Connection error")))
+        allow(Rails.logger).to(receive(:error))
+        allow(ENV).to(receive(:fetch).with("IDENTITY_SERVICE_URL", "http://identity-service:3001").and_return("http://identity-service:3001"))
+        allow(ENV).to(receive(:fetch).with("SERVICE_API_KEY", "").and_return("api_key_123"))
       end
 
       it "returns nil" do
@@ -202,9 +202,8 @@ RSpec.describe(IdentityServiceClient) do
 
       it "logs the error" do
         described_class.get_user(1)
-        expect(Rails.logger).to have_received(:error).with("Identity service get_user error: Connection error")
+        expect(Rails.logger).to(have_received(:error).with("Identity service get_user error: Connection error"))
       end
     end
   end
 end
-
