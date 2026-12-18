@@ -21,8 +21,8 @@
     <% if expense.unit_value.present? && expense.quantity.present? %>
       <p class="text-sm font-medium">
         <span class="text-neutral-500">Valor:</span>
-        <span class="text-neutral-900 font-semibold">R$<%= number_with_precision(expense.total_value, precision: 2) %></span>
-        <span class="text-neutral-500 text-xs">(<%= expense.quantity %> × R$<%= number_with_precision(expense.unit_value, precision: 2) %>)</span>
+        <%= format_brl(expense.total_value, tipo: :expense, class_name: "font-semibold") %>
+        <span class="text-neutral-500 text-xs">(<%= expense.quantity %> × <%= format_brl_text(expense.unit_value) %>)</span>
       </p>
     <% end %>
   </div>

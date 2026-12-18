@@ -32,6 +32,7 @@
     <div class="app-container">
       <%= render "shared/navbar" %>
       <main id="main" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-20 md:pb-8">
+        <%= render "shared/flash" unless content_for?(:flash_inline) %>
         <%= yield %>
       </main>
     </div>

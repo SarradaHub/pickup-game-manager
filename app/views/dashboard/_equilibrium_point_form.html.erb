@@ -60,11 +60,11 @@
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                     <div class="flex flex-col">
                       <span class="text-neutral-500">Média</span>
-                      <span class="font-semibold text-success-700">R$<%= number_with_precision(metadata[:avg_unit_value] || 0, precision: 2) %></span>
+                      <span class="font-semibold text-success-700"><%= format_brl_text(metadata[:avg_unit_value] || 0) %></span>
                     </div>
                     <div class="flex flex-col">
                       <span class="text-neutral-500">Total</span>
-                      <span class="font-semibold text-success-700">R$<%= number_with_precision(metadata[:total_value] || 0, precision: 2) %></span>
+                      <span class="font-semibold text-success-700"><%= format_brl_text(metadata[:total_value] || 0) %></span>
                     </div>
                     <div class="flex flex-col">
                       <span class="text-neutral-500">Registros</span>
@@ -97,11 +97,11 @@
                   <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                     <div class="flex flex-col">
                       <span class="text-neutral-500">Média</span>
-                      <span class="font-semibold text-error-700">R$<%= number_with_precision(metadata[:avg_unit_value] || 0, precision: 2) %></span>
+                      <span class="font-semibold text-error-700"><%= format_brl_text(metadata[:avg_unit_value] || 0) %></span>
                     </div>
                     <div class="flex flex-col">
                       <span class="text-neutral-500">Total</span>
-                      <span class="font-semibold text-error-700">R$<%= number_with_precision(metadata[:total_value] || 0, precision: 2) %></span>
+                      <span class="font-semibold text-error-700"><%= format_brl_text(metadata[:total_value] || 0) %></span>
                     </div>
                     <div class="flex flex-col">
                       <span class="text-neutral-500">Registros</span>
@@ -146,7 +146,7 @@
                 <span class="text-sm font-medium cursor-pointer text-neutral-700"><%= income_type %></span>
                 <% if metadata.present? && metadata[:avg_unit_value].present? %>
                   <span class="text-xs text-neutral-500 ml-2">
-                    - R$<%= number_with_precision(metadata[:avg_unit_value], precision: 2) %> médio, <%= metadata[:record_count] || 0 %> registro(s)
+                    - <%= format_brl_text(metadata[:avg_unit_value]) %> médio, <%= metadata[:record_count] || 0 %> registro(s)
                   </span>
                 <% end %>
               </div>
@@ -173,7 +173,7 @@
                 <span class="text-sm font-medium cursor-pointer text-neutral-700"><%= expense_type %></span>
                 <% if metadata.present? && metadata[:avg_unit_value].present? %>
                   <span class="text-xs text-neutral-500 ml-2">
-                    - R$<%= number_with_precision(metadata[:avg_unit_value], precision: 2) %> médio, <%= metadata[:record_count] || 0 %> registro(s)
+                    - <%= format_brl_text(metadata[:avg_unit_value]) %> médio, <%= metadata[:record_count] || 0 %> registro(s)
                   </span>
                 <% end %>
               </div>

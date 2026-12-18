@@ -18,7 +18,7 @@ class PaymentsController < ApplicationController
 
     respond_to do |format|
       if @payment.save
-        format.html { redirect_to(@payment, notice: "Payment was successfully created.") }
+        format.html { redirect_to(@payment, notice: success_message(:create)) }
         format.json { render(:show, status: :created, location: @payment) }
       else
         format.html { render(:new, status: :unprocessable_content) }
@@ -30,7 +30,7 @@ class PaymentsController < ApplicationController
   def update
     respond_to do |format|
       if @payment.update(payment_params)
-        format.html { redirect_to(@payment, notice: "Payment was successfully updated.", status: :see_other) }
+        format.html { redirect_to(@payment, notice: success_message(:update), status: :see_other) }
         format.json { render(:show, status: :ok, location: @payment) }
       else
         format.html { render(:edit, status: :unprocessable_content) }
@@ -43,7 +43,7 @@ class PaymentsController < ApplicationController
     @payment.destroy!
 
     respond_to do |format|
-      format.html { redirect_to(payments_path, notice: "Payment was successfully destroyed.", status: :see_other) }
+      format.html { redirect_to(payments_path, notice: success_message(:destroy), status: :see_other) }
       format.json { head(:no_content) }
     end
   end

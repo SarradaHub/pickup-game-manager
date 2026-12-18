@@ -15,7 +15,7 @@
     <% if income.unit_value.present? %>
       <p class="text-sm font-medium">
         <span class="text-neutral-500">Valor:</span>
-        <span class="text-neutral-900 font-semibold">R$<%= number_with_precision(income.unit_value, precision: 2) %></span>
+        <%= format_brl(income.unit_value, tipo: :income, class_name: "font-semibold") %>
       </p>
     <% end %>
   </div>

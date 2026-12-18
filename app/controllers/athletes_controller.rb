@@ -18,7 +18,7 @@ class AthletesController < ApplicationController
 
     respond_to do |format|
       if @athlete.save
-        format.html { redirect_to(@athlete, notice: "Athlete was successfully created.") }
+        format.html { redirect_to(@athlete, notice: success_message(:create)) }
         format.json { render(:show, status: :created, location: @athlete) }
       else
         format.html { render(:new, status: :unprocessable_content) }
@@ -30,7 +30,7 @@ class AthletesController < ApplicationController
   def update
     respond_to do |format|
       if @athlete.update(athlete_params)
-        format.html { redirect_to(@athlete, notice: "Athlete was successfully updated.", status: :see_other) }
+        format.html { redirect_to(@athlete, notice: success_message(:update), status: :see_other) }
         format.json { render(:show, status: :ok, location: @athlete) }
       else
         format.html { render(:edit, status: :unprocessable_content) }
@@ -43,7 +43,7 @@ class AthletesController < ApplicationController
     @athlete.destroy!
 
     respond_to do |format|
-      format.html { redirect_to(athletes_path, notice: "Athlete was successfully destroyed.", status: :see_other) }
+      format.html { redirect_to(athletes_path, notice: success_message(:destroy), status: :see_other) }
       format.json { head(:no_content) }
     end
   end

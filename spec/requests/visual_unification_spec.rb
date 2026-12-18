@@ -50,4 +50,46 @@ RSpec.describe("Unificação visual", type: :request) do
 
     expect(cards.size).to(eq(1))
   end
+
+  describe "regra de cores: azul só em link, roxo só em ação primária e indicador" do
+    let(:docs) { paths.map { |path| get(path) && Nokogiri::HTML(response.body) } }
+
+    it "nunca usa azul em botões" do
+      docs.each do |doc|
+        blue = doc.css("button, input[type=submit], [class*='bg-secondary-600']").select do |n|
+          n["class"].to_s.include?("blue-")
+        end
+
+        expect(blue).to(be_empty)
+      end
+    end
+
+    it "só links usam texto azul e nenhum link de texto tem fundo roxo" do
+      docs.each do |doc|
+        doc.css("[class*='text-blue-']").each { |n| expect(n.name).to(eq("a")) }
+        doc.css("main a").each do |link|
+          classes = link["class"].to_s.split
+          next if classes.include?("text-white") # botão primário renderizado como <a>
+          next if link["aria-current"] # indicador ativo das abas pode usar o roxo
+
+          expect(classes.grep(/\Abg-secondary-(500|600|700)\z/)).to(be_empty)
+          expect(classes.grep(/\Atext-secondary-/)).to(be_empty)
+        end
+      end
+    end
+
+    it "mantém 44px de altura mínima nos botões e links de ação em main" do
+      docs.each do |doc|
+        doc.css("main a[class*='bg-secondary-600'], main a[class*='text-blue-600']").each do |link|
+          expect(link["class"]).to(include("min-h-[44px]"), "link sem área de toque: #{link.text.strip}")
+        end
+      end
+    end
+
+    it "não depende mais de regras globais de link no CSS" do
+      css = Rails.root.join("app/assets/stylesheets/application.css").read
+
+      expect(css).not_to(match(/^a:(link|visited|hover)|color:\s*inherit\s*!important/))
+    end
+  end
 end

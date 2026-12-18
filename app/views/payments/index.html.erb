@@ -1,13 +1,5 @@
 <% content_for :title, "Pagamentos" %>
 
-<% if notice.present? %>
-  <div class="flex gap-3 p-4 rounded-lg border bg-success-50 text-success-800 border-success-200 mb-6" role="alert" aria-live="polite">
-    <div class="flex-1 min-w-0">
-      <div class="text-sm"><%= notice %></div>
-    </div>
-  </div>
-<% end %>
-
 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
   <!-- Header Section -->
   <%= page_header "Pagamentos", subtitle: "Gerencie todos os pagamentos cadastrados no sistema" %>
@@ -23,7 +15,7 @@
             <%= render payment %>
             <p class="mt-2">
               <%= link_to payment_path(payment), 
-                  class: "inline-flex items-center justify-center rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 bg-secondary-600 text-white hover:bg-secondary-700 focus:ring-secondary-500 active:bg-secondary-800 px-3 py-1.5 text-sm gap-1.5",
+                  class: ui_link_classes,
                   aria: { label: "Ver detalhes do pagamento" } do %>
                 Ver detalhes
               <% end %>
@@ -35,7 +27,7 @@
       <div class="<%= card_classes('text-center') %>">
         <p class="text-neutral-500 mb-4">Nenhum pagamento cadastrado ainda.</p>
         <%= link_to new_payment_path, 
-            class: "inline-flex items-center justify-center rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 bg-secondary-600 text-white hover:bg-secondary-700 focus:ring-secondary-500 active:bg-secondary-800 px-4 py-2 text-base gap-2",
+            class: button_classes,
             aria: { label: "Registrar primeiro pagamento" } do %>
           Registrar Primeiro Pagamento
         <% end %>
@@ -46,7 +38,7 @@
   <!-- Actions Section -->
   <section class="md:col-span-12">
     <%= link_to new_payment_path, 
-        class: "inline-flex items-center justify-center rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 bg-secondary-600 text-white hover:bg-secondary-700 focus:ring-secondary-500 active:bg-secondary-800 px-4 py-2 text-base gap-2",
+        class: button_classes,
         aria: { label: "Registrar novo pagamento" } do %>
       <%= icon('💳', size: 'md', aria_hidden: true) %>
       <span>Novo Pagamento</span>

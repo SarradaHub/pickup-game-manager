@@ -1,7 +1,7 @@
 <% content_for :title, "Editar evento" %>
 
 <div class="grid grid-cols-1 gap-6 py-6">
-  <%= page_header "Editar #{@event.name}", crumbs: breadcrumb(:planning, [@event.name_was, planned_event_path(@event)], "Editar"), extra: link_to("Voltar ao evento", @event, class: "text-secondary-700 underline text-sm"), wrapper: nil %>
+  <%= page_header "Editar #{@event.name}", crumbs: breadcrumb(:planning, [@event.name_was, planned_event_path(@event)], "Editar"), extra: ui_link_to("Voltar ao evento", @event, class: "text-sm"), wrapper: nil %>
   <p class="text-sm text-neutral-600">Mudar times ou goleiros não altera as despesas já lançadas. Ajuste churrasco e goleiros na tabela do evento.</p>
   <%= render "planned_events/form", event: @event %>
 </div>

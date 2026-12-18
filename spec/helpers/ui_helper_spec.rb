@@ -61,4 +61,35 @@ RSpec.describe(UiHelper, type: :helper) do
       expect(header["class"]).to(be_nil)
     end
   end
+
+  describe "#ui_link_to" do
+    let(:link) { Nokogiri::HTML.fragment(helper.ui_link_to("Atletas", "/atletas", class: "text-sm")).at_css("a") }
+
+    it "renderiza o link azul de navegação, sem fundo sólido" do
+      classes = link["class"].split
+
+      expect(classes).to(include("text-blue-600", "hover:text-blue-800", "hover:underline"))
+      expect(classes.grep(/\Abg-/)).to(be_empty)
+    end
+
+    it "garante área de toque de 44px e preserva classes extras" do
+      expect(link["class"].split).to(include("min-h-[44px]", "inline-flex", "items-center", "text-sm"))
+    end
+
+    it "permite link inline em texto corrido com touch: false" do
+      inline = Nokogiri::HTML.fragment(helper.ui_link_to("x", "/x", touch: false)).at_css("a")
+
+      expect(inline["class"]).not_to(include("min-h-[44px]"))
+      expect(inline["touch"]).to(be_nil)
+    end
+
+    it "aceita bloco" do
+      html = helper.ui_link_to("/atletas", aria: { label: "Lista" }) { "Ver" }
+      anchor = Nokogiri::HTML.fragment(html).at_css("a")
+
+      expect(anchor.text).to(eq("Ver"))
+      expect(anchor["aria-label"]).to(eq("Lista"))
+      expect(anchor["class"]).to(include("text-blue-600"))
+    end
+  end
 end

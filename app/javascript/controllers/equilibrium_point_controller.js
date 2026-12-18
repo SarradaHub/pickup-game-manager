@@ -171,7 +171,7 @@ export default class extends Controller {
                   <div class="flex items-center" aria-hidden="true">💰</div>
                   <div class="flex-1">
                     <h5 class="text-sm font-medium text-neutral-500 mb-1">Receita Total</h5>
-                    <p class="text-lg font-bold text-success-700">R$${this.formatCurrency(incomeTotal)}</p>
+                    <p class="text-lg font-bold text-success-700">${this.formatCurrency(incomeTotal)}</p>
                     <p class="text-xs text-neutral-500 mt-1">${data.income_count || 0} tipo(s) selecionado(s)</p>
                   </div>
                 </div>
@@ -182,7 +182,7 @@ export default class extends Controller {
                   <div class="flex items-center" aria-hidden="true">💸</div>
                   <div class="flex-1">
                     <h5 class="text-sm font-medium text-neutral-500 mb-1">Despesas Total</h5>
-                    <p class="text-lg font-bold text-error-700">R$${this.formatCurrency(expensesTotal)}</p>
+                    <p class="text-lg font-bold text-error-700">${this.formatCurrency(expensesTotal)}</p>
                     <p class="text-xs text-neutral-500 mt-1">${data.expenses_count || 0} tipo(s) selecionado(s)</p>
                   </div>
                 </div>
@@ -210,8 +210,8 @@ export default class extends Controller {
                     <span class="text-xs text-neutral-500">(${data.count} registro(s))</span>
                   </div>
                   <div class="flex flex-wrap gap-4 text-xs text-neutral-600">
-                    <span>Valor unitário médio: <span class="font-semibold text-success-700">R$${this.formatCurrency(data.unit_value)}</span></span>
-                    <span>Total: <span class="font-semibold text-success-700">R$${this.formatCurrency(data.total_value)}</span></span>
+                    <span>Valor unitário médio: <span class="font-semibold text-success-700">${this.formatCurrency(data.unit_value)}</span></span>
+                    <span>Total: <span class="font-semibold text-success-700">${this.formatCurrency(data.total_value)}</span></span>
                   </div>
                 </div>
         `
@@ -239,8 +239,8 @@ export default class extends Controller {
                   </div>
                   ${typeSummary.total_value ? `
                   <div class="flex flex-wrap gap-4 text-xs text-neutral-600 mb-3 pb-3 border-b border-neutral-200">
-                    <span>Valor unitário médio: <span class="font-semibold text-error-700">R$${this.formatCurrency(typeSummary.unit_value)}</span></span>
-                    <span>Total do tipo: <span class="font-semibold text-error-700">R$${this.formatCurrency(typeSummary.total_value)}</span></span>
+                    <span>Valor unitário médio: <span class="font-semibold text-error-700">${this.formatCurrency(typeSummary.unit_value)}</span></span>
+                    <span>Total do tipo: <span class="font-semibold text-error-700">${this.formatCurrency(typeSummary.total_value)}</span></span>
                   </div>
                   ` : ''}
                   <div class="space-y-2">
@@ -256,7 +256,7 @@ export default class extends Controller {
                       <div class="grid grid-cols-3 gap-3 text-neutral-600">
                         <div>
                           <span class="text-neutral-500">Valor Unitário:</span>
-                          <span class="font-semibold text-error-700 ml-1">R$${this.formatCurrency(expense.unit_value)}</span>
+                          <span class="font-semibold text-error-700 ml-1">${this.formatCurrency(expense.unit_value)}</span>
                         </div>
                         <div>
                           <span class="text-neutral-500">Quantidade:</span>
@@ -264,7 +264,7 @@ export default class extends Controller {
                         </div>
                         <div>
                           <span class="text-neutral-500">Total:</span>
-                          <span class="font-semibold text-error-700 ml-1">R$${this.formatCurrency(expense.total_value)}</span>
+                          <span class="font-semibold text-error-700 ml-1">${this.formatCurrency(expense.total_value)}</span>
                         </div>
                       </div>
                     </div>
@@ -288,9 +288,9 @@ export default class extends Controller {
           <div class="rounded-lg bg-info-50 border border-info-200 p-4">
             <h4 class="text-base font-semibold text-neutral-900 mb-2">Análise de Custo</h4>
             <p class="text-sm font-medium text-neutral-700 mb-1">Custo total para atingir o equilíbrio:</p>
-            <p class="text-xl font-bold text-info-600 mb-1">R$${this.formatCurrency(totalCost)}</p>
+            <p class="text-xl font-bold text-info-600 mb-1">${this.formatCurrency(totalCost)}</p>
             <p class="text-xs text-neutral-600">
-              (${equilibriumPoint} unidades × R$${this.formatCurrency(incomeTotal)} de receita total)
+              (${equilibriumPoint} unidades × ${this.formatCurrency(incomeTotal)} de receita total)
             </p>
           </div>
         </div>
@@ -314,7 +314,7 @@ export default class extends Controller {
   }
 
   formatCurrency(value) {
-    return parseFloat(value || 0).toFixed(2)
+    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(parseFloat(value || 0))
   }
 
   formatDate(dateString) {

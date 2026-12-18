@@ -7,11 +7,9 @@
   <% end %>
   <%= page_header "Planejamento da pelada",
                   subtitle: "Caixa de hoje, projeção da rotina e o equilíbrio de cada evento trimestral.",
-                  extra: link_to("Voltar ao painel", root_path, class: "text-secondary-700 underline text-sm"),
+                  extra: ui_link_to("Voltar ao painel", root_path, class: "text-sm"),
                   actions: header_actions,
                   wrapper: nil %>
-
-  <%= render "financial_plannings/flash" %>
 
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <%= render "financial_plannings/cash_card", outlook: @outlook %>

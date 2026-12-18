@@ -4,16 +4,16 @@ class PlannedEventCostsController < ApplicationController
 
   def create
     cost = @event.planned_event_costs.build(cost_params)
-    respond_with_result(cost.save, cost, "Despesa adicionada.")
+    respond_with_result(cost.save, cost)
   end
 
   def update
-    respond_with_result(@cost.update(cost_params), @cost, "Despesa atualizada.")
+    respond_with_result(@cost.update(cost_params), @cost)
   end
 
   def destroy
     @cost.destroy!
-    redirect_to(@event, notice: "Despesa removida.", status: :see_other)
+    redirect_to(@event, notice: success_message, status: :see_other)
   end
 
   private
@@ -26,9 +26,9 @@ class PlannedEventCostsController < ApplicationController
     @cost = @event.planned_event_costs.find(params[:id])
   end
 
-  def respond_with_result(saved, cost, notice)
+  def respond_with_result(saved, cost)
     if saved
-      redirect_to(@event, notice: notice, status: :see_other)
+      redirect_to(@event, notice: success_message, status: :see_other)
     else
       redirect_to(@event, alert: cost.errors.full_messages.to_sentence, status: :see_other)
     end

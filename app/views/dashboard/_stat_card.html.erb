@@ -1,7 +1,7 @@
 <%# 
   Stat Card Partial
   Usage: render 'dashboard/stat_card', icon: '💰', title: 'Title', value: 123.45, value_color: nil, currency: false, card_color: nil
-  value_color: optional, can be 'text-success-600', 'text-error-600', etc.
+  value_color: optional, can be 'text-emerald-700', 'text-red-700', etc.
   currency: optional boolean, if true formats value as currency (R$X.XX), defaults to false
   card_color: optional, can be 'success', 'error', 'warning', 'info', 'primary', 'secondary' for colored border/background
 -%>
@@ -30,7 +30,7 @@
       <h3 class="text-sm font-medium text-neutral-500 uppercase tracking-wide mb-1"><%= title %></h3>
       <p class="text-xl font-bold <%= local_assigns[:value_color] || 'text-neutral-900' %>">
         <% if local_assigns[:currency] && value.is_a?(Numeric) %>
-          R$<%= number_with_precision(value, precision: 2) %>
+          <%= format_brl_text(value) %>
         <% elsif value.is_a?(Numeric) %>
           <%= value.to_i %>
         <% else %>

@@ -1,4 +1,5 @@
 <% content_for :title, @event.name %>
+<% content_for :flash_inline, true %>
 
 <div class="grid grid-cols-1 gap-6 py-6">
   <% header_actions = capture do %>
@@ -13,12 +14,12 @@
   <%= page_header @event.name,
                   crumbs: breadcrumb(:planning, @event.name),
                   subtitle: header_subtitle,
-                  extra: link_to("Voltar ao planejamento", planejamento_path, class: "text-secondary-700 underline text-sm"),
+                  extra: ui_link_to("Voltar ao planejamento", planejamento_path, class: "text-sm"),
                   actions: header_actions,
                   wrapper: nil %>
 
   <%= turbo_frame_tag "event_budget", class: "grid grid-cols-1 gap-6" do %>
-    <%= render "financial_plannings/flash" %>
+    <%= render "shared/flash" %>
     <%= render "planned_events/costs", event: @event, new_cost: @new_cost %>
     <%= render "planned_events/break_even", break_evens: @break_evens, event: @event %>
     <%= render "planned_events/discount", break_evens: @break_evens, event: @event, monthly_fee: @monthly_fee %>

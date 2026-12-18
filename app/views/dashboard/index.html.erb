@@ -2,7 +2,7 @@
   <!-- Header Section -->
   <%= page_header "Painel de Controle - Gerenciador de Jogos",
                   subtitle: "Gerencie seus jogos, atletas e finanças",
-                  extra: tag.p(link_to("Planejamento da pelada", planejamento_path, class: "text-secondary-700 underline"), class: "text-sm mt-2") %>
+                  extra: tag.p(ui_link_to("Planejamento da pelada", planejamento_path), class: "text-sm mt-2") %>
 
   <!-- Financial Overview Cards -->
   <section class="md:col-span-12">
@@ -13,8 +13,8 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <%= render 'dashboard/stat_card', icon: '💰', title: 'Receita do Mês', value: @monthly_summary[:income_value], currency: true, card_color: 'success' %>
       <%= render 'dashboard/stat_card', icon: '💸', title: 'Despesas do Mês', value: @monthly_summary[:expenses_value], currency: true, card_color: 'error' %>
-      <%= render 'dashboard/stat_card', icon: '📈', title: 'Lucro do Mês', value: @monthly_summary[:profit], value_color: @monthly_summary[:profit] >= 0 ? 'text-success-600' : 'text-error-600', currency: true, card_color: @monthly_summary[:profit] >= 0 ? 'success' : 'error' %>
-      <%= render 'dashboard/stat_card', icon: '📊', title: 'Ano até Hoje', value: @yearly_summary[:profit], value_color: @yearly_summary[:profit] >= 0 ? 'text-success-600' : 'text-error-600', currency: true, card_color: @yearly_summary[:profit] >= 0 ? 'info' : 'warning' %>
+      <%= render 'dashboard/stat_card', icon: '📈', title: 'Lucro do Mês', value: @monthly_summary[:profit], value_color: @monthly_summary[:profit] >= 0 ? 'text-emerald-700' : 'text-red-700', currency: true, card_color: @monthly_summary[:profit] >= 0 ? 'success' : 'error' %>
+      <%= render 'dashboard/stat_card', icon: '📊', title: 'Ano até Hoje', value: @yearly_summary[:profit], value_color: @yearly_summary[:profit] >= 0 ? 'text-emerald-700' : 'text-red-700', currency: true, card_color: @yearly_summary[:profit] >= 0 ? 'info' : 'warning' %>
     </div>
   </section>
 
@@ -177,7 +177,7 @@
       <% if @debtors.count > @debtors_display_limit %>
         <div class="rounded-lg bg-neutral-50 border border-neutral-200 p-4 mt-4 text-center">
           <p class="text-sm text-neutral-600 mb-2">Mostrando <%= @debtors_display_limit %> de <%= @debtors.count %> atletas com pagamentos pendentes</p>
-          <%= link_to "Ver Todos os Devedores", athletes_path, class: button_classes(variant: :secondary, size: :sm) %>
+          <%= ui_link_to "Ver Todos os Devedores", athletes_path %>
         </div>
       <% end %>
     </section>

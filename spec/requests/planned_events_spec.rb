@@ -72,7 +72,8 @@ RSpec.describe("Eventos planejados", type: :request) do
       follow_redirect!
 
       expect(event.reload.total_cost).to(eq(5160))
-      expect(response.body).to(include("Refrigerante 2L", "Despesa adicionada.", "R$ 5.160,00", "R$ 158,00"))
+      expect(response.body).to(include("Refrigerante 2L", "Despesa adicionada com sucesso.", "R$ 5.160,00",
+                                       "R$ 158,00"))
     end
 
     it "explica o erro de uma despesa inválida" do
@@ -81,7 +82,7 @@ RSpec.describe("Eventos planejados", type: :request) do
       }
       follow_redirect!
 
-      expect(response.body).to(include("Description can&#39;t be blank"))
+      expect(response.body).to(include("Descrição não pode ficar em branco"))
       expect(event.reload.planned_event_costs.count).to(eq(4))
     end
 

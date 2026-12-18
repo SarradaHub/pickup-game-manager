@@ -1,7 +1,7 @@
 <% content_for :title, "Configuração do planejamento" %>
 
 <div class="grid grid-cols-1 gap-6 py-6">
-  <%= page_header "Configuração do planejamento", subtitle: "Valores usados na projeção da rotina e nas despesas padrão de cada novo evento.", crumbs: breadcrumb(:planning, "Configuração"), extra: link_to("Voltar ao planejamento", planejamento_path, class: "text-secondary-700 underline text-sm"), wrapper: nil %>
+  <%= page_header "Configuração do planejamento", subtitle: "Valores usados na projeção da rotina e nas despesas padrão de cada novo evento.", crumbs: breadcrumb(:planning, "Configuração"), extra: ui_link_to("Voltar ao planejamento", planejamento_path, class: "text-sm"), wrapper: nil %>
 
   <%= form_with model: @setting, url: financial_setting_path, method: :patch, class: "grid gap-6" do |f| %>
     <% if @setting.errors.any? %>

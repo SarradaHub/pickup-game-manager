@@ -1,0 +1,19 @@
+<%# Single feedback banner for the whole app: notice => success (auto-dismiss), alert => error (stays until closed). %>
+<% banners = [[:notice, "circle-check", "bg-emerald-50 border-emerald-200 text-emerald-900", "status"],
+              [:alert, "circle-exclamation", "bg-red-50 border-red-200 text-red-900", "alert"]] %>
+<% banners.each do |key, icon_name, tone, role| %>
+  <% next if flash[key].blank? %>
+  <div class="mb-4 flex items-start gap-3 rounded-lg border p-4 text-sm <%= tone %>"
+       role="<%= role %>" aria-live="<%= key == :alert ? 'assertive' : 'polite' %>"
+       data-turbo-temporary
+       data-controller="flash"
+       <% if key == :notice %>data-flash-delay-value="5000"<% end %>>
+    <%= icon(icon_name, class_name: "fa-fw mt-0.5") %>
+    <p class="min-w-0 flex-1"><%= flash[key] %></p>
+    <button type="button" data-action="flash#close"
+            class="-m-2 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg hover:bg-black/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
+            aria-label="Fechar mensagem">
+      <%= icon("xmark", class_name: "fa-fw") %>
+    </button>
+  </div>
+<% end %>

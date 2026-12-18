@@ -7,7 +7,7 @@ module FinancialPlanningsHelper
   }.freeze
 
   def brl(amount)
-    number_to_currency(amount, unit: "R$ ", separator: ",", delimiter: ".", precision: 2)
+    format_brl_text(amount)
   end
 
   def brl_or_dash(amount)

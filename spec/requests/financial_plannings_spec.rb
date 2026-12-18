@@ -41,7 +41,7 @@ RSpec.describe("Planejamento", type: :request) do
       end.to(change(Income, :count).by(1))
       expect(response).to(redirect_to(planejamento_path))
       follow_redirect!
-      expect(response.body).to(include("Amistoso lançado: R$ 240,00.", "R$ 240,00"))
+      expect(response.body).to(include("Amistoso lançado com sucesso: R$ 240,00.", "R$ 240,00"))
     end
 
     it "avisa quando falta a categoria de amistoso" do

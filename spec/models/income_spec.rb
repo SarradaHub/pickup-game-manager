@@ -12,20 +12,20 @@ RSpec.describe(Income, type: :model) do
     it "requires transaction_category" do
       income = described_class.new(unit_value: 100.0, date: Time.zone.today)
       expect(income).not_to(be_valid)
-      expect(income.errors[:transaction_category]).to(include("must exist"))
+      expect(income.errors[:transaction_category]).to(include("é obrigatório(a)"))
     end
 
     it "requires unit_value" do
       income = described_class.new(transaction_category: transaction_categories(:daily_transaction),
                                    date: Time.zone.today)
       expect(income).not_to(be_valid)
-      expect(income.errors[:unit_value]).to(include("can't be blank"))
+      expect(income.errors[:unit_value]).to(include("não pode ficar em branco"))
     end
 
     it "requires date" do
       income = described_class.new(transaction_category: transaction_categories(:daily_transaction), unit_value: 100.0)
       expect(income).not_to(be_valid)
-      expect(income.errors[:date]).to(include("can't be blank"))
+      expect(income.errors[:date]).to(include("não pode ficar em branco"))
     end
   end
 

@@ -24,7 +24,7 @@
     <% end %>
     <p class="text-sm font-medium">
       <span class="text-neutral-500">Valor:</span>
-      <span class="text-neutral-900 font-semibold">R$<%= number_with_precision(payment.amount, precision: 2) %></span>
+      <%= format_brl(payment.amount, tipo: :income, class_name: "font-semibold") %>
     </p>
   </div>
 <% end %>
