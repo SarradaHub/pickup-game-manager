@@ -7,7 +7,7 @@ module FinancialPlanningsHelper
   }.freeze
 
   def brl(amount)
-    number_to_currency(amount, unit: "R$ ", separator: ",", delimiter: ".", precision: 2)
+    format_brl_text(amount)
   end
 
   def brl_or_dash(amount)
@@ -24,10 +24,10 @@ module FinancialPlanningsHelper
   end
 
   def planning_input_classes
-    "rounded-lg border border-neutral-300 px-3 py-2 text-sm w-full"
+    "min-h-[44px] w-full rounded-lg border border-neutral-300 px-3 py-2 text-base md:text-sm"
   end
 
   def planning_card_classes
-    "rounded-xl border border-neutral-200 bg-white p-4"
+    UiHelper::CARD_CLASSES
   end
 end

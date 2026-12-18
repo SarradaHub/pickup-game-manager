@@ -4,34 +4,30 @@ module ApplicationHelper
   DATE_FORMAT = "%d/%m/%Y".freeze
   DATE_FORMAT_LONG = "%A, %d de %B de %Y".freeze
 
+  BRL_TONES = {
+    income: "text-emerald-700",
+    expense: "text-red-700",
+    neutral: "text-gray-900",
+  }.freeze
+
+  # "R$ 1.250,00" as plain text (negative: "-R$ 1.250,00"); nil stays nil.
+  def format_brl_text(value)
+    number_to_currency(value, unit: "R$ ", separator: ",", delimiter: ".", precision: 2,
+                              format: "%u%n", negative_format: "-%u%n")
+  end
+
+  # Money with the semantic color of its meaning: :income (entrada), :expense (saída/dívida), :neutral (total).
+  def format_brl(value, tipo: :neutral, class_name: nil)
+    tag.span(format_brl_text(value), class: ["tabular-nums", BRL_TONES.fetch(tipo, BRL_TONES[:neutral]), class_name])
+  end
+
+  # Buttons run an action: height >= 44px, solid purple only for the primary action.
+  # Links navigate: use ui_link_to (blue, never a solid pill).
   def button_classes(variant: :primary, size: :base)
-    base_classes = "inline-flex items-center justify-center rounded-lg font-medium " \
-                   "focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors gap-2"
-
-    # Normalize variant to default if not recognized
-    variant = :primary unless %i(primary secondary error danger).include?(variant)
-
-    variant_classes = case variant
-                      when :primary
-                        "bg-secondary-600 text-white hover:bg-secondary-700 " \
-                        "focus:ring-secondary-500 active:bg-secondary-800"
-                      when :secondary
-                        "bg-neutral-200 text-neutral-900 hover:bg-neutral-300 " \
-                        "focus:ring-neutral-500 active:bg-neutral-400"
-                      when :error, :danger
-                        "bg-error-600 text-white hover:bg-error-700 " \
-                        "focus:ring-error-500 active:bg-error-800"
-                      end
-
-    # Normalize size to default if not recognized
+    variant = :primary unless %i(primary secondary tertiary danger destructive error).include?(variant)
     size = :base unless %i(sm base lg).include?(size)
 
-    size_classes = {
-      sm: "px-3 py-1.5 text-sm gap-1.5",
-      base: "px-4 py-2 text-base gap-2",
-      lg: "px-6 py-3 text-lg gap-2",
-    }[size]
-
-    "#{base_classes} #{variant_classes} #{size_classes}"
+    "#{UiHelper::BUTTON_BASE_CLASSES} #{UiHelper::BUTTON_VARIANTS.fetch(variant == :error ? :danger : variant)} " \
+      "#{UiHelper::BUTTON_SIZES.fetch(size)}"
   end
 end

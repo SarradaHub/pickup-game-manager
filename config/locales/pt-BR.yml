@@ -1,0 +1,122 @@
+pt-BR:
+  activemodel:
+    models:
+      friendly_income_form: Amistoso
+    attributes:
+      friendly_income_form:
+        date: Data
+        fee: Valor por jogador
+        players: Jogadores
+  activerecord:
+    models:
+      athlete: Atleta
+      athlete_match: Participação no jogo
+      expense: Despesa
+      financial_setting: Configuração do planejamento
+      income: Receita
+      match: Jogo
+      payment: Pagamento
+      planned_event: Evento trimestral
+      planned_event_cost: Despesa do evento
+      transaction_category: Categoria
+    attributes:
+      athlete:
+        date_of_birth: Data de nascimento
+        name: Nome
+        phone: Telefone
+      athlete_match:
+        athlete: Atleta
+        match: Jogo
+      expense:
+        date: Data
+        description: Descrição
+        quantity: Quantidade
+        type: Tipo
+        unit_value: Valor unitário
+      financial_setting:
+        bbq_per_person: Churrasco por pessoa
+        cost_per_match: Custo por partida
+        daily_fee: Diária
+        daily_registration: Inscrição de referência do diarista
+        friendly_fee: Amistoso por jogador
+        goalkeeper_extra: Acréscimo por goleiro
+        goalkeepers_per_team: Goleiros por time
+        line_per_team: Jogadores de linha por time
+        matches_per_event: Partidas por evento
+        monthly_fee: Mensalidade
+        monthly_registration: Inscrição de referência do mensalista
+        months_per_quarter: Meses por trimestre
+        prize_economic: Premiação econômica
+        prize_maximum: Premiação máxima
+        prize_medium: Premiação média
+        rent: Aluguel mensal
+        weekend_floor: Piso por fim de semana
+        weekends_per_month: Fins de semana por mês
+      income:
+        date: Data
+        description: Descrição
+        transaction_category: Categoria
+        unit_value: Valor unitário
+      match:
+        date: Data
+        location: Local
+      payment:
+        amount: Valor
+        athlete: Atleta
+        date: Data
+        description: Descrição
+        match: Jogo
+        status: Situação
+        transaction_category: Categoria
+      planned_event:
+        daily_registration: Inscrição do diarista
+        date: Data
+        goalkeepers_per_team: Goleiros por time
+        line_per_team: Jogadores de linha por time
+        monthly_registration: Inscrição do mensalista
+        name: Nome
+        prize_tier: Premiação
+        teams: Times
+      planned_event_cost:
+        description: Descrição
+        kind: Tipo
+        quantity: Quantidade
+        unit_amount: Valor unitário
+      transaction_category:
+        description: Descrição
+        name: Nome
+
+  # Success messages follow "[Entidade] [ação] com sucesso." in every controller.
+  flash:
+    athletes:
+      create: Atleta cadastrado com sucesso.
+      update: Atleta atualizado com sucesso.
+      destroy: Atleta excluído com sucesso.
+    matches:
+      create: Jogo agendado com sucesso.
+      update: Jogo atualizado com sucesso.
+      destroy: Jogo excluído com sucesso.
+    payments:
+      create: Pagamento registrado com sucesso.
+      update: Pagamento atualizado com sucesso.
+      destroy: Pagamento excluído com sucesso.
+    incomes:
+      create: Receita registrada com sucesso.
+      update: Receita atualizada com sucesso.
+      destroy: Receita excluída com sucesso.
+    expenses:
+      create: Despesa registrada com sucesso.
+      update: Despesa atualizada com sucesso.
+      destroy: Despesa excluída com sucesso.
+    financial_settings:
+      update: Configuração salva com sucesso.
+    planned_events:
+      create: Evento criado com sucesso, com as despesas padrão.
+      update: Evento atualizado com sucesso.
+      destroy: Evento apagado com sucesso.
+    planned_event_costs:
+      create: Despesa adicionada com sucesso.
+      update: Despesa atualizada com sucesso.
+      destroy: Despesa removida com sucesso.
+    friendly_incomes:
+      create: "Amistoso lançado com sucesso: %{total}."

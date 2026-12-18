@@ -5,7 +5,7 @@ class FinancialSettingsController < ApplicationController
 
   def update
     if @setting.update(setting_params)
-      redirect_to(planejamento_path, notice: "Configuração salva.", status: :see_other)
+      redirect_to(planejamento_path, notice: success_message, status: :see_other)
     else
       render(:edit, status: :unprocessable_content)
     end

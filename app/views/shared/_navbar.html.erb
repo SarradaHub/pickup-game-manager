@@ -1,0 +1,68 @@
+<header class="app-nav sticky top-0 z-40 border-b border-gray-200 bg-white">
+  <div class="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <%= link_to root_path, class: "flex min-h-[44px] items-center gap-3 rounded-lg px-1 text-gray-900" do %>
+      <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary-50 text-secondary-700">
+        <%= icon("trophy", class_name: "fa-fw") %>
+      </span>
+      <span class="leading-tight">
+        <span class="block text-base font-bold">Pickup Game Manager</span>
+        <span class="block text-xs text-gray-500">Gestão do organizador</span>
+      </span>
+    <% end %>
+
+    <nav aria-label="Navegação principal" class="hidden md:block">
+      <ul class="flex items-center gap-1">
+        <% nav_items.each do |item| %>
+          <li>
+            <% if item[:dropdown] %>
+              <div class="relative" data-controller="nav-dropdown"
+                   data-action="click@window->nav-dropdown#closeOutside keydown.esc@window->nav-dropdown#closeOnEscape turbo:before-cache@document->nav-dropdown#close">
+                <button type="button" id="finance-menu-button" aria-expanded="false" aria-controls="finance-menu"
+                        <%= tag.attributes(aria: { current: nav_aria_current(item) }) %>
+                        data-nav-dropdown-target="button" data-action="nav-dropdown#toggle"
+                        class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-t-lg border-b-2 px-3 text-sm <%= nav_state_classes(nav_active?(item)) %>">
+                  <%= icon(item[:icon], class_name: "fa-fw") %>
+                  <span><%= item[:label] %></span>
+                  <%= icon("chevron-down", size: "xs", class_name: "fa-fw") %>
+                </button>
+                <ul id="finance-menu" hidden data-nav-dropdown-target="menu"
+                    class="absolute left-0 top-full z-50 mt-1 flex w-64 flex-col gap-1 rounded-xl border border-gray-200 bg-white p-2 shadow-xs">
+                  <% finance_items.each do |finance| %>
+                    <% current = finance_aria_current(finance) %>
+                    <li>
+                      <%= link_to public_send(finance[:path]), aria: { current: current },
+                                  class: "flex min-h-[44px] items-center justify-between gap-3 rounded-lg px-3 text-sm #{current ? 'bg-secondary-50 font-semibold text-secondary-700' : 'text-gray-800 hover:bg-gray-100'}" do %>
+                        <span><%= finance[:menu_label] %></span>
+                        <span class="rounded-full px-2 py-0.5 text-xs font-semibold <%= badge_tone_classes(finance[:tone]) %>"><%= finance[:badge] %></span>
+                      <% end %>
+                    </li>
+                  <% end %>
+                </ul>
+              </div>
+            <% else %>
+              <%= link_to public_send(item[:path]), aria: { current: nav_aria_current(item) },
+                          class: "inline-flex min-h-[44px] items-center gap-2 rounded-t-lg border-b-2 px-3 text-sm #{nav_state_classes(nav_active?(item))}" do %>
+                <%= icon(item[:icon], class_name: "fa-fw") %>
+                <span><%= item[:label] %></span>
+              <% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<nav aria-label="Navegação inferior" class="app-nav fixed inset-x-0 bottom-0 z-40 h-14 border-t border-gray-200 bg-white md:hidden">
+  <ul class="grid h-full grid-cols-4">
+    <% nav_items.each do |item| %>
+      <li>
+        <%= link_to public_send(item[:path]), aria: { current: nav_aria_current(item) },
+                    class: "flex h-full min-h-[44px] flex-col items-center justify-center gap-0.5 border-t-2 text-xs #{nav_state_classes(nav_active?(item))}" do %>
+          <%= icon(item[:icon], class_name: "fa-fw") %>
+          <span><%= item.fetch(:short_label, item[:label]) %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</nav>

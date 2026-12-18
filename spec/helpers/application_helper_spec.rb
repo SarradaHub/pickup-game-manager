@@ -1,160 +1,100 @@
 require "rails_helper"
 
 RSpec.describe(ApplicationHelper, type: :helper) do
+  describe "#format_brl_text" do
+    it "formata em reais com milhar e vírgula decimal" do
+      expect(helper.format_brl_text(1250)).to(eq("R$ 1.250,00"))
+      expect(helper.format_brl_text(1_234_567.8)).to(eq("R$ 1.234.567,80"))
+      expect(helper.format_brl_text(0)).to(eq("R$ 0,00"))
+    end
+
+    it "mantém o sinal em valores negativos" do
+      expect(helper.format_brl_text(-3050)).to(eq("-R$ 3.050,00"))
+    end
+
+    it "aceita string e BigDecimal" do
+      expect(helper.format_brl_text("45.5")).to(eq("R$ 45,50"))
+      expect(helper.format_brl_text(BigDecimal("213"))).to(eq("R$ 213,00"))
+    end
+
+    it "devolve nil para valor ausente" do
+      expect(helper.format_brl_text(nil)).to(be_nil)
+    end
+  end
+
+  describe "#format_brl" do
+    let(:node) { ->(html) { Nokogiri::HTML.fragment(html).at_css("span") } }
+
+    it "usa algarismos tabulares e o texto formatado" do
+      span = node.call(helper.format_brl(1250))
+
+      expect(span.text).to(eq("R$ 1.250,00"))
+      expect(span["class"].split).to(include("tabular-nums"))
+    end
+
+    it "pinta entrada de verde, saída de vermelho e total de cinza" do
+      expect(node.call(helper.format_brl(10, tipo: :income))["class"].split).to(include("text-emerald-700"))
+      expect(node.call(helper.format_brl(10, tipo: :expense))["class"].split).to(include("text-red-700"))
+      expect(node.call(helper.format_brl(10))["class"].split).to(include("text-gray-900"))
+    end
+
+    it "usa o neutro quando o tipo é desconhecido e aceita classes extras" do
+      span = node.call(helper.format_brl(10, tipo: :outro, class_name: "font-semibold"))
+
+      expect(span["class"].split).to(include("text-gray-900", "font-semibold"))
+    end
+  end
+
+  describe "#brl (planejamento)" do
+    it "segue o mesmo formato do restante do app" do
+      expect(helper.brl(240)).to(eq("R$ 240,00"))
+      expect(helper.brl_or_dash(nil)).to(eq("—"))
+    end
+  end
+
   describe "#button_classes" do
-    describe "variants" do
-      it "returns primary variant classes by default" do
-        classes = helper.button_classes
-        expect(classes).to(include("bg-secondary-600"))
-        expect(classes).to(include("text-white"))
-      end
-
-      it "returns primary variant classes when explicitly set" do
-        classes = helper.button_classes(variant: :primary)
-        expect(classes).to(include("bg-secondary-600"))
-        expect(classes).to(include("text-white"))
-        expect(classes).to(include("hover:bg-secondary-700"))
-      end
-
-      it "returns secondary variant classes" do
-        classes = helper.button_classes(variant: :secondary)
-        expect(classes).to(include("bg-neutral-200"))
-        expect(classes).to(include("text-neutral-900"))
-        expect(classes).to(include("hover:bg-neutral-300"))
-      end
-
-      it "returns error variant classes" do
-        classes = helper.button_classes(variant: :error)
-        expect(classes).to(include("bg-error-600"))
-        expect(classes).to(include("text-white"))
-        expect(classes).to(include("hover:bg-error-700"))
-      end
-
-      it "returns danger variant classes (same as error)" do
-        classes = helper.button_classes(variant: :danger)
-        expect(classes).to(include("bg-error-600"))
-        expect(classes).to(include("text-white"))
-        expect(classes).to(include("hover:bg-error-700"))
-      end
-
-      it "normalizes invalid variant to primary" do
-        classes = helper.button_classes(variant: :invalid)
-        expect(classes).to(include("bg-secondary-600"))
-      end
-
-      it "normalizes nil variant to primary" do
-        classes = helper.button_classes(variant: nil)
-        expect(classes).to(include("bg-secondary-600"))
+    it "garante altura mínima de 44px em todos os tamanhos" do
+      %i(sm base lg).each do |size|
+        expect(helper.button_classes(size: size)).to(include("min-h-[44px]"))
       end
     end
 
-    describe "sizes" do
-      it "returns base size classes by default" do
-        classes = helper.button_classes
-        expect(classes).to(include("px-4"))
-        expect(classes).to(include("py-2"))
-        expect(classes).to(include("text-base"))
-      end
+    it "usa roxo só no primário e nunca azul em botões" do
+      expect(helper.button_classes).to(include("bg-secondary-600", "text-white"))
 
-      it "returns small size classes" do
-        classes = helper.button_classes(size: :sm)
-        expect(classes).to(include("px-3"))
-        expect(classes).to(include("py-1.5"))
-        expect(classes).to(include("text-sm"))
-        expect(classes).to(include("gap-1.5"))
-      end
-
-      it "returns base size classes when explicitly set" do
-        classes = helper.button_classes(size: :base)
-        expect(classes).to(include("px-4"))
-        expect(classes).to(include("py-2"))
-        expect(classes).to(include("text-base"))
-        expect(classes).to(include("gap-2"))
-      end
-
-      it "returns large size classes" do
-        classes = helper.button_classes(size: :lg)
-        expect(classes).to(include("px-6"))
-        expect(classes).to(include("py-3"))
-        expect(classes).to(include("text-lg"))
-        expect(classes).to(include("gap-2"))
-      end
-
-      it "normalizes invalid size to base" do
-        classes = helper.button_classes(size: :invalid)
-        expect(classes).to(include("px-4"))
-        expect(classes).to(include("py-2"))
-        expect(classes).to(include("text-base"))
-      end
-
-      it "normalizes nil size to base" do
-        classes = helper.button_classes(size: nil)
-        expect(classes).to(include("px-4"))
-        expect(classes).to(include("py-2"))
-        expect(classes).to(include("text-base"))
+      %i(secondary tertiary danger error).each do |variant|
+        classes = helper.button_classes(variant: variant)
+        expect(classes).not_to(match(/blue|secondary-/), "#{variant} usa cor reservada")
       end
     end
 
-    describe "base classes" do
-      it "always includes the layout classes" do
-        classes = helper.button_classes
-        expect(classes).to(include("inline-flex"))
-        expect(classes).to(include("items-center"))
-        expect(classes).to(include("justify-center"))
-        expect(classes).to(include("rounded-lg"))
-        expect(classes).to(include("font-medium"))
-      end
-
-      it "always includes the focus classes" do
-        classes = helper.button_classes
-        expect(classes).to(include("focus:outline-none"))
-        expect(classes).to(include("focus:ring-2"))
-        expect(classes).to(include("focus:ring-offset-2"))
-        expect(classes).to(include("transition-colors"))
-      end
+    it "volta ao primário para variantes desconhecidas" do
+      expect(helper.button_classes(variant: :inexistente)).to(eq(helper.button_classes))
     end
 
-    describe "combinations" do
-      it "combines variant and size correctly" do
-        classes = helper.button_classes(variant: :secondary, size: :sm)
-        expect(classes).to(include("bg-neutral-200"))
-        expect(classes).to(include("px-3"))
-        expect(classes).to(include("py-1.5"))
-      end
+    it "mostra o destrutivo como contorno vermelho, sem fundo sólido" do
+      classes = helper.button_classes(variant: :danger)
 
-      it "combines error variant with large size" do
-        classes = helper.button_classes(variant: :error, size: :lg)
-        expect(classes).to(include("bg-error-600"))
-        expect(classes).to(include("px-6"))
-        expect(classes).to(include("py-3"))
-      end
-
-      it "combines danger variant with small size" do
-        classes = helper.button_classes(variant: :danger, size: :sm)
-        expect(classes).to(include("bg-error-600"))
-        expect(classes).to(include("px-3"))
-        expect(classes).to(include("py-1.5"))
-      end
+      expect(classes).to(include("border-red-300", "text-red-700"))
+      expect(classes).not_to(include("bg-red-600"))
     end
 
-    describe "edge cases" do
-      it "handles both invalid variant and size" do
-        classes = helper.button_classes(variant: :invalid, size: :invalid)
-        expect(classes).to(include("bg-secondary-600"))
-        expect(classes).to(include("px-4"))
-        expect(classes).to(include("py-2"))
-      end
+    it "trata variante nula como primária e tamanho nulo como base" do
+      expect(helper.button_classes(variant: nil)).to(eq(helper.button_classes))
+      expect(helper.button_classes(size: nil)).to(include("min-h-[44px]", "px-4", "py-2", "text-base"))
+    end
 
-      it "returns a string" do
-        classes = helper.button_classes
-        expect(classes).to(be_a(String))
-      end
+    it "trata error como o mesmo contorno do danger" do
+      expect(helper.button_classes(variant: :error)).to(eq(helper.button_classes(variant: :danger)))
+    end
 
-      it "includes all required classes in output" do
-        classes = helper.button_classes(variant: :primary, size: :base)
-        # Should have base classes, variant classes, and size classes
-        expect(classes.split.length).to(be > 10)
-      end
+    it "mantém o tamanho pequeno e o grande" do
+      expect(helper.button_classes(size: :sm)).to(include("px-3", "py-1.5", "text-sm"))
+      expect(helper.button_classes(size: :lg)).to(include("px-6", "py-3", "text-lg"))
+    end
+
+    it "devolve uma string" do
+      expect(helper.button_classes).to(be_a(String))
     end
   end
 end

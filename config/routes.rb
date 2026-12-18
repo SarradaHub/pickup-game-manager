@@ -17,6 +17,11 @@ Rails.application.routes.draw do
   resources :expenses
   resources :incomes
   get "dashboard", to: "dashboard#index"
+  get "atletas", to: "athletes#index", as: :atletas
+  get "pagamentos", to: "payments#index", as: :pagamentos
+  get "receitas", to: "incomes#index", as: :receitas
+  get "despesas", to: "expenses#index", as: :despesas
+  get "devedores", to: "debtors#index", as: :devedores
   get "planejamento", to: "financial_plannings#show", as: :planejamento
   scope "planejamento" do
     resource :financial_setting, path: "configuracao", only: %i(edit update)

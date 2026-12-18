@@ -1,0 +1,17 @@
+<%# Result count, active filter chips and the way out of them; lives inside the list frame. %>
+<% chips = active_list_filters %>
+<div class="mb-3 flex flex-wrap items-center gap-2 text-sm text-gray-600" role="status" aria-live="polite">
+  <span>
+    <% if pagy.count.zero? %>
+      Nenhum resultado
+    <% else %>
+      Exibindo <span class="tabular-nums"><%= pagy.from %>–<%= pagy.to %></span> de <span class="tabular-nums"><%= pagy.count %></span>
+    <% end %>
+  </span>
+  <% chips.each do |chip| %>
+    <span class="inline-flex items-center rounded-full border border-secondary-200 bg-secondary-50 px-2.5 py-0.5 text-xs font-medium text-gray-800"><%= chip %></span>
+  <% end %>
+  <% if chips.any? %>
+    <%= ui_link_to "Limpar filtros", clear_url, class: "text-sm"%>
+  <% end %>
+</div>

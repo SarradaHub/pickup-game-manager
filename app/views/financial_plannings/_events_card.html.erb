@@ -1,15 +1,15 @@
 <section class="<%= planning_card_classes %>" aria-labelledby="events-heading">
   <div class="flex items-center justify-between mb-3">
     <h2 id="events-heading" class="text-lg font-semibold">Próximos eventos</h2>
-    <%= link_to "Novo evento", new_planned_event_path, class: "text-secondary-700 underline text-sm" %>
+    <%= ui_link_to "Novo evento", new_planned_event_path, class: "text-sm" %>
   </div>
   <% if break_evens.any? %>
     <p class="text-xs text-neutral-500 mb-2">Status com o caixa realista na data do evento.</p>
     <ul class="divide-y divide-neutral-100 text-sm">
       <% break_evens.each do |event, break_even| %>
         <li class="flex flex-wrap items-center justify-between gap-2 py-2">
-          <span>
-            <%= link_to event.name, event, class: "font-semibold text-secondary-700 underline" %>
+          <span class="flex flex-wrap items-center gap-x-2">
+            <%= ui_link_to event.name, event, class: "font-semibold" %>
             <span class="text-neutral-500"><%= l(event.date, format: "%d/%m/%Y") %> · <%= event.teams %> times · <%= event.people %> pessoas</span>
           </span>
           <span class="flex items-center gap-3">

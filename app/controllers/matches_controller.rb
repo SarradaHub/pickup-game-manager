@@ -18,7 +18,7 @@ class MatchesController < ApplicationController
 
     respond_to do |format|
       if @match.save
-        format.html { redirect_to(@match, notice: "Match was successfully created.") }
+        format.html { redirect_to(@match, notice: success_message(:create)) }
         format.json { render(:show, status: :created, location: @match) }
       else
         format.html { render(:new, status: :unprocessable_content) }
@@ -30,7 +30,7 @@ class MatchesController < ApplicationController
   def update
     respond_to do |format|
       if @match.update(match_params)
-        format.html { redirect_to(@match, notice: "Match was successfully updated.", status: :see_other) }
+        format.html { redirect_to(@match, notice: success_message(:update), status: :see_other) }
         format.json { render(:show, status: :ok, location: @match) }
       else
         format.html { render(:edit, status: :unprocessable_content) }
@@ -43,7 +43,7 @@ class MatchesController < ApplicationController
     @match.destroy!
 
     respond_to do |format|
-      format.html { redirect_to(matches_path, notice: "Match was successfully destroyed.", status: :see_other) }
+      format.html { redirect_to(matches_path, notice: success_message(:destroy), status: :see_other) }
       format.json { head(:no_content) }
     end
   end

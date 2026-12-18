@@ -29,7 +29,8 @@
 
   <% event.planned_event_costs.each do |cost| %>
     <%= form_with url: planned_event_planned_event_cost_path(event, cost), method: :delete,
-                  id: "delete_#{dom_id(cost)}", class: "hidden" do %><% end %>
+                  id: "delete_#{dom_id(cost)}", class: "hidden",
+                  data: { turbo_confirm: "Remover o custo #{cost.description.presence || cost.kind_label}?", confirm_label: "Remover" } do %><% end %>
   <% end %>
 
   <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">

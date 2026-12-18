@@ -1,10 +1,14 @@
-<%# 
-  Action Button Partial
-  Usage: render 'dashboard/action_button', path: new_athlete_path, icon: '👤', text: 'Add Athlete', variant: :primary
-  variant: :primary or :secondary
--%>
-<%= link_to path, class: button_classes(variant: variant || :primary) do %>
-  <%= icon(icon, size: 'md', aria_hidden: true) %>
-  <span><%= text %></span>
+<%# Quick action shortcut: icon, title and one-line description. Only one shortcut should be primary. %>
+<% primary = local_assigns[:variant] == :primary %>
+<%= link_to path, class: "group flex min-h-[44px] flex-col gap-2 rounded-xl border p-4 no-underline transition-colors sm:flex-row sm:items-center sm:gap-3 " \
+                         "focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary-600 focus-visible:ring-offset-2 " +
+                         (primary ? "border-secondary-600 bg-secondary-600 text-white hover:bg-secondary-700" :
+                                    "border-gray-300 bg-white text-gray-800 hover:border-secondary-600") do %>
+  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg <%= primary ? "bg-white/15" : "bg-secondary-50 text-secondary-700" %>">
+    <%= icon(icon, size: "lg", class_name: "fa-fw", aria_hidden: true) %>
+  </span>
+  <span class="min-w-0">
+    <span class="block font-semibold"><%= text %></span>
+    <span class="block text-xs <%= primary ? "text-white/85" : "text-gray-500" %>"><%= description %></span>
+  </span>
 <% end %>
-

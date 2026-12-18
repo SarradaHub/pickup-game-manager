@@ -1,0 +1,14 @@
+<nav aria-label="Caminho de navegação" class="app-breadcrumb mb-2">
+  <ol class="flex flex-wrap items-center gap-x-1 text-xs text-gray-500">
+    <% crumbs.each_with_index do |(label, path), index| %>
+      <li class="flex items-center gap-1">
+        <% if index.positive? %><span aria-hidden="true" class="text-gray-400">/</span><% end %>
+        <% if index == crumbs.size - 1 %>
+          <span aria-current="page" class="font-semibold text-gray-900"><%= label %></span>
+        <% else %>
+          <%= link_to label, path, class: "flex min-h-[44px] items-center px-1 text-blue-600 underline-offset-2 hover:text-blue-800 hover:underline" %>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+</nav>

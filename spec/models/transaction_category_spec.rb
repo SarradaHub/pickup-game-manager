@@ -12,14 +12,14 @@ RSpec.describe(TransactionCategory, type: :model) do
     it "requires name" do
       category = described_class.new(description: "Test description")
       expect(category).not_to(be_valid)
-      expect(category.errors[:name]).to(include("can't be blank"))
+      expect(category.errors[:name]).to(include("não pode ficar em branco"))
     end
 
     it "enforces name uniqueness" do
       existing_category = transaction_categories(:daily_transaction)
       duplicate_category = described_class.new(name: existing_category.name, description: "Different description")
       expect(duplicate_category).not_to(be_valid)
-      expect(duplicate_category.errors[:name]).to(include("has already been taken"))
+      expect(duplicate_category.errors[:name]).to(include("já está em uso"))
     end
 
     it "does not require description" do

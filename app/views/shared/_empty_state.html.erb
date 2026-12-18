@@ -1,0 +1,12 @@
+<%# Empty list: discreet icon, one explanatory sentence and the first action. compact: true renders it inside an existing card. %>
+<% compact = local_assigns[:compact] %>
+<div class="<%= compact ? "flex flex-col items-center gap-2 py-4 text-center" : card_classes("flex flex-col items-center gap-3 py-10 text-center") %>">
+  <span class="flex <%= compact ? "h-10 w-10" : "h-12 w-12" %> items-center justify-center rounded-full bg-gray-100 text-gray-400">
+    <%= icon(local_assigns.fetch(:icon_name, "inbox"), size: compact ? "md" : "lg", class_name: "fa-fw") %>
+  </span>
+  <p class="max-w-md text-sm text-gray-600"><%= message %></p>
+  <% if local_assigns[:action_label] && local_assigns[:action_path] %>
+    <%= link_to action_label, action_path, class: button_classes(variant: local_assigns.fetch(:action_variant, :secondary), size: compact ? :sm : :base),
+                                           data: local_assigns.fetch(:action_data, {}) %>
+  <% end %>
+</div>
