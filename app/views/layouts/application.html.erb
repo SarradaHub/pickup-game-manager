@@ -28,11 +28,14 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
+  <body class="bg-gray-50 text-gray-900">
     <div class="app-container">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <%= render "shared/navbar" %>
+      <main id="main" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-20 md:pb-8">
+        <%= render "shared/flash" unless content_for?(:flash_inline) %>
         <%= yield %>
-      </div>
+      </main>
     </div>
+    <%= render "shared/confirm_modal" %>
   </body>
 </html>

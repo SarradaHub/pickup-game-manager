@@ -1,10 +1,7 @@
 <% content_for :title, "Novo evento" %>
 
 <div class="grid grid-cols-1 gap-6 py-6">
-  <header>
-    <h1 class="text-3xl font-bold mb-2">Novo evento trimestral</h1>
-    <%= link_to "Voltar ao planejamento", planejamento_path, class: "text-secondary-700 underline text-sm" %>
-  </header>
+  <%= page_header "Novo evento trimestral", crumbs: breadcrumb(:planning, "Novo evento"), extra: ui_link_to("Voltar ao planejamento", planejamento_path, class: "text-sm"), wrapper: nil %>
 
   <%= render "planned_events/form", event: @event %>
 

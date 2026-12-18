@@ -1,8 +1,20 @@
 class PaymentsController < ApplicationController
+  include Listable
+
   before_action :set_payment, only: %i(show edit update destroy)
 
+  SORTS = {
+    "recentes" => { label: "Data (mais recente)", order: { date: :desc, id: :desc } },
+    "antigos" => { label: "Data (mais antiga)", order: { date: :asc, id: :asc } },
+    "maior_valor" => { label: "Maior valor", order: { amount: :desc } },
+  }.freeze
+  STATUSES = [["Pago", "paid"], ["Pendente", "pending"]].freeze
+
   def index
-    @payments = Payment.all
+    scope = Payment.includes(:athlete, :match).left_joins(:athlete)
+    scope = scope.where(*ilike(%w(athletes.name payments.description), search_term)) if search_term
+    scope = scope.where(status: filter_value(:status)) if filter_value(:status)
+    @payments = paginate(sorted(scope))
   end
 
   def show; end
@@ -18,7 +30,7 @@ class PaymentsController < ApplicationController
 
     respond_to do |format|
       if @payment.save
-        format.html { redirect_to(@payment, notice: "Payment was successfully created.") }
+        format.html { redirect_to(@payment, notice: success_message(:create)) }
         format.json { render(:show, status: :created, location: @payment) }
       else
         format.html { render(:new, status: :unprocessable_content) }
@@ -30,7 +42,7 @@ class PaymentsController < ApplicationController
   def update
     respond_to do |format|
       if @payment.update(payment_params)
-        format.html { redirect_to(@payment, notice: "Payment was successfully updated.", status: :see_other) }
+        format.html { redirect_to(@payment, notice: success_message(:update), status: :see_other) }
         format.json { render(:show, status: :ok, location: @payment) }
       else
         format.html { render(:edit, status: :unprocessable_content) }
@@ -43,12 +55,16 @@ class PaymentsController < ApplicationController
     @payment.destroy!
 
     respond_to do |format|
-      format.html { redirect_to(payments_path, notice: "Payment was successfully destroyed.", status: :see_other) }
+      format.html { redirect_to(payments_path, notice: success_message(:destroy), status: :see_other) }
       format.json { head(:no_content) }
     end
   end
 
   private
+
+  def list_filters = [{ name: :status, label: "Situação", options: STATUSES }]
+
+  def list_sorts = SORTS
 
   def set_payment
     @payment = Payment.find(params[:id])

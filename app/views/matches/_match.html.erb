@@ -1,4 +1,4 @@
-<div id="<%= dom_id match %>" class="rounded-lg bg-white border border-neutral-200 p-6 hover:shadow-md transition-shadow">
+<%= card_container id: dom_id(match) do %>
   <div class="text-neutral-700 space-y-2">
     <p class="text-sm font-medium">
       <span class="text-neutral-500">Data:</span>
@@ -9,4 +9,4 @@
       <span class="text-neutral-900"><%= match.location %></span>
     </p>
   </div>
-</div>
+<% end %>

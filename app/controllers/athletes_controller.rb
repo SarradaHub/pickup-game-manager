@@ -1,8 +1,25 @@
 class AthletesController < ApplicationController
+  include Listable
+
   before_action :set_athlete, only: %i(show edit update destroy)
 
+  SORTS = {
+    "nome" => { label: "Nome (A–Z)", order: { name: :asc } },
+    "recentes" => { label: "Cadastro mais recente", order: { created_at: :desc } },
+  }.freeze
+  SITUATIONS = [["Com pendência", "pendente"], ["Em dia", "em_dia"]].freeze
+
   def index
-    @athletes = Athlete.all
+    scope = Athlete.all
+    scope = scope.where(*ilike(%w(athletes.name athletes.phone), search_term)) if search_term
+    pending_ids = Payment.pending.select(:athlete_id)
+    scope = case filter_value(:situacao)
+            when "pendente" then scope.where(id: pending_ids)
+            when "em_dia" then scope.where.not(id: pending_ids)
+            else scope
+            end
+    @athletes = paginate(sorted(scope))
+    @pending_athlete_ids = Payment.pending.where(athlete_id: @athletes.map(&:id)).distinct.pluck(:athlete_id).to_set
   end
 
   def show; end
@@ -18,7 +35,7 @@ class AthletesController < ApplicationController
 
     respond_to do |format|
       if @athlete.save
-        format.html { redirect_to(@athlete, notice: "Athlete was successfully created.") }
+        format.html { redirect_to(@athlete, notice: success_message(:create)) }
         format.json { render(:show, status: :created, location: @athlete) }
       else
         format.html { render(:new, status: :unprocessable_content) }
@@ -30,7 +47,7 @@ class AthletesController < ApplicationController
   def update
     respond_to do |format|
       if @athlete.update(athlete_params)
-        format.html { redirect_to(@athlete, notice: "Athlete was successfully updated.", status: :see_other) }
+        format.html { redirect_to(@athlete, notice: success_message(:update), status: :see_other) }
         format.json { render(:show, status: :ok, location: @athlete) }
       else
         format.html { render(:edit, status: :unprocessable_content) }
@@ -43,12 +60,16 @@ class AthletesController < ApplicationController
     @athlete.destroy!
 
     respond_to do |format|
-      format.html { redirect_to(athletes_path, notice: "Athlete was successfully destroyed.", status: :see_other) }
+      format.html { redirect_to(athletes_path, notice: success_message(:destroy), status: :see_other) }
       format.json { head(:no_content) }
     end
   end
 
   private
+
+  def list_filters = [{ name: :situacao, label: "Situação", options: SITUATIONS }]
+
+  def list_sorts = SORTS
 
   def set_athlete
     @athlete = Athlete.find(params[:id])

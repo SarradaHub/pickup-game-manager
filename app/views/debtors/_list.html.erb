@@ -1,0 +1,32 @@
+<%= render "shared/list_summary", pagy: @pagy, clear_url: devedores_path %>
+<% if @debtors.any? %>
+  <div class="<%= ListHelper::TABLE_WRAPPER_CLASSES %>">
+    <table class="<%= ListHelper::TABLE_CLASSES %>">
+      <thead class="bg-gray-50">
+        <tr><%= list_th "Atleta" %><%= list_th "Telefone" %><%= list_th "Pendências", align: :right %><%= list_th "Em aberto", align: :right %></tr>
+      </thead>
+      <tbody id="debtors" class="divide-y divide-gray-100">
+        <% @debtors.each do |debtor| %>
+          <tr id="<%= dom_id(debtor, :debtor) %>" class="hover:bg-gray-50">
+            <%= list_td { ui_link_to(debtor.name, athlete_path(debtor), class: "font-medium") } %>
+            <%= list_td debtor.phone %>
+            <%= list_td(align: :right) { text_badge(pluralize(debtor.pending_count, "pendente", plural: "pendentes"), tone: :warning) } %>
+            <%= list_td(align: :right) { format_brl(debtor.pending_total, tipo: :expense, class_name: "font-semibold") } %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <ul class="grid gap-3 md:hidden" aria-label="Devedores">
+    <% @debtors.each do |debtor| %>
+      <%= render "shared/list_card", title: debtor.name, path: athlete_path(debtor),
+                                     lines: [format_brl(debtor.pending_total, tipo: :expense, class_name: "font-semibold"), "Telefone: #{debtor.phone}"],
+                                     badge: text_badge(pluralize(debtor.pending_count, "pendente", plural: "pendentes"), tone: :warning) %>
+    <% end %>
+  </ul>
+  <%= render "shared/pagination", pagy: @pagy, frame: list_frame_id(:debtors) %>
+<% elsif active_list_filters.any? %>
+  <%= render "shared/empty_state", icon_name: "magnifying-glass", message: "Nenhum devedor corresponde à busca." %>
+<% else %>
+  <%= render "shared/empty_state", icon_name: "circle-check", message: "Ninguém com pagamento pendente. O caixa está em dia." %>
+<% end %>

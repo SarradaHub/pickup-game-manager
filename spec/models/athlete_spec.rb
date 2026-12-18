@@ -14,19 +14,19 @@ RSpec.describe(Athlete, type: :model) do
     it "requires name" do
       athlete = described_class.new(phone: 1_234_567_890, date_of_birth: Time.zone.today)
       expect(athlete).not_to(be_valid)
-      expect(athlete.errors[:name]).to(include("can't be blank"))
+      expect(athlete.errors[:name]).to(include("não pode ficar em branco"))
     end
 
     it "requires phone" do
       athlete = described_class.new(name: "Test Athlete", date_of_birth: Time.zone.today)
       expect(athlete).not_to(be_valid)
-      expect(athlete.errors[:phone]).to(include("can't be blank"))
+      expect(athlete.errors[:phone]).to(include("não pode ficar em branco"))
     end
 
     it "requires date_of_birth" do
       athlete = described_class.new(name: "Test Athlete", phone: 1_234_567_890)
       expect(athlete).not_to(be_valid)
-      expect(athlete.errors[:date_of_birth]).to(include("can't be blank"))
+      expect(athlete.errors[:date_of_birth]).to(include("não pode ficar em branco"))
     end
   end
 

@@ -24,7 +24,7 @@ class PlannedEventsController < ApplicationController
     @event.build_default_costs(@setting)
 
     if @event.save
-      redirect_to(@event, notice: "Evento criado com as despesas padrão.")
+      redirect_to(@event, notice: success_message)
     else
       load_matrix
       render(:new, status: :unprocessable_content)
@@ -33,7 +33,7 @@ class PlannedEventsController < ApplicationController
 
   def update
     if @event.update(event_params)
-      redirect_to(@event, notice: "Evento atualizado.", status: :see_other)
+      redirect_to(@event, notice: success_message, status: :see_other)
     else
       render(:edit, status: :unprocessable_content)
     end
@@ -41,7 +41,7 @@ class PlannedEventsController < ApplicationController
 
   def destroy
     @event.destroy!
-    redirect_to(planejamento_path, notice: "Evento apagado.", status: :see_other)
+    redirect_to(planejamento_path, notice: success_message, status: :see_other)
   end
 
   private

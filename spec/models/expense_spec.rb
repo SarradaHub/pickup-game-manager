@@ -15,38 +15,38 @@ RSpec.describe(Expense, type: :model) do
     it "requires type" do
       expense = described_class.new(description: "Test expense", unit_value: 10.0, quantity: 1, date: Time.zone.today)
       expect(expense).not_to(be_valid)
-      expect(expense.errors[:type]).to(include("can't be blank"))
+      expect(expense.errors[:type]).to(include("não pode ficar em branco"))
     end
 
     it "requires description" do
       expense = described_class.new(type: "Basic", unit_value: 10.0, quantity: 1, date: Time.zone.today)
       expect(expense).not_to(be_valid)
-      expect(expense.errors[:description]).to(include("can't be blank"))
+      expect(expense.errors[:description]).to(include("não pode ficar em branco"))
     end
 
     it "requires unit_value" do
       expense = described_class.new(type: "Basic", description: "Test expense", quantity: 1, date: Time.zone.today)
       expect(expense).not_to(be_valid)
-      expect(expense.errors[:unit_value]).to(include("can't be blank"))
+      expect(expense.errors[:unit_value]).to(include("não pode ficar em branco"))
     end
 
     it "requires quantity" do
       expense = described_class.new(type: "Basic", description: "Test expense", unit_value: 10.0, date: Time.zone.today)
       expect(expense).not_to(be_valid)
-      expect(expense.errors[:quantity]).to(include("can't be blank"))
+      expect(expense.errors[:quantity]).to(include("não pode ficar em branco"))
     end
 
     it "requires quantity to be greater than 0" do
       expense = described_class.new(type: "Basic", description: "Test expense", unit_value: 10.0, quantity: 0,
                                     date: Time.zone.today)
       expect(expense).not_to(be_valid)
-      expect(expense.errors[:quantity]).to(include("must be greater than 0"))
+      expect(expense.errors[:quantity]).to(include("deve ser maior que 0"))
     end
 
     it "requires date" do
       expense = described_class.new(type: "Basic", description: "Test expense", unit_value: 10.0, quantity: 1)
       expect(expense).not_to(be_valid)
-      expect(expense.errors[:date]).to(include("can't be blank"))
+      expect(expense.errors[:date]).to(include("não pode ficar em branco"))
     end
   end
 

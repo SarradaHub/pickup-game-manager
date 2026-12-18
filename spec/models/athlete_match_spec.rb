@@ -102,14 +102,14 @@ RSpec.describe(AthleteMatch, type: :model) do
       # Second one with same combination should be invalid
       second = described_class.new(athlete: athlete, match: match)
       expect(second).not_to(be_valid)
-      expect(second.errors[:athlete_id]).to(include("has already been taken"))
+      expect(second.errors[:athlete_id]).to(include("já está em uso"))
     end
 
     it "requires both athlete and match" do
       athlete_match = described_class.new
       expect(athlete_match).not_to(be_valid)
-      expect(athlete_match.errors[:athlete]).to(include("must exist"))
-      expect(athlete_match.errors[:match]).to(include("must exist"))
+      expect(athlete_match.errors[:athlete]).to(include("é obrigatório(a)"))
+      expect(athlete_match.errors[:match]).to(include("é obrigatório(a)"))
     end
   end
 

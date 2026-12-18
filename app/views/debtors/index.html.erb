@@ -1,0 +1,14 @@
+<% content_for :title, "Devedores" %>
+
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+  <%= page_header "Devedores", subtitle: "Atletas com pelo menos um pagamento pendente" %>
+
+  <%= render "shared/finance_tabs" %>
+
+  <%= render "shared/list_toolbar", url: devedores_path, frame: list_frame_id(:debtors), placeholder: "Buscar por nome ou telefone" %>
+
+  <%= turbo_frame_tag list_frame_id(:debtors), class: "md:col-span-12", target: "_top" do %>
+    <%= render "debtors/list" %>
+  <% end %>
+
+</div>

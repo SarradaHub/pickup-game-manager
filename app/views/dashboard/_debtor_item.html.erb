@@ -1,5 +1,5 @@
 <%# Debtor Item Partial %>
-<div class="rounded-lg bg-white border-l-4 border-l-warning-500 border-r border-t border-b border-neutral-200 p-4 flex items-center gap-4 hover:shadow-md transition-all bg-gradient-to-r from-warning-50/30 to-white">
+<div class="<%= card_classes('flex items-center gap-4 border-l-4 border-l-warning-500') %>">
   <div class="flex items-center" aria-hidden="true"><%= icon('👤', size: 'lg', aria_hidden: true) %></div>
   <div class="flex-1 min-w-0">
     <h4 class="text-base font-semibold text-neutral-900 mb-1"><%= debtor.name %></h4>
@@ -9,7 +9,7 @@
     </p>
   </div>
   <div>
-    <%= link_to "Ver Atleta", athlete_path(debtor), class: button_classes(variant: :primary, size: :sm) %>
+    <%= ui_link_to "Ver Atleta", athlete_path(debtor) %>
   </div>
 </div>
 

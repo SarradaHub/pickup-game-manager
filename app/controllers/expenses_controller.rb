@@ -1,8 +1,19 @@
 class ExpensesController < ApplicationController
+  include Listable
+
   before_action :set_expense, only: %i(show edit update destroy)
 
+  SORTS = {
+    "recentes" => { label: "Data (mais recente)", order: { date: :desc, id: :desc } },
+    "antigos" => { label: "Data (mais antiga)", order: { date: :asc, id: :asc } },
+    "maior_valor" => { label: "Maior total", order: Arel.sql("unit_value * quantity DESC") },
+  }.freeze
+
   def index
-    @expenses = Expense.all
+    scope = Expense.all
+    scope = scope.where(*ilike(%w(expenses.description expenses.type), search_term)) if search_term
+    scope = scope.where(type: filter_value(:tipo)) if filter_value(:tipo)
+    @expenses = paginate(sorted(scope))
   end
 
   def show; end
@@ -18,7 +29,7 @@ class ExpensesController < ApplicationController
 
     respond_to do |format|
       if @expense.save
-        format.html { redirect_to(@expense, notice: "Expense was successfully created.") }
+        format.html { redirect_to(@expense, notice: success_message(:create)) }
         format.json { render(:show, status: :created, location: @expense) }
       else
         format.html { render(:new, status: :unprocessable_content) }
@@ -30,7 +41,7 @@ class ExpensesController < ApplicationController
   def update
     respond_to do |format|
       if @expense.update(expense_params)
-        format.html { redirect_to(@expense, notice: "Expense was successfully updated.", status: :see_other) }
+        format.html { redirect_to(@expense, notice: success_message(:update), status: :see_other) }
         format.json { render(:show, status: :ok, location: @expense) }
       else
         format.html { render(:edit, status: :unprocessable_content) }
@@ -43,12 +54,19 @@ class ExpensesController < ApplicationController
     @expense.destroy!
 
     respond_to do |format|
-      format.html { redirect_to(expenses_path, notice: "Expense was successfully destroyed.", status: :see_other) }
+      format.html { redirect_to(expenses_path, notice: success_message(:destroy), status: :see_other) }
       format.json { head(:no_content) }
     end
   end
 
   private
+
+  def list_filters
+    @list_filters ||= [{ name: :tipo, label: "Tipo",
+                         options: Expense.distinct.order(:type).pluck(:type).compact.map { |type| [type, type] } }]
+  end
+
+  def list_sorts = SORTS
 
   def set_expense
     @expense = Expense.find(params[:id])

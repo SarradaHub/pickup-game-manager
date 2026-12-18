@@ -58,9 +58,8 @@ gem "faraday-retry" # HTTP retry logic
 # Form helpers (optional - uncomment if you want better form building)
 # gem "simple_form"
 
-# Internationalization (I18n) - already in Rails, but useful for multi-language support
-# Uncomment if you need additional I18n features
-# gem "rails-i18n"
+# pt-BR translations for dates, numbers and validation messages
+gem "rails-i18n"
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem

@@ -1,8 +1,19 @@
 class IncomesController < ApplicationController
+  include Listable
+
   before_action :set_income, only: %i(show edit update destroy)
 
+  SORTS = {
+    "recentes" => { label: "Data (mais recente)", order: { date: :desc, id: :desc } },
+    "antigos" => { label: "Data (mais antiga)", order: { date: :asc, id: :asc } },
+    "maior_valor" => { label: "Maior valor", order: { unit_value: :desc } },
+  }.freeze
+
   def index
-    @incomes = Income.all
+    scope = Income.includes(:transaction_category).left_joins(:transaction_category)
+    scope = scope.where(*ilike(%w(transaction_categories.name), search_term)) if search_term
+    scope = scope.where(transaction_category_id: filter_value(:categoria)) if filter_value(:categoria)
+    @incomes = paginate(sorted(scope))
   end
 
   def show; end
@@ -18,7 +29,7 @@ class IncomesController < ApplicationController
 
     respond_to do |format|
       if @income.save
-        format.html { redirect_to(@income, notice: "Income was successfully created.") }
+        format.html { redirect_to(@income, notice: success_message(:create)) }
         format.json { render(:show, status: :created, location: @income) }
       else
         format.html { render(:new, status: :unprocessable_content) }
@@ -30,7 +41,7 @@ class IncomesController < ApplicationController
   def update
     respond_to do |format|
       if @income.update(income_params)
-        format.html { redirect_to(@income, notice: "Income was successfully updated.", status: :see_other) }
+        format.html { redirect_to(@income, notice: success_message(:update), status: :see_other) }
         format.json { render(:show, status: :ok, location: @income) }
       else
         format.html { render(:edit, status: :unprocessable_content) }
@@ -43,12 +54,19 @@ class IncomesController < ApplicationController
     @income.destroy!
 
     respond_to do |format|
-      format.html { redirect_to(incomes_path, notice: "Income was successfully destroyed.", status: :see_other) }
+      format.html { redirect_to(incomes_path, notice: success_message(:destroy), status: :see_other) }
       format.json { head(:no_content) }
     end
   end
 
   private
+
+  def list_filters
+    @list_filters ||= [{ name: :categoria, label: "Categoria",
+                         options: TransactionCategory.order(:name).pluck(:name, :id) }]
+  end
+
+  def list_sorts = SORTS
 
   def set_income
     @income = Income.find(params[:id])
