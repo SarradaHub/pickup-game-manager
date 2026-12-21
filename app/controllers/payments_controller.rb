@@ -12,7 +12,7 @@ class PaymentsController < ApplicationController
 
   def index
     scope = Payment.includes(:athlete, :match).left_joins(:athlete)
-    scope = scope.where(*ilike(%w(athletes.name payments.description), search_term)) if search_term
+    scope = scope.where(*ilike(%w(people.name payments.description), search_term)) if search_term
     scope = scope.where(status: filter_value(:status)) if filter_value(:status)
     @payments = paginate(sorted(scope))
   end
@@ -71,7 +71,7 @@ class PaymentsController < ApplicationController
   end
 
   def payment_params
-    params.expect(payment: %i(date status athlete_id match_id transaction_category_id description
+    params.expect(payment: %i(date status person_id session_id transaction_category_id description
                               amount))
   end
 end

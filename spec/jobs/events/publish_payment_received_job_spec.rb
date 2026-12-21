@@ -3,7 +3,7 @@
 require "rails_helper"
 
 RSpec.describe(Events::PublishPaymentReceivedJob, type: :job) do
-  fixtures :payments, :athletes, :matches, :transaction_categories
+  fixtures :payments, :athletes, :person_profiles, :matches, :transaction_categories
 
   let(:client) { instance_double(Events::EventClient, publish: true) }
   let(:payment) { payments(:weekend_payment) }

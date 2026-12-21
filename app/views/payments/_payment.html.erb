@@ -10,11 +10,11 @@
     </p>
     <p class="text-sm font-medium">
       <span class="text-neutral-500">Atleta:</span>
-      <span class="text-neutral-900"><%= payment.athlete.name if payment.athlete %><%= payment.athlete_id unless payment.athlete %></span>
+      <span class="text-neutral-900"><%= payment.athlete.name if payment.athlete %><%= payment.person_id unless payment.athlete %></span>
     </p>
     <p class="text-sm font-medium">
       <span class="text-neutral-500">Jogo:</span>
-      <span class="text-neutral-900"><%= payment.match.location if payment.match %><%= payment.match_id unless payment.match %></span>
+      <span class="text-neutral-900"><%= payment.match.location if payment.match %><%= payment.session_id unless payment.match %></span>
     </p>
     <% if payment.description.present? %>
       <p class="text-sm font-medium">

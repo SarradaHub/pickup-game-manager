@@ -1,8 +1,14 @@
 class Match < ApplicationRecord
-  has_many :payments, dependent: :destroy
-  has_many :athlete_matches, dependent: :destroy
+  self.table_name = "sessions"
+  self.implicit_order_column = "created_at"
+
+  alias_attribute :date, :played_on
+
+  has_many :payments, foreign_key: :session_id, inverse_of: :match, dependent: :destroy
+  has_many :athlete_matches, foreign_key: :session_id, inverse_of: :match, dependent: :destroy
   has_many :athletes, through: :athlete_matches
 
   validates :date, presence: true
   validates :location, presence: true
+  validates :played_on, uniqueness: { scope: :location }
 end

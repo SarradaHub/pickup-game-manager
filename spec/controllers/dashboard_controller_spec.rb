@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe(DashboardController, type: :controller) do
-  fixtures :transaction_categories, :athletes, :matches, :payments, :expenses, :incomes
+  fixtures :transaction_categories, :athletes, :person_profiles, :matches, :payments, :expenses, :incomes
 
   let(:valid_session) { {} }
 

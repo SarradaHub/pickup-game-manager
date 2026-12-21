@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe("Unificação visual", type: :request) do
-  fixtures :transaction_categories, :athletes, :matches, :payments, :incomes, :expenses
+  fixtures :transaction_categories, :athletes, :person_profiles, :matches, :payments, :incomes, :expenses
 
   let(:event) do
     PlannedEvent.build_from(FinancialSetting.current, name: "Copa de março", date: Date.new(2027, 3, 20),

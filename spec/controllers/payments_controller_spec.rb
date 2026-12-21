@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe(PaymentsController, type: :controller) do
-  fixtures :transaction_categories, :athletes, :matches, :payments
+  fixtures :transaction_categories, :athletes, :person_profiles, :matches, :payments
 
   # Enable view rendering for JSON responses
   render_views
@@ -10,8 +10,8 @@ RSpec.describe(PaymentsController, type: :controller) do
     {
       date: Time.zone.today,
       status: "pending",
-      athlete_id: athletes(:john_doe).id,
-      match_id: matches(:weekend_game).id,
+      person_id: athletes(:john_doe).id,
+      session_id: matches(:weekend_game).id,
       transaction_category_id: transaction_categories(:daily_transaction).id,
       description: "Test payment",
       amount: 15.0,
@@ -22,8 +22,8 @@ RSpec.describe(PaymentsController, type: :controller) do
     {
       date: nil,
       status: "",
-      athlete_id: nil,
-      match_id: nil,
+      person_id: nil,
+      session_id: nil,
       description: "",
       amount: nil,
     }

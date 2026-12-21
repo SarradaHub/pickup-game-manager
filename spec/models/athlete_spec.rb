@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe(Athlete, type: :model) do
-  fixtures :athletes, :payments, :transaction_categories, :matches, :athlete_matches
+  fixtures :athletes, :person_profiles, :payments, :transaction_categories, :matches, :athlete_matches
 
   describe "validations" do
     it "is valid with valid attributes (from fixtures)" do
@@ -17,16 +17,25 @@ RSpec.describe(Athlete, type: :model) do
       expect(athlete.errors[:name]).to(include("não pode ficar em branco"))
     end
 
-    it "requires phone" do
-      athlete = described_class.new(name: "Test Athlete", date_of_birth: Time.zone.today)
-      expect(athlete).not_to(be_valid)
-      expect(athlete.errors[:phone]).to(include("não pode ficar em branco"))
+    it "accepts a person without phone and date_of_birth" do
+      athlete = described_class.new(name: "Test Athlete")
+      expect(athlete).to(be_valid)
+      expect(athlete.save).to(be(true))
+      expect(athlete.person_profile).to(be_nil)
     end
 
-    it "requires date_of_birth" do
-      athlete = described_class.new(name: "Test Athlete", phone: 1_234_567_890)
-      expect(athlete).not_to(be_valid)
-      expect(athlete.errors[:date_of_birth]).to(include("não pode ficar em branco"))
+    it "saves phone and date_of_birth in the profile with the person" do
+      athlete = described_class.create!(name: "Perfil", phone: " 11999990000 ", date_of_birth: "2000-01-02")
+      expect(athlete.person_profile).to(be_persisted)
+      expect(athlete.reload.phone).to(eq("11999990000"))
+      expect(athlete.date_of_birth).to(eq(Date.parse("2000-01-02")))
+    end
+
+    it "rolls back the person when the profile cannot be saved" do
+      athlete = described_class.new(name: "Atômico", phone: "123")
+      allow(athlete.person_profile).to(receive(:save).and_raise(ActiveRecord::StatementInvalid.new("falhou")))
+      expect { athlete.save }.to(raise_error(ActiveRecord::StatementInvalid))
+      expect(described_class.where(name: "Atômico")).not_to(exist)
     end
   end
 
@@ -38,7 +47,7 @@ RSpec.describe(Athlete, type: :model) do
     end
 
     it "has the correct phone" do
-      expect(athlete.phone).to(eq(1_234_567_890))
+      expect(athlete.phone).to(eq("1234567890"))
     end
 
     it "has the correct date_of_birth" do
@@ -60,7 +69,7 @@ RSpec.describe(Athlete, type: :model) do
     end
 
     it "has different phone numbers" do
-      phones = described_class.pluck(:phone)
+      phones = PersonProfile.pluck(:phone)
       expect(phones.uniq.length).to(eq(4))
     end
   end
@@ -73,9 +82,9 @@ RSpec.describe(Athlete, type: :model) do
       expect(athlete.name).to(eq("Jane Smith"))
     end
 
-    it "stores phone as integer" do
-      expect(athlete.phone).to(be_a(Integer))
-      expect(athlete.phone).to(eq(9_876_543_210))
+    it "stores phone as text" do
+      expect(athlete.phone).to(be_a(String))
+      expect(athlete.phone).to(eq("9876543210"))
     end
 
     it "stores date_of_birth as date" do
@@ -95,7 +104,7 @@ RSpec.describe(Athlete, type: :model) do
       athlete = athletes(:john_doe)
       athlete.phone = 9_998_887_777
       expect(athlete.save).to(be(true))
-      expect(athlete.reload.phone).to(eq(9_998_887_777))
+      expect(athlete.reload.phone).to(eq("9998887777"))
     end
   end
 

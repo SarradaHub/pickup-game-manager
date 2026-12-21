@@ -2,7 +2,7 @@ require "rails_helper"
 # rubocop:disable Rails/SkipsModelValidations
 
 RSpec.describe("Listas com busca, filtro, ordenação e paginação", type: :request) do
-  fixtures :transaction_categories, :athletes, :matches, :payments, :incomes, :expenses
+  fixtures :transaction_categories, :athletes, :person_profiles, :matches, :payments, :incomes, :expenses
 
   def page
     response.parsed_body
@@ -86,7 +86,7 @@ RSpec.describe("Listas com busca, filtro, ordenação e paginação", type: :req
 
     it "pagina em 20 com Anterior/Próxima e página atual destacada" do
       Athlete.insert_all(Array.new(21) do |i|
-        { name: "Zé #{i.to_s.rjust(2, "0")}", phone: 1_000 + i, date_of_birth: "2000-01-01" }
+        { name: "Zé #{i.to_s.rjust(2, "0")}" }
       end)
 
       get atletas_path
@@ -107,7 +107,7 @@ RSpec.describe("Listas com busca, filtro, ordenação e paginação", type: :req
     end
 
     it "mantém a busca no link de paginação" do
-      Athlete.insert_all(Array.new(21) { |i| { name: "Busca #{i}", phone: 2_000 + i, date_of_birth: "2000-01-01" } })
+      Athlete.insert_all(Array.new(21) { |i| { name: "Busca #{i}" } })
 
       get atletas_path, params: { q: "Busca" }
 
@@ -194,7 +194,7 @@ RSpec.describe("Listas com busca, filtro, ordenação e paginação", type: :req
       Payment.create!(athlete: athlete, match: matches(:weekend_game), status: "pending", amount: 10,
                       date: "2025-10-01", transaction_category: transaction_categories(:daily_transaction))
     end
-    Athlete.insert_all(Array.new(10) { |i| { name: "Devedor #{i}", phone: 3_000 + i, date_of_birth: "2000-01-01" } })
+    Athlete.insert_all(Array.new(10) { |i| { name: "Devedor #{i}" } })
     Athlete.where("name LIKE 'Devedor%'").find_each do |athlete|
       Payment.create!(athlete: athlete, match: matches(:weekend_game), status: "pending", amount: 10,
                       date: "2025-10-01", transaction_category: transaction_categories(:daily_transaction))

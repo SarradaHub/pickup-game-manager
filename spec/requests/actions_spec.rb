@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe("Hierarquia de ação, cartões clicáveis e modal destrutivo", type: :request) do
-  fixtures :athletes, :matches, :payments, :expenses, :incomes, :transaction_categories
+  fixtures :athletes, :person_profiles, :matches, :payments, :expenses, :incomes, :transaction_categories
 
   let(:page) { response.parsed_body }
 
@@ -57,7 +57,7 @@ RSpec.describe("Hierarquia de ação, cartões clicáveis e modal destrutivo", t
 
       expect(card["class"]).to(include("group", "relative", "cursor-pointer", "hover:border-secondary-300"))
       expect(main_link["class"]).to(include("after:inset-0", "text-blue-600", "focus-visible:ring-secondary-600"))
-      expect(edit_link["href"]).to(match(/\/athletes\/\d+\/edit/))
+      expect(edit_link["href"]).to(match(/\/athletes\/[0-9a-f-]{36}\/edit/))
       expect(edit_link["class"]).to(include("relative", "z-10", "min-h-[44px]"))
     end
 

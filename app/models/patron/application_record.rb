@@ -6,14 +6,6 @@ module Patron
       ENV["PATRON_DATABASE_URL"].present?
     end
 
-    def self.connect
-      establish_connection(:patron)
-    end
-
-    def self.disconnect
-      connection_pool.disconnect!
-    rescue StandardError
-      nil
-    end
+    connects_to database: { writing: :patron, reading: :patron } if connected?
   end
 end

@@ -68,35 +68,56 @@
   </div>
 
   <div class="w-full">
-    <%= form.label :athlete_id, class: label_class do %>
+    <%= form.label :person_id, class: label_class do %>
       Atleta <span class="<%= required_asterisk %>" aria-label="obrigatório">*</span>
     <% end %>
-    <%= form.number_field :athlete_id, 
-        id: "payment_athlete_id",
-        class: payment.errors[:athlete_id].any? ? input_error : input_normal,
-        aria_describedby: payment.errors[:athlete_id].any? ? "payment_athlete_id-error" : nil,
-        aria_invalid: payment.errors[:athlete_id].any?,
+    <%= form.collection_select :person_id, Athlete.order(:name), :id, :name,
+        { include_blank: "Selecione o atleta" },
+        id: "payment_person_id",
+        class: payment.errors[:athlete].any? ? input_error : input_normal,
+        aria: { describedby: payment.errors[:athlete].any? ? "payment_person_id-error" : nil,
+                invalid: payment.errors[:athlete].any? },
         required: true %>
-    <% if payment.errors[:athlete_id].any? %>
-      <p id="payment_athlete_id-error" class="<%= error_class %>" role="alert">
-        <%= payment.errors[:athlete_id].first %>
+    <% if payment.errors[:athlete].any? %>
+      <p id="payment_person_id-error" class="<%= error_class %>" role="alert">
+        <%= payment.errors[:athlete].first %>
       </p>
     <% end %>
   </div>
 
   <div class="w-full">
-    <%= form.label :match_id, class: label_class do %>
+    <%= form.label :session_id, class: label_class do %>
       Jogo <span class="<%= required_asterisk %>" aria-label="obrigatório">*</span>
     <% end %>
-    <%= form.number_field :match_id, 
-        id: "payment_match_id",
-        class: payment.errors[:match_id].any? ? input_error : input_normal,
-        aria_describedby: payment.errors[:match_id].any? ? "payment_match_id-error" : nil,
-        aria_invalid: payment.errors[:match_id].any?,
+    <%= form.select :session_id,
+        Match.order(played_on: :desc).map { |match| ["#{l(match.date, format: '%d/%m/%Y')} · #{match.location}", match.id] },
+        { include_blank: "Selecione o jogo" },
+        id: "payment_session_id",
+        class: payment.errors[:match].any? ? input_error : input_normal,
+        aria: { describedby: payment.errors[:match].any? ? "payment_session_id-error" : nil,
+                invalid: payment.errors[:match].any? },
         required: true %>
-    <% if payment.errors[:match_id].any? %>
-      <p id="payment_match_id-error" class="<%= error_class %>" role="alert">
-        <%= payment.errors[:match_id].first %>
+    <% if payment.errors[:match].any? %>
+      <p id="payment_session_id-error" class="<%= error_class %>" role="alert">
+        <%= payment.errors[:match].first %>
+      </p>
+    <% end %>
+  </div>
+
+  <div class="w-full">
+    <%= form.label :transaction_category_id, class: label_class do %>
+      Categoria <span class="<%= required_asterisk %>" aria-label="obrigatório">*</span>
+    <% end %>
+    <%= form.collection_select :transaction_category_id, TransactionCategory.order(:name), :id, :name,
+        { include_blank: "Selecione a categoria" },
+        id: "payment_transaction_category_id",
+        class: payment.errors[:transaction_category].any? ? input_error : input_normal,
+        aria: { describedby: payment.errors[:transaction_category].any? ? "payment_transaction_category_id-error" : nil,
+                invalid: payment.errors[:transaction_category].any? },
+        required: true %>
+    <% if payment.errors[:transaction_category].any? %>
+      <p id="payment_transaction_category_id-error" class="<%= error_class %>" role="alert">
+        <%= payment.errors[:transaction_category].first %>
       </p>
     <% end %>
   </div>

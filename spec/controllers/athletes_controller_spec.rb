@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe(AthletesController, type: :controller) do
-  fixtures :transaction_categories, :athletes, :matches, :payments
+  fixtures :transaction_categories, :athletes, :person_profiles, :matches, :payments
 
   # Enable view rendering for JSON responses
   render_views
@@ -97,7 +97,7 @@ RSpec.describe(AthletesController, type: :controller) do
         put :update, params: { id: athlete.to_param, athlete: new_attributes }, session: valid_session
         athlete.reload
         expect(athlete.name).to(eq("Updated Athlete"))
-        expect(athlete.phone).to(eq(9_998_887_777))
+        expect(athlete.phone).to(eq("9998887777"))
         expect(athlete.date_of_birth).to(eq(Time.zone.today - 1))
       end
 

@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe(MatchesController, type: :controller) do
-  fixtures :matches, :payments, :athletes
+  fixtures :matches, :payments, :athletes, :person_profiles
 
   # Enable view rendering for JSON responses
   render_views

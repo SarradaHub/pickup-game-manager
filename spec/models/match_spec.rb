@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe(Match, type: :model) do
-  fixtures :matches, :payments, :athletes, :athlete_matches
+  fixtures :matches, :payments, :athletes, :person_profiles, :athlete_matches
 
   describe "attributes" do
     let(:match) { matches(:weekend_game) }
