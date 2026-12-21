@@ -51,7 +51,7 @@ class PlannedEventsController < ApplicationController
   end
 
   def set_event
-    @event = PlannedEvent.includes(:planned_event_costs).find(params[:id])
+    @event = PlannedEvent.includes(:planned_event_costs).find(params.expect(:id))
   end
 
   def load_matrix

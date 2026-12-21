@@ -67,7 +67,7 @@ class PaymentsController < ApplicationController
   def list_sorts = SORTS
 
   def set_payment
-    @payment = Payment.find(params[:id])
+    @payment = Payment.find(params.expect(:id))
   end
 
   def payment_params

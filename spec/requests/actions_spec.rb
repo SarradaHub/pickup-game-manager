@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe("Hierarquia de ação, cartões clicáveis e modal destrutivo", type: :request) do
   fixtures :athletes, :matches, :payments, :expenses, :incomes, :transaction_categories
 
-  let(:page) { Nokogiri::HTML(response.body) }
+  let(:page) { response.parsed_body }
 
   describe "Novo no page_header" do
     {

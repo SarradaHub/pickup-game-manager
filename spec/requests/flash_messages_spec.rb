@@ -4,7 +4,7 @@ RSpec.describe("Mensagens de feedback", type: :request) do
   fixtures :transaction_categories, :athletes, :matches, :payments, :incomes, :expenses
 
   def banner(role)
-    Nokogiri::HTML(response.body).at_css("[role='#{role}'][data-controller='flash']")
+    response.parsed_body.at_css("[role='#{role}'][data-controller='flash']")
   end
 
   describe "sucesso em pt-BR no padrão [Entidade] [ação] com sucesso." do
@@ -40,7 +40,7 @@ RSpec.describe("Mensagens de feedback", type: :request) do
     it "nenhum controller usa mensagem em inglês" do
       messages = I18n.t("flash").values.flat_map(&:values)
 
-      expect(messages).to(all(match(/com sucesso/)))
+      expect(messages).to(all(include("com sucesso")))
       expect(messages.join(" ")).not_to(match(/successfully|was /))
     end
   end
@@ -64,7 +64,7 @@ RSpec.describe("Mensagens de feedback", type: :request) do
     end
 
     it "mostra um único banner" do
-      expect(Nokogiri::HTML(response.body).css("[data-controller='flash']").size).to(eq(1))
+      expect(response.parsed_body.css("[data-controller='flash']").size).to(eq(1))
     end
   end
 
@@ -85,7 +85,7 @@ RSpec.describe("Mensagens de feedback", type: :request) do
     it "não renderiza banner" do
       get athletes_path
 
-      expect(Nokogiri::HTML(response.body).css("[data-controller='flash']")).to(be_empty)
+      expect(response.parsed_body.css("[data-controller='flash']")).to(be_empty)
     end
   end
 end

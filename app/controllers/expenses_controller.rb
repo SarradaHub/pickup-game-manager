@@ -69,7 +69,7 @@ class ExpensesController < ApplicationController
   def list_sorts = SORTS
 
   def set_expense
-    @expense = Expense.find(params[:id])
+    @expense = Expense.find(params.expect(:id))
   end
 
   def expense_params

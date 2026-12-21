@@ -69,7 +69,7 @@ class IncomesController < ApplicationController
   def list_sorts = SORTS
 
   def set_income
-    @income = Income.find(params[:id])
+    @income = Income.find(params.expect(:id))
   end
 
   def income_params

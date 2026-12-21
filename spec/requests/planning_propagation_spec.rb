@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe("Padrões do planejamento propagados", type: :request) do
   fixtures :athletes, :matches, :payments, :expenses, :incomes, :transaction_categories
 
-  let(:page) { Nokogiri::HTML(response.body) }
+  let(:page) { response.parsed_body }
 
   def text_inputs
     page.css("main input:not([type=hidden]):not([type=submit]), main select, main textarea")

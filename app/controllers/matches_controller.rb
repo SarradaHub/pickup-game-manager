@@ -51,7 +51,7 @@ class MatchesController < ApplicationController
   private
 
   def set_match
-    @match = Match.find(params[:id])
+    @match = Match.find(params.expect(:id))
   end
 
   def match_params

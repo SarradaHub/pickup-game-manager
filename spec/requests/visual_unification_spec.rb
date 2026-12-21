@@ -20,7 +20,7 @@ RSpec.describe("Unificação visual", type: :request) do
   it "deixa cada página com um único h1 na tipografia padrão" do
     paths.each do |path|
       get path
-      h1s = Nokogiri::HTML(response.body).css("h1")
+      h1s = response.parsed_body.css("h1")
 
       expect(h1s.size).to(eq(1), "#{path}: esperado 1 h1, obtido #{h1s.size}")
       expect(h1s.first["class"].split)
@@ -31,7 +31,7 @@ RSpec.describe("Unificação visual", type: :request) do
   it "não renderiza gradientes decorativos nem sombras pesadas" do
     paths.each do |path|
       get path
-      classes = Nokogiri::HTML(response.body).css("[class]").pluck("class").join(" ")
+      classes = response.parsed_body.css("[class]").pluck("class").join(" ")
 
       expect(classes).not_to(match(/bg-gradient|\bshadow-(md|lg|xl|2xl)\b|hover:shadow-(md|lg|xl)/),
                              "#{path} tem efeito pesado")
@@ -41,18 +41,18 @@ RSpec.describe("Unificação visual", type: :request) do
   it "usa o fundo e o texto do tema único no body" do
     get "/"
 
-    expect(Nokogiri::HTML(response.body).at_css("body")["class"].split).to(include("bg-gray-50", "text-gray-900"))
+    expect(response.parsed_body.at_css("body")["class"].split).to(include("bg-gray-50", "text-gray-900"))
   end
 
   it "usa o cartão padrão nas listas e nos detalhes sem duplicar bordas" do
     get "/athletes/#{athletes(:john_doe).id}"
-    cards = Nokogiri::HTML(response.body).css("main .rounded-xl.border-gray-200.shadow-xs")
+    cards = response.parsed_body.css("main .rounded-xl.border-gray-200.shadow-xs")
 
     expect(cards.size).to(eq(1))
   end
 
   describe "regra de cores: azul só em link, roxo só em ação primária e indicador" do
-    let(:docs) { paths.map { |path| get(path) && Nokogiri::HTML(response.body) } }
+    let(:docs) { paths.map { |path| get(path) && response.parsed_body } }
 
     it "nunca usa azul em botões" do
       docs.each do |doc|
