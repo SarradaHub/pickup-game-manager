@@ -8,11 +8,10 @@ fi
 
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
-  ./bin/rails db:prepare
-  
-  # Build Tailwind CSS before starting the server
-  echo "Building Tailwind CSS..."
-  ./bin/rails tailwindcss:build || echo "Warning: Tailwind CSS build failed, but continuing..."
+  # O banco é compartilhado com o patron-team: num banco sem schema_migrations o Rails
+  # carregaria db/schema.rb (force: :cascade) e apagaria as tabelas dele. Com SCHEMA
+  # apontando para um arquivo inexistente, as migrations rodam uma a uma, sem seed.
+  SCHEMA=tmp/no-schema-load.rb ./bin/rails db:migrate
 fi
 
 exec "${@}"

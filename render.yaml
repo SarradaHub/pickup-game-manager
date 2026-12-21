@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: pickup-game-manager
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    autoDeployTrigger: commit
+    envVars:
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      # Session pooler do Supabase (a conexão direta é só IPv6).
+      - key: POSTGRES_HOST
+        sync: false
+      - key: POSTGRES_PORT
+        value: "5432"
+      - key: POSTGRES_USER
+        sync: false
+      - key: POSTGRES_PASSWORD
+        sync: false
+      - key: POSTGRES_DB
+        value: postgres
+      - key: PATRON_DATABASE_URL
+        sync: false
+      # Thruster recebe o tráfego na porta do Render e repassa ao Puma (TARGET_PORT 3000).
+      - key: HTTP_PORT
+        value: "10000"
+      - key: SOLID_QUEUE_IN_PUMA
+        value: "true"
