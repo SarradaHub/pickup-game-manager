@@ -35,8 +35,8 @@ module Events
         payload: {
           transactionId: payment.id.to_s,
           sourceSystem: "pickup-game-manager",
-          userId: payment.athlete_id.to_s,
-          matchId: payment.match_id.to_s,
+          userId: payment.person_id.to_s,
+          matchId: payment.session_id.to_s,
           amount: payment.amount.to_f,
           currency: ENV.fetch("PLATFORM_DEFAULT_CURRENCY", "BRL"),
           status: "completed",

@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe("Padrões do planejamento propagados", type: :request) do
-  fixtures :athletes, :matches, :payments, :expenses, :incomes, :transaction_categories
+  fixtures :athletes, :person_profiles, :matches, :payments, :expenses, :incomes, :transaction_categories
 
   let(:page) { response.parsed_body }
 

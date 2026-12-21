@@ -3,17 +3,14 @@ module Patron
     def self.fetch
       return nil unless ApplicationRecord.connected?
 
-      ApplicationRecord.connect
-      peladas, presences, counts = snapshot
-      summarize(peladas, presences, counts)
+      summarize(*snapshot)
     rescue ActiveRecord::ActiveRecordError, PG::Error
       nil
-    ensure
-      ApplicationRecord.disconnect if ApplicationRecord.connected?
     end
 
     def self.snapshot
-      [Pelada.count, PeladaPlayer.count, PeladaPlayer.group(:player_id).count.values]
+      presences = PeladaPlayer.joins(:pelada).merge(Pelada.played)
+      [presences.distinct.count(:session_id), presences.count, presences.group(:person_id).count.values]
     end
 
     def self.summarize(peladas, presences, counts)

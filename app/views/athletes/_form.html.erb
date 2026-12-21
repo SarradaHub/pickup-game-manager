@@ -53,17 +53,14 @@
   </div>
 
   <div class="w-full">
-    <%= form.label :phone, class: label_class do %>
-      Telefone <span class="<%= required_asterisk %>" aria-label="obrigatório">*</span>
-    <% end %>
+    <%= form.label :phone, "Telefone", class: label_class %>
     <%= form.text_field :phone, 
         id: "athlete_phone",
         class: athlete.errors[:phone].any? ? input_error : input_normal,
         aria_describedby: athlete.errors[:phone].any? ? "athlete_phone-error" : nil,
         aria_invalid: athlete.errors[:phone].any?,
         placeholder: "(00) 00000-0000",
-        type: "tel",
-        required: true %>
+        type: "tel" %>
     <% if athlete.errors[:phone].any? %>
       <p id="athlete_phone-error" class="<%= error_class %>" role="alert">
         <%= athlete.errors[:phone].first %>
@@ -72,15 +69,12 @@
   </div>
 
   <div class="w-full">
-    <%= form.label :date_of_birth, class: label_class do %>
-      Data de Nascimento <span class="<%= required_asterisk %>" aria-label="obrigatório">*</span>
-    <% end %>
+    <%= form.label :date_of_birth, "Data de Nascimento", class: label_class %>
     <%= form.date_field :date_of_birth, 
         id: "athlete_date_of_birth",
         class: athlete.errors[:date_of_birth].any? ? input_error : input_normal,
         aria_describedby: athlete.errors[:date_of_birth].any? ? "athlete_date_of_birth-error" : nil,
-        aria_invalid: athlete.errors[:date_of_birth].any?,
-        required: true %>
+        aria_invalid: athlete.errors[:date_of_birth].any? %>
     <% if athlete.errors[:date_of_birth].any? %>
       <p id="athlete_date_of_birth-error" class="<%= error_class %>" role="alert">
         <%= athlete.errors[:date_of_birth].first %>

@@ -1,6 +1,6 @@
 class Payment < ApplicationRecord
-  belongs_to :athlete
-  belongs_to :match
+  belongs_to :athlete, foreign_key: :person_id, inverse_of: :payments
+  belongs_to :match, foreign_key: :session_id, inverse_of: :payments
   belongs_to :transaction_category
 
   validates :amount, presence: true

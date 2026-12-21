@@ -1,6 +1,9 @@
 class AthleteMatch < ApplicationRecord
-  belongs_to :athlete
-  belongs_to :match
+  self.table_name = "attendances"
 
-  validates :athlete_id, uniqueness: { scope: :match_id }
+  belongs_to :athlete, foreign_key: :person_id, inverse_of: :athlete_matches
+  belongs_to :match, foreign_key: :session_id, inverse_of: :athlete_matches
+
+  validates :person_id, uniqueness: { scope: :session_id }
+  validates :role, inclusion: { in: %w(line goalkeeper) }
 end

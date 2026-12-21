@@ -43,32 +43,17 @@ RSpec.describe(Patron::AttendanceSample) do
 
   it "reads a stubbed snapshot when the patron url is set" do
     with_patron_url("postgres://example") do
-      allow(Patron::ApplicationRecord).to(receive(:connect))
-      allow(Patron::ApplicationRecord).to(receive(:disconnect))
       allow(described_class).to(receive(:snapshot).and_return([8, 158, [1, 2, 4]]))
 
       expect(described_class.fetch[:unique_players]).to(eq(3))
     end
   end
 
-  it "opens and closes the patron connection" do
-    with_patron_url("postgres://example") do
-      allow(Patron::ApplicationRecord).to(receive(:establish_connection))
-      pool = instance_double(ActiveRecord::ConnectionAdapters::ConnectionPool)
-      allow(pool).to(receive(:disconnect!).and_raise(StandardError.new("closed")))
-      allow(Patron::ApplicationRecord).to(receive(:connection_pool).and_return(pool))
-
-      Patron::ApplicationRecord.connect
-      expect(Patron::ApplicationRecord.disconnect).to(be_nil)
-    end
-  end
-
   it "returns nil when the patron database is unreachable" do
     with_patron_url("postgres://example") do
-      allow(Patron::ApplicationRecord).to(
-        receive(:connect).and_raise(ActiveRecord::ConnectionNotEstablished.new("down")),
+      allow(described_class).to(
+        receive(:snapshot).and_raise(ActiveRecord::ConnectionNotEstablished.new("down")),
       )
-      allow(Patron::ApplicationRecord).to(receive(:disconnect))
 
       expect(described_class.fetch).to(be_nil)
     end

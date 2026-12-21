@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe(Payment, type: :model) do
-  fixtures :payments, :athletes, :matches, :transaction_categories
+  fixtures :payments, :athletes, :person_profiles, :matches, :transaction_categories
 
   describe "associations" do
     it "belongs to an athlete" do
@@ -117,7 +117,7 @@ RSpec.describe(Payment, type: :model) do
     it "can access athlete details through payment" do
       payment = payments(:weekend_payment)
       expect(payment.athlete.name).to(eq("John Doe"))
-      expect(payment.athlete.phone).to(eq(1_234_567_890))
+      expect(payment.athlete.phone).to(eq("1234567890"))
     end
 
     it "can access match details through payment" do
@@ -127,12 +127,12 @@ RSpec.describe(Payment, type: :model) do
     end
 
     it "can find payments by athlete" do
-      john_payments = described_class.joins(:athlete).where(athletes: { name: "John Doe" })
+      john_payments = described_class.joins(:athlete).where(people: { name: "John Doe" })
       expect(john_payments.count).to(eq(1))
     end
 
     it "can find payments by match" do
-      weekend_payments = described_class.joins(:match).where(matches: { date: Date.parse("2025-08-30") })
+      weekend_payments = described_class.joins(:match).where(sessions: { played_on: Date.parse("2025-08-30") })
       expect(weekend_payments.count).to(eq(1))
     end
   end

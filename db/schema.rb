@@ -10,138 +10,334 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_190100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
-  create_table "athlete_matches", force: :cascade do |t|
-    t.bigint "athlete_id", null: false
-    t.datetime "created_at", null: false
-    t.bigint "match_id", null: false
-    t.datetime "updated_at", null: false
-    t.index ["athlete_id"], name: "index_athlete_matches_on_athlete_id"
-    t.index ["match_id"], name: "index_athlete_matches_on_match_id"
-  end
-
-  create_table "athletes", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.date "date_of_birth"
-    t.string "name"
-    t.bigint "phone"
-    t.datetime "updated_at", null: false
+  create_table "attendances", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "session_id", null: false
+    t.uuid "person_id", null: false
+    t.text "role", default: "line", null: false
+    t.timestamptz "created_at", default: -> { "now()" }, null: false
+    t.timestamptz "updated_at", default: -> { "now()" }, null: false
+    t.index ["person_id"], name: "attendances_person_id_idx"
+    t.index ["session_id", "person_id"], name: "attendances_session_id_person_id_key", unique: true
+    t.check_constraint "role = ANY (ARRAY['line'::text, 'goalkeeper'::text])", name: "attendances_role_check"
   end
 
   create_table "expenses", force: :cascade do |t|
     t.datetime "created_at", null: false
-    t.date "date"
-    t.string "description"
-    t.integer "quantity"
-    t.string "type"
-    t.float "unit_value"
     t.datetime "updated_at", null: false
+    t.string "type"
+    t.string "description"
+    t.float "unit_value"
+    t.date "date"
+    t.integer "quantity"
   end
 
   create_table "financial_settings", force: :cascade do |t|
-    t.decimal "bbq_per_person", precision: 10, scale: 2, default: "80.0", null: false
-    t.decimal "cost_per_match", precision: 10, scale: 2, default: "80.0", null: false
-    t.datetime "created_at", null: false
-    t.bigint "daily_category_id"
-    t.decimal "daily_fee", precision: 10, scale: 2, default: "15.0", null: false
-    t.decimal "daily_registration", precision: 10, scale: 2, default: "100.0", null: false
-    t.bigint "friendly_category_id"
-    t.decimal "friendly_fee", precision: 10, scale: 2, default: "15.0", null: false
-    t.decimal "goalkeeper_extra", precision: 10, scale: 2, default: "80.0", null: false
-    t.integer "goalkeepers_per_team", default: 1, null: false
-    t.integer "line_per_team", default: 8, null: false
-    t.integer "matches_per_event", default: 10, null: false
-    t.bigint "monthly_category_id"
-    t.decimal "monthly_fee", precision: 10, scale: 2, default: "35.0", null: false
-    t.decimal "monthly_registration", precision: 10, scale: 2, default: "50.0", null: false
-    t.integer "months_per_quarter", default: 3, null: false
-    t.decimal "prize_economic", precision: 10, scale: 2, default: "80.0", null: false
-    t.decimal "prize_maximum", precision: 10, scale: 2, default: "400.0", null: false
-    t.decimal "prize_medium", precision: 10, scale: 2, default: "240.0", null: false
     t.decimal "rent", precision: 10, scale: 2, default: "650.0", null: false
-    t.datetime "updated_at", null: false
+    t.decimal "monthly_fee", precision: 10, scale: 2, default: "35.0", null: false
+    t.decimal "daily_fee", precision: 10, scale: 2, default: "15.0", null: false
+    t.decimal "friendly_fee", precision: 10, scale: 2, default: "15.0", null: false
     t.integer "weekend_floor", default: 15, null: false
     t.integer "weekends_per_month", default: 4, null: false
+    t.integer "months_per_quarter", default: 3, null: false
+    t.decimal "monthly_registration", precision: 10, scale: 2, default: "50.0", null: false
+    t.decimal "daily_registration", precision: 10, scale: 2, default: "100.0", null: false
+    t.decimal "prize_economic", precision: 10, scale: 2, default: "80.0", null: false
+    t.decimal "prize_medium", precision: 10, scale: 2, default: "240.0", null: false
+    t.decimal "prize_maximum", precision: 10, scale: 2, default: "400.0", null: false
+    t.decimal "cost_per_match", precision: 10, scale: 2, default: "80.0", null: false
+    t.integer "matches_per_event", default: 10, null: false
+    t.decimal "bbq_per_person", precision: 10, scale: 2, default: "80.0", null: false
+    t.decimal "goalkeeper_extra", precision: 10, scale: 2, default: "80.0", null: false
+    t.integer "line_per_team", default: 8, null: false
+    t.integer "goalkeepers_per_team", default: 1, null: false
+    t.bigint "monthly_category_id"
+    t.bigint "daily_category_id"
+    t.bigint "friendly_category_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["daily_category_id"], name: "index_financial_settings_on_daily_category_id"
     t.index ["friendly_category_id"], name: "index_financial_settings_on_friendly_category_id"
     t.index ["monthly_category_id"], name: "index_financial_settings_on_monthly_category_id"
   end
 
+  create_table "goalkeepers", primary_key: "person_id", id: :uuid, default: nil, force: :cascade do |t|
+    t.boolean "goalkeeper_only", default: false, null: false
+    t.boolean "prefer_goalkeeper", default: false, null: false
+    t.timestamptz "created_at", default: -> { "now()" }, null: false
+    t.timestamptz "updated_at", default: -> { "now()" }, null: false
+  end
+
   create_table "incomes", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.float "unit_value"
     t.date "date"
     t.bigint "transaction_category_id", null: false
-    t.float "unit_value"
-    t.datetime "updated_at", null: false
     t.index ["transaction_category_id"], name: "index_incomes_on_transaction_category_id"
   end
 
-  create_table "matches", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.date "date"
-    t.string "location"
-    t.datetime "updated_at", null: false
-  end
-
   create_table "payments", force: :cascade do |t|
-    t.float "amount"
-    t.bigint "athlete_id", null: false
-    t.datetime "created_at", null: false
     t.date "date"
-    t.text "description"
-    t.bigint "match_id", null: false
     t.string "status"
-    t.bigint "transaction_category_id", null: false
+    t.text "description"
+    t.float "amount"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["athlete_id"], name: "index_payments_on_athlete_id"
-    t.index ["match_id"], name: "index_payments_on_match_id"
+    t.bigint "transaction_category_id", null: false
+    t.uuid "person_id", null: false
+    t.uuid "session_id", null: false
+    t.index ["person_id"], name: "index_payments_on_person_id"
+    t.index ["session_id"], name: "index_payments_on_session_id"
     t.index ["transaction_category_id"], name: "index_payments_on_transaction_category_id"
   end
 
+  create_table "people", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.text "name", null: false
+    t.timestamptz "joined_at", default: -> { "now()" }, null: false
+    t.timestamptz "created_at", default: -> { "now()" }, null: false
+    t.timestamptz "updated_at", default: -> { "now()" }, null: false
+  end
+
+  create_table "person_profiles", primary_key: "person_id", id: :uuid, default: nil, force: :cascade do |t|
+    t.text "phone"
+    t.date "date_of_birth"
+    t.timestamptz "created_at", default: -> { "now()" }, null: false
+    t.timestamptz "updated_at", default: -> { "now()" }, null: false
+  end
+
   create_table "planned_event_costs", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.string "description"
-    t.string "kind", null: false
     t.bigint "planned_event_id", null: false
+    t.string "kind", null: false
+    t.string "description"
     t.integer "quantity", default: 1, null: false
     t.decimal "unit_amount", precision: 10, scale: 2, default: "0.0", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["planned_event_id"], name: "index_planned_event_costs_on_planned_event_id"
   end
 
   create_table "planned_events", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.decimal "daily_registration", precision: 10, scale: 2, default: "100.0", null: false
-    t.date "date", null: false
-    t.integer "goalkeepers_per_team", default: 1, null: false
-    t.integer "line_per_team", default: 8, null: false
-    t.decimal "monthly_registration", precision: 10, scale: 2, default: "50.0", null: false
     t.string "name", null: false
-    t.string "prize_tier", default: "medium", null: false
+    t.date "date", null: false
     t.integer "teams", default: 5, null: false
+    t.integer "line_per_team", default: 8, null: false
+    t.integer "goalkeepers_per_team", default: 1, null: false
+    t.string "prize_tier", default: "medium", null: false
+    t.decimal "monthly_registration", precision: 10, scale: 2, default: "50.0", null: false
+    t.decimal "daily_registration", precision: 10, scale: 2, default: "100.0", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["date"], name: "index_planned_events_on_date"
   end
 
+  create_table "sessions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.date "played_on", null: false
+    t.text "location", null: false
+    t.timestamptz "created_at", default: -> { "now()" }, null: false
+    t.timestamptz "updated_at", default: -> { "now()" }, null: false
+    t.index ["played_on", "location"], name: "sessions_played_on_location_key", unique: true
+  end
+
+  create_table "solid_cable_messages", force: :cascade do |t|
+    t.binary "channel", null: false
+    t.binary "payload", null: false
+    t.datetime "created_at", null: false
+    t.bigint "channel_hash", null: false
+    t.index ["channel_hash"], name: "index_solid_cable_messages_on_channel_hash"
+    t.index ["created_at"], name: "index_solid_cable_messages_on_created_at"
+  end
+
+  create_table "solid_cache_entries", force: :cascade do |t|
+    t.binary "key", null: false
+    t.binary "value", null: false
+    t.datetime "created_at", null: false
+    t.bigint "key_hash", null: false
+    t.integer "byte_size", null: false
+    t.index ["byte_size"], name: "index_solid_cache_entries_on_byte_size"
+    t.index ["key_hash", "byte_size"], name: "index_solid_cache_entries_on_key_hash_and_byte_size"
+    t.index ["key_hash"], name: "index_solid_cache_entries_on_key_hash", unique: true
+  end
+
+  create_table "solid_queue_batch_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.bigint "batch_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["batch_id"], name: "index_solid_queue_batch_executions_on_batch_id"
+    t.index ["job_id"], name: "index_solid_queue_batch_executions_on_job_id", unique: true
+  end
+
+  create_table "solid_queue_batches", force: :cascade do |t|
+    t.string "active_job_batch_id"
+    t.string "description"
+    t.text "on_finish"
+    t.text "on_success"
+    t.text "on_failure"
+    t.text "metadata"
+    t.integer "total_jobs", default: 0, null: false
+    t.integer "completed_jobs", default: 0, null: false
+    t.integer "failed_jobs", default: 0, null: false
+    t.datetime "enqueued_at"
+    t.datetime "finished_at"
+    t.datetime "failed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active_job_batch_id"], name: "index_solid_queue_batches_on_active_job_batch_id", unique: true
+    t.index ["finished_at"], name: "index_solid_queue_batches_on_finished_at"
+  end
+
+  create_table "solid_queue_blocked_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.string "queue_name", null: false
+    t.integer "priority", default: 0, null: false
+    t.string "concurrency_key", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.index ["concurrency_key", "priority", "job_id"], name: "index_solid_queue_blocked_executions_for_release"
+    t.index ["expires_at", "concurrency_key"], name: "index_solid_queue_blocked_executions_for_maintenance"
+    t.index ["job_id"], name: "index_solid_queue_blocked_executions_on_job_id", unique: true
+  end
+
+  create_table "solid_queue_claimed_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.bigint "process_id"
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_claimed_executions_on_job_id", unique: true
+    t.index ["process_id", "job_id"], name: "index_solid_queue_claimed_executions_on_process_id_and_job_id"
+  end
+
+  create_table "solid_queue_failed_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.text "error"
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_failed_executions_on_job_id", unique: true
+  end
+
+  create_table "solid_queue_jobs", force: :cascade do |t|
+    t.string "queue_name", null: false
+    t.string "class_name", null: false
+    t.text "arguments"
+    t.integer "priority", default: 0, null: false
+    t.string "active_job_id"
+    t.datetime "scheduled_at"
+    t.datetime "finished_at"
+    t.string "concurrency_key"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "batch_id"
+    t.index ["active_job_id"], name: "index_solid_queue_jobs_on_active_job_id"
+    t.index ["batch_id"], name: "index_solid_queue_jobs_on_batch_id"
+    t.index ["class_name"], name: "index_solid_queue_jobs_on_class_name"
+    t.index ["finished_at"], name: "index_solid_queue_jobs_on_finished_at"
+    t.index ["queue_name", "finished_at"], name: "index_solid_queue_jobs_for_filtering"
+    t.index ["scheduled_at", "finished_at"], name: "index_solid_queue_jobs_for_alerting"
+  end
+
+  create_table "solid_queue_pauses", force: :cascade do |t|
+    t.string "queue_name", null: false
+    t.datetime "created_at", null: false
+    t.index ["queue_name"], name: "index_solid_queue_pauses_on_queue_name", unique: true
+  end
+
+  create_table "solid_queue_processes", force: :cascade do |t|
+    t.string "kind", null: false
+    t.datetime "last_heartbeat_at", null: false
+    t.bigint "supervisor_id"
+    t.integer "pid", null: false
+    t.string "hostname"
+    t.text "metadata"
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.index ["last_heartbeat_at"], name: "index_solid_queue_processes_on_last_heartbeat_at"
+    t.index ["name", "supervisor_id"], name: "index_solid_queue_processes_on_name_and_supervisor_id", unique: true
+    t.index ["supervisor_id"], name: "index_solid_queue_processes_on_supervisor_id"
+  end
+
+  create_table "solid_queue_ready_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.string "queue_name", null: false
+    t.integer "priority", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_ready_executions_on_job_id", unique: true
+    t.index ["priority", "job_id"], name: "index_solid_queue_poll_all"
+    t.index ["queue_name", "priority", "job_id"], name: "index_solid_queue_poll_by_queue"
+  end
+
+  create_table "solid_queue_recurring_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.string "task_key", null: false
+    t.datetime "run_at", null: false
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_recurring_executions_on_job_id", unique: true
+    t.index ["task_key", "run_at"], name: "index_solid_queue_recurring_executions_on_task_key_and_run_at", unique: true
+  end
+
+  create_table "solid_queue_recurring_tasks", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "schedule", null: false
+    t.string "command", limit: 2048
+    t.string "class_name"
+    t.text "arguments"
+    t.string "queue_name"
+    t.integer "priority", default: 0
+    t.boolean "static", default: true, null: false
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_solid_queue_recurring_tasks_on_key", unique: true
+    t.index ["static"], name: "index_solid_queue_recurring_tasks_on_static"
+  end
+
+  create_table "solid_queue_scheduled_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.string "queue_name", null: false
+    t.integer "priority", default: 0, null: false
+    t.datetime "scheduled_at", null: false
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_scheduled_executions_on_job_id", unique: true
+    t.index ["scheduled_at", "priority", "job_id"], name: "index_solid_queue_dispatch_all"
+  end
+
+  create_table "solid_queue_semaphores", force: :cascade do |t|
+    t.string "key", null: false
+    t.integer "value", default: 1, null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_solid_queue_semaphores_on_expires_at"
+    t.index ["key", "value"], name: "index_solid_queue_semaphores_on_key_and_value"
+    t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
+  end
+
   create_table "transaction_categories", force: :cascade do |t|
     t.datetime "created_at", null: false
-    t.text "description"
-    t.string "name", null: false
     t.datetime "updated_at", null: false
+    t.string "name", null: false
+    t.text "description"
     t.index ["name"], name: "index_transaction_categories_on_name", unique: true
   end
 
-  add_foreign_key "athlete_matches", "athletes"
-  add_foreign_key "athlete_matches", "matches"
+  add_foreign_key "attendances", "people", on_delete: :cascade
+  add_foreign_key "attendances", "sessions", on_delete: :cascade
   add_foreign_key "financial_settings", "transaction_categories", column: "daily_category_id"
   add_foreign_key "financial_settings", "transaction_categories", column: "friendly_category_id"
   add_foreign_key "financial_settings", "transaction_categories", column: "monthly_category_id"
+  add_foreign_key "goalkeepers", "people", on_delete: :cascade
   add_foreign_key "incomes", "transaction_categories"
-  add_foreign_key "payments", "athletes"
-  add_foreign_key "payments", "matches"
+  add_foreign_key "payments", "people"
+  add_foreign_key "payments", "sessions"
   add_foreign_key "payments", "transaction_categories"
+  add_foreign_key "person_profiles", "people", on_delete: :cascade
   add_foreign_key "planned_event_costs", "planned_events"
+  add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
+  add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
 end

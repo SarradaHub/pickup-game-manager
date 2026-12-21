@@ -43,24 +43,11 @@ test:
     <<: *patron_connection
 
 
-# Store production database in the storage/ directory, which by default
-# is mounted as a persistent Docker volume in config/deploy.yml.
+# Em produção o banco é o Postgres do Supabase compartilhado com o patron-team.
+# Solid Cache, Queue e Cable usam este mesmo banco (db/migrate/*_create_solid_tables.rb).
 production:
   primary:
     <<: *default
-    database: pickup_game_manager_production
-  cache:
-    <<: *default
-    database: pickup_game_manager_production_cache
-    migrations_paths: db/cache_migrate
-  queue:
-    <<: *default
-    database: pickup_game_manager_production_queue
-    migrations_paths: db/queue_migrate
-  cable:
-    <<: *default
-    database: pickup_game_manager_production_cable
-    migrations_paths: db/cable_migrate
+    database: <%= ENV.fetch("POSTGRES_DB", "pickup_game_manager_production") %>
   patron:
     <<: *patron_connection
-

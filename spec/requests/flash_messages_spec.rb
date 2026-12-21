@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe("Mensagens de feedback", type: :request) do
-  fixtures :transaction_categories, :athletes, :matches, :payments, :incomes, :expenses
+  fixtures :transaction_categories, :athletes, :person_profiles, :matches, :payments, :incomes, :expenses
 
   def banner(role)
     response.parsed_body.at_css("[role='#{role}'][data-controller='flash']")

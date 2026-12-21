@@ -2,14 +2,16 @@ class DebtorsController < ApplicationController
   include Listable
 
   SORTS = {
-    "maior_divida" => { label: "Maior dívida", order: Arel.sql("SUM(payments.amount) DESC, athletes.name ASC") },
+    "maior_divida" => { label: "Maior dívida", order: Arel.sql("SUM(payments.amount) DESC, people.name ASC") },
     "nome" => { label: "Nome (A–Z)", order: { name: :asc } },
   }.freeze
 
   def index
-    scope = Athlete.joins(:payments).merge(Payment.pending).group("athletes.id")
-                   .select("athletes.*, COUNT(payments.id) AS pending_count, SUM(payments.amount) AS pending_total")
-    scope = scope.where(*ilike(%w(athletes.name athletes.phone), search_term)) if search_term
+    scope = Athlete.joins(:payments).merge(Payment.pending).group("people.id").preload(:person_profile)
+                   .select("people.*, COUNT(payments.id) AS pending_count, SUM(payments.amount) AS pending_total")
+    if search_term
+      scope = scope.left_joins(:person_profile).where(*ilike(%w(people.name person_profiles.phone), search_term))
+    end
     @debtors = paginate(sorted(scope))
   end
 

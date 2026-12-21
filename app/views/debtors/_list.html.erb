@@ -9,7 +9,7 @@
         <% @debtors.each do |debtor| %>
           <tr id="<%= dom_id(debtor, :debtor) %>" class="hover:bg-gray-50">
             <%= list_td { ui_link_to(debtor.name, athlete_path(debtor), class: "font-medium") } %>
-            <%= list_td debtor.phone %>
+            <%= list_td debtor.phone.presence || "—" %>
             <%= list_td(align: :right) { text_badge(pluralize(debtor.pending_count, "pendente", plural: "pendentes"), tone: :warning) } %>
             <%= list_td(align: :right) { format_brl(debtor.pending_total, tipo: :expense, class_name: "font-semibold") } %>
           </tr>
@@ -20,7 +20,7 @@
   <ul class="grid gap-3 md:hidden" aria-label="Devedores">
     <% @debtors.each do |debtor| %>
       <%= render "shared/list_card", title: debtor.name, path: athlete_path(debtor),
-                                     lines: [format_brl(debtor.pending_total, tipo: :expense, class_name: "font-semibold"), "Telefone: #{debtor.phone}"],
+                                     lines: [format_brl(debtor.pending_total, tipo: :expense, class_name: "font-semibold"), "Telefone: #{debtor.phone.presence || '—'}"],
                                      badge: text_badge(pluralize(debtor.pending_count, "pendente", plural: "pendentes"), tone: :warning) %>
     <% end %>
   </ul>

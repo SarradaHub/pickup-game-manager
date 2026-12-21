@@ -82,7 +82,7 @@ class FinancialPlanning
     end
 
     def mensalista_counts
-      @mensalista_counts ||= by_month(paid_in(setting.monthly_category_id, range)).distinct.count(:athlete_id)
+      @mensalista_counts ||= by_month(paid_in(setting.monthly_category_id, range)).distinct.count(:person_id)
     end
 
     def diaria_counts

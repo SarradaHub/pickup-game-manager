@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe(FinancialPlanning::CurrentCash) do
-  fixtures :athletes, :matches, :transaction_categories, :payments, :incomes, :expenses
+  fixtures :athletes, :person_profiles, :matches, :transaction_categories, :payments, :incomes, :expenses
 
   it "soma pagamentos quitados e receitas e subtrai despesas" do
     result = described_class.call

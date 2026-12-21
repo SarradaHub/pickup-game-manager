@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe(Api::V1::AthletesController, type: :controller) do
-  fixtures :athletes
+  fixtures :athletes, :person_profiles
 
   render_views
 

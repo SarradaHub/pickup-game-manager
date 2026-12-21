@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe(AthleteMatch, type: :model) do
-  fixtures :athlete_matches, :athletes, :matches
+  fixtures :athlete_matches, :athletes, :person_profiles, :matches
 
   describe "associations" do
     it "belongs to an athlete" do
@@ -30,7 +30,7 @@ RSpec.describe(AthleteMatch, type: :model) do
     end
 
     it "has unique athlete-match combinations" do
-      combinations = described_class.pluck(:athlete_id, :match_id)
+      combinations = described_class.pluck(:person_id, :session_id)
       expect(combinations.uniq.length).to(eq(8))
     end
   end
@@ -39,7 +39,7 @@ RSpec.describe(AthleteMatch, type: :model) do
     it "can access athlete details through athlete_match" do
       athlete_match = athlete_matches(:john_weekend)
       expect(athlete_match.athlete.name).to(eq("John Doe"))
-      expect(athlete_match.athlete.phone).to(eq(1_234_567_890))
+      expect(athlete_match.athlete.phone).to(eq("1234567890"))
     end
 
     it "can access match details through athlete_match" do
@@ -49,12 +49,12 @@ RSpec.describe(AthleteMatch, type: :model) do
     end
 
     it "can find athlete_matches by athlete" do
-      john_participations = described_class.joins(:athlete).where(athletes: { name: "John Doe" })
+      john_participations = described_class.joins(:athlete).where(people: { name: "John Doe" })
       expect(john_participations.count).to(eq(2))
     end
 
     it "can find athlete_matches by match" do
-      weekend_participations = described_class.joins(:match).where(matches: { date: Date.parse("2025-08-30") })
+      weekend_participations = described_class.joins(:match).where(sessions: { played_on: Date.parse("2025-08-30") })
       expect(weekend_participations.count).to(eq(2))
     end
   end
@@ -102,7 +102,7 @@ RSpec.describe(AthleteMatch, type: :model) do
       # Second one with same combination should be invalid
       second = described_class.new(athlete: athlete, match: match)
       expect(second).not_to(be_valid)
-      expect(second.errors[:athlete_id]).to(include("já está em uso"))
+      expect(second.errors[:person_id]).to(include("já está em uso"))
     end
 
     it "requires both athlete and match" do
@@ -115,13 +115,13 @@ RSpec.describe(AthleteMatch, type: :model) do
 
   describe "participation scenarios" do
     it "shows athletes participating in multiple matches" do
-      john_participations = described_class.joins(:athlete).where(athletes: { name: "John Doe" })
+      john_participations = described_class.joins(:athlete).where(people: { name: "John Doe" })
       expect(john_participations.count).to(eq(2))
       expect(john_participations.map(&:match).map(&:location)).to(all(eq("COPM")))
     end
 
     it "shows matches with multiple athletes" do
-      weekend_participations = described_class.joins(:match).where(matches: { date: Date.parse("2025-08-30") })
+      weekend_participations = described_class.joins(:match).where(sessions: { played_on: Date.parse("2025-08-30") })
       expect(weekend_participations.count).to(eq(2))
       expect(weekend_participations.map(&:athlete).map(&:name)).to(include("John Doe", "Sarah Wilson"))
     end

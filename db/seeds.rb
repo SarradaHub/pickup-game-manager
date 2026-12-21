@@ -17,12 +17,11 @@ match_dates = [
   first_match_date + 21.days
 ]
 
-# Limpar dados existentes para garantir uma população limpa
+# Limpar dados existentes para garantir uma população limpa.
+# people, sessions e attendances são compartilhadas com o patron-team: atletas,
+# partidas e presenças só são criados quando faltam, nunca apagados aqui.
 puts "🧹 Limpando dados existentes..."
-AthleteMatch.destroy_all
 Payment.destroy_all
-Athlete.destroy_all
-Match.destroy_all
 Income.destroy_all
 Expense.destroy_all
 PlannedEvent.destroy_all
@@ -92,10 +91,7 @@ matches = {
 }
 
 matches.each do |key, attributes|
-  Match.find_or_create_by!(date: attributes[:date], location: attributes[:location]) do |match|
-    match.date = attributes[:date]
-    match.location = attributes[:location]
-  end
+  Match.find_or_create_by!(date: attributes[:date], location: attributes[:location])
   puts "  ✅ Partida criada: #{attributes[:location]} em #{attributes[:date]}"
 end
 

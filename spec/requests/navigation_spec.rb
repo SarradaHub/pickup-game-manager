@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe("Navegação persistente", type: :request) do
-  fixtures :transaction_categories, :athletes, :matches, :payments, :incomes, :expenses
+  fixtures :transaction_categories, :athletes, :person_profiles, :matches, :payments, :incomes, :expenses
 
   def page
     response.parsed_body

@@ -74,7 +74,7 @@ class DashboardController < ApplicationController
   def debtors
     @debtors = Athlete.joins(:payments)
                       .where(payments: { status: "pending" })
-                      .includes(:payments, :matches)
+                      .includes(:payments, :matches, :person_profile)
     @debtors_display_limit = DEBTORS_DISPLAY_LIMIT
   end
 end

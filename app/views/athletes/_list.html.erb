@@ -9,8 +9,8 @@
         <% @athletes.each do |athlete| %>
           <tr id="<%= dom_id(athlete, :row) %>" class="hover:bg-gray-50">
             <%= list_td { ui_link_to(athlete.name, athlete_path(athlete), class: "font-medium") } %>
-            <%= list_td athlete.phone, align: :left %>
-            <%= list_td l(athlete.date_of_birth, format: "%d/%m/%Y") %>
+            <%= list_td athlete.phone.presence || "—", align: :left %>
+            <%= list_td athlete.date_of_birth ? l(athlete.date_of_birth, format: "%d/%m/%Y") : "—" %>
             <%= list_td { @pending_athlete_ids.include?(athlete.id) ? text_badge("Pendente", tone: :warning) : text_badge("Em dia", tone: :success) } %>
           </tr>
         <% end %>
@@ -20,7 +20,7 @@
   <ul class="grid gap-3 md:hidden" aria-label="Atletas">
     <% @athletes.each do |athlete| %>
       <%= render "shared/list_card", title: athlete.name, path: athlete_path(athlete),
-                                     lines: ["Telefone: #{athlete.phone}", "Nascimento: #{l(athlete.date_of_birth, format: '%d/%m/%Y')}"],
+                                     lines: ["Telefone: #{athlete.phone.presence || '—'}", "Nascimento: #{athlete.date_of_birth ? l(athlete.date_of_birth, format: '%d/%m/%Y') : '—'}"],
                                      badge: @pending_athlete_ids.include?(athlete.id) ? text_badge("Pendente", tone: :warning) : text_badge("Em dia", tone: :success),
                                      actions: ui_link_to("Editar", edit_athlete_path(athlete), class: "relative z-10 min-w-[44px]") %>
     <% end %>

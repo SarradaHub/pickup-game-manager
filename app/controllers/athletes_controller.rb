@@ -10,16 +10,18 @@ class AthletesController < ApplicationController
   SITUATIONS = [["Com pendência", "pendente"], ["Em dia", "em_dia"]].freeze
 
   def index
-    scope = Athlete.all
-    scope = scope.where(*ilike(%w(athletes.name athletes.phone), search_term)) if search_term
-    pending_ids = Payment.pending.select(:athlete_id)
+    scope = Athlete.preload(:person_profile)
+    if search_term
+      scope = scope.left_joins(:person_profile).where(*ilike(%w(people.name person_profiles.phone), search_term))
+    end
+    pending_ids = Payment.pending.select(:person_id)
     scope = case filter_value(:situacao)
             when "pendente" then scope.where(id: pending_ids)
             when "em_dia" then scope.where.not(id: pending_ids)
             else scope
             end
     @athletes = paginate(sorted(scope))
-    @pending_athlete_ids = Payment.pending.where(athlete_id: @athletes.map(&:id)).distinct.pluck(:athlete_id).to_set
+    @pending_athlete_ids = Payment.pending.where(person_id: @athletes.map(&:id)).distinct.pluck(:person_id).to_set
   end
 
   def show; end
