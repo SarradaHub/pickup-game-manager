@@ -5,7 +5,7 @@ RSpec.describe("Listas com busca, filtro, ordenação e paginação", type: :req
   fixtures :transaction_categories, :athletes, :matches, :payments, :incomes, :expenses
 
   def page
-    Nokogiri::HTML(response.body)
+    response.parsed_body
   end
 
   def frame(id)

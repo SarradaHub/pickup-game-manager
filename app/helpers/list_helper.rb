@@ -49,7 +49,7 @@ module ListHelper
 
   # Page numbers around the current one, with :gap where pages are skipped.
   def pagination_series(pagy, around: 1)
-    pages = [1, pagy.last, *((pagy.page - around)..(pagy.page + around))].select { |n| n.between?(1, pagy.last) }
+    pages = [1, pagy.last, *((pagy.page - around)..(pagy.page + around))].grep(1..pagy.last)
     pages.uniq.sort.each_with_object([]) do |page, series|
       series << :gap if series.any? && page - series.last > 1
       series << page

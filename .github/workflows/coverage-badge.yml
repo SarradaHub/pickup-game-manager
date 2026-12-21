@@ -30,7 +30,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.3.6'
+          ruby-version: '3.3.14'
           bundler-cache: true
 
       - name: Install extra packages
@@ -60,7 +60,8 @@ jobs:
               total = 0
               covered = 0
               data.each do |_, result|
-                result['coverage'].each do |_, lines|
+                result['coverage'].each do |_, file_coverage|
+                  lines = file_coverage.is_a?(Hash) ? file_coverage['lines'] : file_coverage
                   lines.each do |line|
                     total += 1
                     covered += 1 if line && line > 0
@@ -128,7 +129,7 @@ jobs:
           fi
 
       - name: Upload coverage reports
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-reports
           path: coverage/

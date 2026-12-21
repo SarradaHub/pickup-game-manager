@@ -37,7 +37,7 @@ module Api
       private
 
       def set_athlete
-        @athlete = Athlete.find(params[:id])
+        @athlete = Athlete.find(params.expect(:id))
       end
 
       def athlete_params

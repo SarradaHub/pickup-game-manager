@@ -19,11 +19,11 @@ class PlannedEventCostsController < ApplicationController
   private
 
   def set_event
-    @event = PlannedEvent.find(params[:planned_event_id])
+    @event = PlannedEvent.find(params.expect(:planned_event_id))
   end
 
   def set_cost
-    @cost = @event.planned_event_costs.find(params[:id])
+    @cost = @event.planned_event_costs.find(params.expect(:id))
   end
 
   def respond_with_result(saved, cost)

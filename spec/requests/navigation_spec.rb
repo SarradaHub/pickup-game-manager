@@ -4,7 +4,7 @@ RSpec.describe("Navegação persistente", type: :request) do
   fixtures :transaction_categories, :athletes, :matches, :payments, :incomes, :expenses
 
   def page
-    Nokogiri::HTML(response.body)
+    response.parsed_body
   end
 
   def main_nav
