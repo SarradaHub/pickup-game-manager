@@ -1,4 +1,6 @@
 class HealthController < ApplicationController
+  allow_unauthenticated_access
+
   def health
     render(json: {
              status: "ok",

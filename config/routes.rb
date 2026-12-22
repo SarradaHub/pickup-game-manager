@@ -10,6 +10,8 @@ Rails.application.routes.draw do
     end
   end
 
+  resource :session, path: "entrar", only: %i(new create destroy), path_names: { new: "" }
+
   # Legacy routes (keep for backward compatibility)
   resources :payments
   resources :matches

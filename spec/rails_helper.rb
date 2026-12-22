@@ -37,6 +37,7 @@ end
 
 # Require rails-controller-testing after Rails is loaded
 require "rails-controller-testing"
+require_relative "support/admin_session"
 
 RSpec.configure do |config|
   # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
