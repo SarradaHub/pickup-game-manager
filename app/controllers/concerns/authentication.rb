@@ -27,7 +27,7 @@ module Authentication
   def require_admin
     return if admin_signed_in?
 
-    session[:return_to_after_sign_in] = request.fullpath if request.get?
+    session[:return_to_after_sign_in] = request.fullpath if request.get? || request.head?
     redirect_to(new_session_path)
   end
 
