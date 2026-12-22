@@ -21,7 +21,8 @@ match_dates = [
 # people, sessions e attendances são compartilhadas com o patron-team: atletas,
 # partidas e presenças só são criados quando faltam, nunca apagados aqui.
 puts "🧹 Limpando dados existentes..."
-Payment.destroy_all
+Payment.delete_all
+PaymentWaiver.delete_all
 Income.destroy_all
 Expense.destroy_all
 PlannedEvent.destroy_all

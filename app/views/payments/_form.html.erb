@@ -53,13 +53,11 @@
     <%= form.label :status, class: label_class do %>
       Status <span class="<%= required_asterisk %>" aria-label="obrigatório">*</span>
     <% end %>
-    <%= form.text_field :status, 
+    <%= form.select :status, payment_status_options, {},
         id: "payment_status",
         class: payment.errors[:status].any? ? input_error : input_normal,
-        aria_describedby: payment.errors[:status].any? ? "payment_status-error" : nil,
-        aria_invalid: payment.errors[:status].any?,
-        placeholder: "Ex: paid, pending",
-        required: true %>
+        aria: { describedby: payment.errors[:status].any? ? "payment_status-error" : nil,
+                invalid: payment.errors[:status].any? } %>
     <% if payment.errors[:status].any? %>
       <p id="payment_status-error" class="<%= error_class %>" role="alert">
         <%= payment.errors[:status].first %>
@@ -86,17 +84,14 @@
   </div>
 
   <div class="w-full">
-    <%= form.label :session_id, class: label_class do %>
-      Jogo <span class="<%= required_asterisk %>" aria-label="obrigatório">*</span>
-    <% end %>
+    <%= form.label :session_id, "Jogo", class: label_class %>
     <%= form.select :session_id,
         Match.order(played_on: :desc).map { |match| ["#{l(match.date, format: '%d/%m/%Y')} · #{match.location}", match.id] },
-        { include_blank: "Selecione o jogo" },
+        { include_blank: "Sem jogo" },
         id: "payment_session_id",
         class: payment.errors[:match].any? ? input_error : input_normal,
         aria: { describedby: payment.errors[:match].any? ? "payment_session_id-error" : nil,
-                invalid: payment.errors[:match].any? },
-        required: true %>
+                invalid: payment.errors[:match].any? } %>
     <% if payment.errors[:match].any? %>
       <p id="payment_session_id-error" class="<%= error_class %>" role="alert">
         <%= payment.errors[:match].first %>

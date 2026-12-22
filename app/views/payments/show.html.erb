@@ -15,6 +15,7 @@
   <!-- Actions Section -->
   <section class="md:col-span-12">
     <div class="flex flex-wrap gap-2">
+      <%= pay_button(@payment) %>
       <%= link_to edit_payment_path(@payment), 
           class: button_classes,
           aria: { label: "Editar pagamento" } do %>

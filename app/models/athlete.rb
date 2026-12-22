@@ -5,12 +5,15 @@ class Athlete < ApplicationRecord
   has_one :person_profile, foreign_key: :person_id, inverse_of: :athlete, dependent: :destroy, autosave: true
   has_one :goalkeeper, foreign_key: :person_id, inverse_of: :athlete, dependent: :destroy
   has_many :payments, foreign_key: :person_id, inverse_of: :athlete, dependent: :destroy
+  has_many :payment_waivers, foreign_key: :person_id, inverse_of: :athlete, dependent: :delete_all
   has_many :athlete_matches, foreign_key: :person_id, inverse_of: :athlete, dependent: :destroy
   has_many :matches, through: :athlete_matches
 
   attribute :joined_at, default: -> { Time.current }
 
   validates :name, presence: true
+
+  after_create_commit -> { Payments::SyncPendingDailyPayments.call }
 
   delegate :phone, :date_of_birth, to: :person_profile, allow_nil: true
 

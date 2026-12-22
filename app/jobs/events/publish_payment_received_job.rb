@@ -36,7 +36,7 @@ module Events
           transactionId: payment.id.to_s,
           sourceSystem: "pickup-game-manager",
           userId: payment.person_id.to_s,
-          matchId: payment.session_id.to_s,
+          matchId: payment.session_id&.to_s,
           amount: payment.amount.to_f,
           currency: ENV.fetch("PLATFORM_DEFAULT_CURRENCY", "BRL"),
           status: "completed",
@@ -45,7 +45,7 @@ module Events
           metadata: {
             modality: payment.modality,
           },
-        },
+        }.compact,
       }
     end
   end

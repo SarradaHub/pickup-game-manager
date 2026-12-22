@@ -22,6 +22,7 @@ class FinancialSetting < ApplicationRecord
 
   def self.current
     setting = first || new
+    setting.daily_charges_started_at ||= Time.current
     setting.assign_missing_categories
     setting.save! if setting.new_record? || setting.changed?
     setting

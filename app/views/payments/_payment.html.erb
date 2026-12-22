@@ -2,20 +2,26 @@
   <div class="text-neutral-700 space-y-2">
     <p class="text-sm font-medium">
       <span class="text-neutral-500">Data:</span>
-      <span class="text-neutral-900"><%= payment.date.strftime("%d/%m/%Y") if payment.date.respond_to?(:strftime) %><%= payment.date unless payment.date.respond_to?(:strftime) %></span>
+      <span class="text-neutral-900"><%= l(payment.date, format: "%d/%m/%Y") if payment.date %></span>
     </p>
     <p class="text-sm font-medium">
       <span class="text-neutral-500">Status:</span>
-      <span class="text-neutral-900"><%= payment.status %></span>
+      <%= payment_status_badge(payment.status) %>
     </p>
     <p class="text-sm font-medium">
       <span class="text-neutral-500">Atleta:</span>
-      <span class="text-neutral-900"><%= payment.athlete.name if payment.athlete %><%= payment.person_id unless payment.athlete %></span>
+      <span class="text-neutral-900"><%= payment.athlete&.name || payment.person_id %></span>
     </p>
     <p class="text-sm font-medium">
       <span class="text-neutral-500">Jogo:</span>
-      <span class="text-neutral-900"><%= payment.match.location if payment.match %><%= payment.session_id unless payment.match %></span>
+      <span class="text-neutral-900"><%= payment_match_label(payment) %></span>
     </p>
+    <% if payment.auto_generated? %>
+      <p class="text-sm font-medium">
+        <span class="text-neutral-500">Origem:</span>
+        <span class="text-neutral-900">Cobrança automática da diária</span>
+      </p>
+    <% end %>
     <% if payment.description.present? %>
       <p class="text-sm font-medium">
         <span class="text-neutral-500">Descrição:</span>
@@ -24,7 +30,7 @@
     <% end %>
     <p class="text-sm font-medium">
       <span class="text-neutral-500">Valor:</span>
-      <%= format_brl(payment.amount, tipo: :income, class_name: "font-semibold") %>
+      <%= format_brl(payment.amount, tipo: payment.pending? ? :expense : :income, class_name: "font-semibold") %>
     </p>
   </div>
 <% end %>

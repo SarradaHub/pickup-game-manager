@@ -10,6 +10,11 @@
 #     schedule: at 5am every day
 
 production:
+  # O patron-team grava cadastros e rodadas direto no banco, sem passar pelo Rails.
+  sync_pending_daily_payments:
+    class: Payments::SyncPendingDailyPaymentsJob
+    queue: default
+    schedule: every 5 minutes
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12

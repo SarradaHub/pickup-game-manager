@@ -4,6 +4,8 @@ class DashboardController < ApplicationController
   RECENT_ITEMS_LIMIT = 5
   DEBTORS_DISPLAY_LIMIT = 10
 
+  include SyncsDailyCharges
+
   def index
     load_quick_stats
     load_recent_activity
@@ -60,6 +62,7 @@ class DashboardController < ApplicationController
     @total_athletes = Athlete.count
     @upcoming_matches = Match.where(date: Time.zone.today..).order(:date).limit(UPCOMING_MATCHES_LIMIT)
     @pending_payments = Payment.pending.count
+    @payment_totals = Payment.totals
     @total_matches = Match.count
     @upcoming_matches_limit = UPCOMING_MATCHES_LIMIT
   end

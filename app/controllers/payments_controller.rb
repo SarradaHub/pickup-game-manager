@@ -1,7 +1,8 @@
 class PaymentsController < ApplicationController
   include Listable
+  include SyncsDailyCharges
 
-  before_action :set_payment, only: %i(show edit update destroy)
+  before_action :set_payment, only: %i(show edit update destroy pay)
 
   SORTS = {
     "recentes" => { label: "Data (mais recente)", order: { date: :desc, id: :desc } },
@@ -15,6 +16,7 @@ class PaymentsController < ApplicationController
     scope = scope.where(*ilike(%w(people.name payments.description), search_term)) if search_term
     scope = scope.where(status: filter_value(:status)) if filter_value(:status)
     @payments = paginate(sorted(scope))
+    @payment_totals = Payment.totals
   end
 
   def show; end
@@ -48,6 +50,15 @@ class PaymentsController < ApplicationController
         format.html { render(:edit, status: :unprocessable_content) }
         format.json { render(json: @payment.errors, status: :unprocessable_content) }
       end
+    end
+  end
+
+  def pay
+    @payment.update!(status: "paid")
+
+    respond_to do |format|
+      format.html { redirect_back_or_to(@payment, notice: "Pagamento marcado como pago.", status: :see_other) }
+      format.json { render(:show, status: :ok, location: @payment) }
     end
   end
 

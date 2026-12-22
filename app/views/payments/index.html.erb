@@ -5,6 +5,8 @@
 
   <%= render "shared/finance_tabs" %>
 
+  <%= render "payments/totals", totals: @payment_totals %>
+
   <%= render "shared/list_toolbar", url: pagamentos_path, frame: list_frame_id(:payments), placeholder: "Buscar por atleta ou descrição" %>
 
   <%= turbo_frame_tag list_frame_id(:payments), class: "md:col-span-12", target: "_top" do %>

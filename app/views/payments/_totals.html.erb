@@ -1,0 +1,9 @@
+<%# Recebido/A receber de todos os pagamentos de atletas, sem filtro de período. %>
+<section class="md:col-span-12" aria-label="Totais de pagamentos dos atletas">
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <%= render "dashboard/stat_card", icon: "circle-check", title: "Recebido", value: totals[:received], currency: true,
+                                      value_color: "text-emerald-700", card_color: "success" %>
+    <%= render "dashboard/stat_card", icon: "⏳", title: "A receber", value: totals[:pending], currency: true,
+                                      value_color: "text-amber-700", card_color: "warning" %>
+  </div>
+</section>

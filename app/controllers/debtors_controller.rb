@@ -1,5 +1,6 @@
 class DebtorsController < ApplicationController
   include Listable
+  include SyncsDailyCharges
 
   SORTS = {
     "maior_divida" => { label: "Maior dívida", order: Arel.sql("SUM(payments.amount) DESC, people.name ASC") },
@@ -13,6 +14,7 @@ class DebtorsController < ApplicationController
       scope = scope.left_joins(:person_profile).where(*ilike(%w(people.name person_profiles.phone), search_term))
     end
     @debtors = paginate(sorted(scope))
+    @payment_totals = Payment.totals
   end
 
   private

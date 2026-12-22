@@ -62,6 +62,14 @@ module UiHelper
     end
   end
 
+  def pay_button(payment, size: :base, **options)
+    return unless payment.pending?
+
+    classes = [button_classes(variant: :secondary, size: size), options.delete(:class)].compact_blank.join(" ")
+    button_to("Marcar como pago", pay_payment_path(payment), method: :patch, class: classes,
+                                                             form: { data: { turbo_frame: "_top" } }, **options)
+  end
+
   # Destructive submit confirmed by shared/_confirm_modal (Turbo's confirm method is replaced there).
   def destroy_button(label, path, confirm:, size: :base, **options)
     classes = [button_classes(variant: :danger, size: size), options.delete(:class)].compact_blank.join(" ")
