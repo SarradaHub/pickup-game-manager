@@ -50,6 +50,12 @@
         <% end %>
       </ul>
     </nav>
+
+    <%= button_to session_path, method: :delete, title: current_admin_email,
+                  class: "inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-gray-700 hover:bg-gray-100" do %>
+      <%= icon("right-from-bracket", class_name: "fa-fw") %>
+      <span>Sair</span>
+    <% end %>
   </div>
 </header>
 

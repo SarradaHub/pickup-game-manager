@@ -3,6 +3,8 @@ module Api
     class BaseController < ApplicationController
       include IdentityAuthentication
 
+      allow_unauthenticated_access
+
       protect_from_forgery with: :null_session
 
       private
