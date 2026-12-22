@@ -3,16 +3,17 @@
   <div class="<%= ListHelper::TABLE_WRAPPER_CLASSES %>">
     <table class="<%= ListHelper::TABLE_CLASSES %>">
       <thead class="bg-gray-50">
-        <tr><%= list_th "Data" %><%= list_th "Atleta" %><%= list_th "Jogo" %><%= list_th "Situação" %><%= list_th "Valor", align: :right %></tr>
+        <tr><%= list_th "Data" %><%= list_th "Atleta" %><%= list_th "Jogo" %><%= list_th "Situação" %><%= list_th "Valor", align: :right %><%= list_th "Ações", align: :right %></tr>
       </thead>
       <tbody id="payments" class="divide-y divide-gray-100">
         <% @payments.each do |payment| %>
           <tr id="<%= dom_id(payment, :row) %>" class="hover:bg-gray-50">
             <%= list_td { ui_link_to(l(payment.date, format: "%d/%m/%Y"), payment_path(payment), class: "font-medium tabular-nums", aria: { label: "Pagamento de #{payment.athlete&.name} em #{l(payment.date, format: '%d/%m/%Y')}" }) } %>
             <%= list_td payment.athlete&.name %>
-            <%= list_td payment.match&.location %>
+            <%= list_td payment_match_label(payment) %>
             <%= list_td { payment_status_badge(payment.status) } %>
-            <%= list_td(align: :right) { format_brl(payment.amount, tipo: payment.status == "pending" ? :expense : :income, class_name: "font-semibold") } %>
+            <%= list_td(align: :right) { format_brl(payment.amount, tipo: payment.pending? ? :expense : :income, class_name: "font-semibold") } %>
+            <%= list_td(align: :right) { pay_button(payment, size: :sm) } %>
           </tr>
         <% end %>
       </tbody>
@@ -21,10 +22,11 @@
   <ul class="grid gap-3 md:hidden" aria-label="Pagamentos">
     <% @payments.each do |payment| %>
       <%= render "shared/list_card", title: payment.athlete&.name || "Pagamento", path: payment_path(payment),
-                                     lines: [format_brl(payment.amount, tipo: payment.status == "pending" ? :expense : :income, class_name: "font-semibold"),
-                                             safe_join([l(payment.date, format: "%d/%m/%Y"), payment.match&.location].compact, " · ")],
+                                     lines: [format_brl(payment.amount, tipo: payment.pending? ? :expense : :income, class_name: "font-semibold"),
+                                             safe_join([l(payment.date, format: "%d/%m/%Y"), payment_match_label(payment)].compact, " · ")],
                                      badge: payment_status_badge(payment.status),
-                                     actions: ui_link_to("Editar", edit_payment_path(payment), class: "relative z-10 min-w-[44px]") %>
+                                     actions: safe_join([pay_button(payment, size: :sm, class: "relative z-10"),
+                                                         ui_link_to("Editar", edit_payment_path(payment), class: "relative z-10 min-w-[44px]")].compact, " ") %>
     <% end %>
   </ul>
   <%= render "shared/pagination", pagy: @pagy, frame: list_frame_id(:payments) %>

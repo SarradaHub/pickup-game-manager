@@ -27,6 +27,14 @@ module ListHelper
                           "#{BADGE_TONES.fetch(tone, BADGE_TONES[:neutral])}")
   end
 
+  def payment_match_label(payment)
+    payment.match ? payment.match.location : "Sem jogo"
+  end
+
+  def payment_status_options
+    PAYMENT_STATUS.map { |status, (label, _tone)| [label, status] }
+  end
+
   def payment_status_badge(status)
     label, tone = PAYMENT_STATUS.fetch(status.to_s, [status.to_s.humanize, :neutral])
     text_badge(label, tone: tone)

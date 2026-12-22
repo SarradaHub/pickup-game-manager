@@ -1,5 +1,6 @@
 class AthletesController < ApplicationController
   include Listable
+  include SyncsDailyCharges
 
   before_action :set_athlete, only: %i(show edit update destroy)
 

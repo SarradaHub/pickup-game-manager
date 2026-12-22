@@ -16,6 +16,8 @@
       <%= render 'dashboard/stat_card', icon: '📈', title: 'Lucro do Mês', value: @monthly_summary[:profit], value_color: @monthly_summary[:profit] >= 0 ? 'text-emerald-700' : 'text-red-700', currency: true, card_color: @monthly_summary[:profit] >= 0 ? 'success' : 'error' %>
       <%= render 'dashboard/stat_card', icon: '📊', title: 'Ano até Hoje', value: @yearly_summary[:profit], value_color: @yearly_summary[:profit] >= 0 ? 'text-emerald-700' : 'text-red-700', currency: true, card_color: @yearly_summary[:profit] >= 0 ? 'info' : 'warning' %>
     </div>
+    <h3 class="mt-6 mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-600">Pagamentos dos atletas</h3>
+    <%= render "payments/totals", totals: @payment_totals %>
   </section>
 
   <!-- Cash Flow Chart -->

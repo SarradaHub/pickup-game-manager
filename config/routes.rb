@@ -19,7 +19,9 @@ Rails.application.routes.draw do
   end
 
   # Legacy routes (keep for backward compatibility)
-  resources :payments
+  resources :payments do
+    patch :pay, on: :member
+  end
   resources :matches
   resources :athletes
   resources :expenses

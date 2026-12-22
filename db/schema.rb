@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -59,6 +59,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_220000) do
     t.bigint "friendly_category_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "daily_charges_started_at"
     t.index ["daily_category_id"], name: "index_financial_settings_on_daily_category_id"
     t.index ["friendly_category_id"], name: "index_financial_settings_on_friendly_category_id"
     t.index ["monthly_category_id"], name: "index_financial_settings_on_monthly_category_id"
@@ -80,6 +81,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_220000) do
     t.index ["transaction_category_id"], name: "index_incomes_on_transaction_category_id"
   end
 
+  create_table "payment_waivers", force: :cascade do |t|
+    t.uuid "person_id", null: false
+    t.date "billing_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["person_id", "billing_on"], name: "index_payment_waivers_on_person_id_and_billing_on", unique: true
+  end
+
   create_table "payments", force: :cascade do |t|
     t.date "date"
     t.string "status"
@@ -89,7 +98,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_220000) do
     t.datetime "updated_at", null: false
     t.bigint "transaction_category_id", null: false
     t.uuid "person_id", null: false
-    t.uuid "session_id", null: false
+    t.uuid "session_id"
+    t.boolean "auto_generated", default: false, null: false
+    t.date "billing_on"
+    t.index ["person_id", "billing_on"], name: "index_payments_on_auto_daily_charge", unique: true, where: "auto_generated"
+    t.index ["person_id", "date"], name: "index_payments_on_person_id_and_date"
     t.index ["person_id"], name: "index_payments_on_person_id"
     t.index ["session_id"], name: "index_payments_on_session_id"
     t.index ["transaction_category_id"], name: "index_payments_on_transaction_category_id"
@@ -327,6 +340,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_220000) do
   add_foreign_key "financial_settings", "transaction_categories", column: "monthly_category_id"
   add_foreign_key "goalkeepers", "people", on_delete: :cascade
   add_foreign_key "incomes", "transaction_categories"
+  add_foreign_key "payment_waivers", "people", on_delete: :cascade
   add_foreign_key "payments", "people"
   add_foreign_key "payments", "sessions"
   add_foreign_key "payments", "transaction_categories"

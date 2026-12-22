@@ -5,6 +5,8 @@
 
   <%= render "shared/finance_tabs" %>
 
+  <%= render "payments/totals", totals: @payment_totals %>
+
   <%= render "shared/list_toolbar", url: devedores_path, frame: list_frame_id(:debtors), placeholder: "Buscar por nome ou telefone" %>
 
   <%= turbo_frame_tag list_frame_id(:debtors), class: "md:col-span-12", target: "_top" do %>
