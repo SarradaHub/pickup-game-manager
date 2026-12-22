@@ -10,7 +10,7 @@ jobs:
   lint:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: 3.3.14
@@ -36,7 +36,7 @@ jobs:
       POSTGRES_HOST: localhost
       POSTGRES_DB: pickup_game_manager_test
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: 3.3.14
@@ -63,7 +63,7 @@ jobs:
       POSTGRES_HOST: localhost
       POSTGRES_DB: pickup_game_manager_test
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: 3.3.14
