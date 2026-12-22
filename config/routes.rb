@@ -10,7 +10,13 @@ Rails.application.routes.draw do
     end
   end
 
-  resource :session, path: "entrar", only: %i(new create destroy), path_names: { new: "" }
+  resource :session, path: "entrar", only: %i(new create destroy), path_names: { new: "" } do
+    resource :password_reset, path: "esqueci", only: %i(new create), path_names: { new: "" }
+    resource :callback, path: "retorno", only: %i(show create), controller: "session_callbacks"
+    resource :password, path: "senha", only: %i(edit update), path_names: { edit: "" }
+    resources :social_sign_ins, path: "social", param: :provider, only: :show,
+                                constraints: { provider: Regexp.union(SupabaseAuth::PROVIDERS.keys) }
+  end
 
   # Legacy routes (keep for backward compatibility)
   resources :payments

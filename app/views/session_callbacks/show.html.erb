@@ -1,0 +1,14 @@
+<% content_for :title, "Entrando" %>
+
+<%= render layout: "sessions/card", locals: { subtitle: "Conferindo o seu acesso." } do %>
+  <div data-controller="auth-callback" class="space-y-4">
+    <p data-auth-callback-target="message" class="text-sm text-gray-700" role="status">Aguarde…</p>
+    <%= form_with url: session_callback_path, data: { auth_callback_target: "form" }, class: "hidden" do |form| %>
+      <%= form.hidden_field :access_token, data: { auth_callback_target: "token" } %>
+      <%= form.hidden_field :type, data: { auth_callback_target: "type" } %>
+    <% end %>
+    <p class="text-center text-sm">
+      <%= link_to "Voltar para Entrar", new_session_path, class: "font-medium text-primary-600 hover:text-primary-700" %>
+    </p>
+  </div>
+<% end %>

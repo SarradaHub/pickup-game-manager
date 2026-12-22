@@ -1,0 +1,15 @@
+<% content_for :title, "Esqueci minha senha" %>
+
+<%= render layout: "sessions/card", locals: { subtitle: "Enviaremos um link para criar uma nova senha." } do %>
+  <%= form_with url: session_password_reset_path, class: "space-y-5" do |form| %>
+    <div>
+      <%= form.label :email, "E-mail", class: "block text-sm font-medium text-neutral-700 mb-1" %>
+      <%= form.email_field :email, value: params[:email], required: true, autofocus: true, autocomplete: "username",
+                                   class: "w-full px-4 py-2 text-base text-neutral-900 bg-white border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent" %>
+    </div>
+    <%= form.submit "Enviar link", class: "#{button_classes} w-full" %>
+  <% end %>
+  <p class="text-center text-sm">
+    <%= link_to "Voltar para Entrar", new_session_path, class: "font-medium text-primary-600 hover:text-primary-700" %>
+  </p>
+<% end %>
