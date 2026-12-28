@@ -1,0 +1,89 @@
+<section class="<%= planning_card_classes %>" aria-labelledby="simulador-title">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-4">
+    <div>
+      <h2 id="simulador-title" class="text-lg font-semibold text-gray-900">Simulador de desconto — Evento trimestral</h2>
+      <p class="mt-1 text-sm text-gray-500">Avalie o impacto de descontos de inscrição antecipada no fechamento do evento e no caixa. O percentual altera a inscrição do mensalista em relação à referência do evento.</p>
+    </div>
+    <%= ui_link_to "Novo evento", new_planned_event_path, class: "text-sm" %>
+  </div>
+
+  <% if @future_events.any? %>
+    <% if @future_events.many? %>
+      <%= form_with url: planejamento_path, method: :get, class: "mb-4" do %>
+        <label class="grid gap-1 text-sm" for="evento">
+          <span class="font-medium text-gray-600">Evento</span>
+          <%= select_tag :evento, options_from_collection_for_select(@future_events, :id, :name, @simulator_event.id),
+                         class: planning_input_classes, onchange: "this.form.requestSubmit()" %>
+        </label>
+        <%= hidden_field_tag :desconto, @discount_percent %>
+      <% end %>
+    <% end %>
+
+    <p class="mb-4 text-sm text-gray-600">
+      <%= @simulator_event.name %> · <%= l(@simulator_event.date, format: "%d/%m/%Y") %> ·
+      <%= @simulator.people %> inscritos · custo <%= brl(@simulator.cost) %>
+    </p>
+
+    <%= form_with url: planejamento_path, method: :get, data: { controller: "planning", turbo_frame: "discount_totals" },
+                  class: "mb-4 grid gap-2" do %>
+      <%= hidden_field_tag :evento, @simulator_event.id if @future_events.many? %>
+      <label class="text-sm font-medium text-gray-600" for="desconto">Desconto na inscrição (%)</label>
+      <div class="grid grid-cols-[minmax(0,1fr)_6.5rem] items-center gap-4">
+        <%= range_field_tag :desconto_slider, @discount_percent, min: 0, max: @setting.max_discount_percent, step: 1, id: "desconto",
+                            class: "min-h-[44px] w-full accent-secondary-600",
+                            data: { action: "input->planning#syncSlider" } %>
+        <%= number_field_tag :desconto, @discount_percent, min: 0, max: @setting.max_discount_percent, step: 1, id: "desconto_numero",
+                             class: "#{planning_input_classes} tabular-nums",
+                             aria: { label: "Percentual de desconto" },
+                             data: { action: "input->planning#syncNumber" } %>
+      </div>
+      <noscript><%= submit_tag "Simular", class: button_classes(variant: :secondary) %></noscript>
+    <% end %>
+
+    <%= turbo_frame_tag "discount_totals" do %>
+      <p class="mb-3 flex items-baseline justify-end gap-3 tabular-nums" aria-live="polite">
+        <span class="font-semibold"><%= @discount_percent %>%</span>
+        <span class="font-semibold"><%= brl(@simulation[:monthly_fee]) %></span>
+      </p>
+      <div data-sim-totals class="grid grid-cols-1 gap-4 rounded-lg bg-gray-100 p-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <p class="text-xs font-medium text-gray-500">Diarista paga</p>
+          <p class="text-xl font-semibold tabular-nums"><%= brl_or_dash(@simulation[:daily_fee]) %></p>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-gray-500">Desconto</p>
+          <p class="text-xl font-semibold tabular-nums text-amber-700"><%= brl_or_dash(@simulation[:monthly_discount]) %></p>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-gray-500">Resultado</p>
+          <p class="text-xl font-semibold tabular-nums <%= @event_result.negative? ? "text-red-700" : "text-emerald-700" %>"><%= brl(@event_result) %></p>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-gray-500">Caixa após o evento</p>
+          <p class="text-xl font-semibold tabular-nums <%= @cash_after_event.negative? ? "text-red-700" : "text-emerald-700" %>"><%= brl(@cash_after_event) %></p>
+        </div>
+      </div>
+    <% end %>
+
+    <div class="mt-6">
+      <h3 class="mb-2 text-base font-semibold text-gray-900">Próximos eventos</h3>
+      <ul class="divide-y divide-gray-100 text-sm">
+        <% @event_break_evens.each do |event, break_even| %>
+          <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+            <span>
+              <%= ui_link_to event.name, event, class: "font-semibold" %>
+              <span class="text-gray-500"><%= l(event.date, format: "%d/%m/%Y") %></span>
+            </span>
+            <span class="flex items-center gap-3">
+              <span>Custo <%= brl(break_even.cost) %></span>
+              <%= planning_status_badge(break_even.status) %>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% else %>
+    <p class="text-sm text-gray-600">Nenhum evento futuro. Crie um evento para simular o desconto.</p>
+    <p class="mt-3"><%= link_to "Criar evento", new_planned_event_path, class: button_classes %></p>
+  <% end %>
+</section>

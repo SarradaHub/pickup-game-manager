@@ -13,7 +13,7 @@ RSpec.describe(PlannedEvent, type: :model) do
       event = build_event
 
       expect(event).to(have_attributes(line_per_team: 8, goalkeepers_per_team: 1, monthly_registration: 50,
-                                       daily_registration: 100))
+                                       daily_registration: 100, mensalista_percent: 40))
       expect(event.people).to(eq(45))
       expect(event.goalkeepers).to(eq(5))
     end
@@ -50,7 +50,7 @@ RSpec.describe(PlannedEvent, type: :model) do
   end
 
   describe "validations" do
-    it "exige nome, data e 4 a 6 times" do
+    it "exige nome, data e times dentro da faixa configurada" do
       event = described_class.new(teams: 7, prize_tier: "gold")
 
       expect(event).not_to(be_valid)

@@ -139,7 +139,7 @@ RSpec.describe("Listas com busca, filtro, ordenação e paginação", type: :req
 
     it "ordena por maior valor" do
       get pagamentos_path, params: { sort: "maior_valor" }
-      values = frame("payments_list").css("tbody tr td:last-child").map do |td|
+      values = frame("payments_list").css("tbody tr td:nth-child(5)").map do |td|
         td.text.delete("^0-9,").tr(",", ".").to_f
       end
 
@@ -164,7 +164,7 @@ RSpec.describe("Listas com busca, filtro, ordenação e paginação", type: :req
 
     it "ordena despesas pelo maior total" do
       get despesas_path, params: { sort: "maior_valor" }
-      totals = frame("expenses_list").css("tbody tr td:last-child").map do |td|
+      totals = frame("expenses_list").css("tbody tr td:nth-child(5)").map do |td|
         td.text.delete("^0-9,").tr(",", ".").to_f
       end
 
@@ -202,7 +202,7 @@ RSpec.describe("Listas com busca, filtro, ordenação e paginação", type: :req
 
     get root_path
 
-    expect(page.at_xpath("//a[normalize-space()='Ver todos os devedores']")["href"]).to(eq("/devedores"))
+    expect(page.at_xpath("//a[normalize-space()='Ver todos']")["href"]).to(eq("/devedores"))
   end
 end
 # rubocop:enable Rails/SkipsModelValidations

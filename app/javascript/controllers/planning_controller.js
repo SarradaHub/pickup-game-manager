@@ -7,6 +7,18 @@ export default class extends Controller {
     clearTimeout(this.timeout)
   }
 
+  syncSlider(event) {
+    const number = this.element.querySelector("#desconto_numero")
+    if (number) number.value = event.currentTarget.value
+    this.submit()
+  }
+
+  syncNumber(event) {
+    const slider = this.element.querySelector("#desconto")
+    if (slider) slider.value = event.currentTarget.value
+    this.submit()
+  }
+
   submit() {
     clearTimeout(this.timeout)
     this.timeout = setTimeout(() => {
@@ -20,6 +32,7 @@ export default class extends Controller {
     if (!frame) return
 
     frame.setAttribute("aria-busy", "true")
+    frame.querySelector("[data-sim-totals]")?.setAttribute("aria-busy", "true")
     const clear = () => frame.removeAttribute("aria-busy")
     frame.addEventListener("turbo:frame-load", clear, { once: true })
     frame.addEventListener("turbo:fetch-request-error", clear, { once: true })

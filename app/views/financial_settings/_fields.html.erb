@@ -1,0 +1,76 @@
+<%= form_with model: setting, url: financial_setting_path, method: :patch, class: "grid gap-6" do |f| %>
+  <% if setting.errors.any? %>
+    <div class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+      <ul class="list-inside list-disc">
+        <% setting.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <% {
+    "Rotina mensal" => {
+      rent: "Aluguel mensal (R$)", monthly_fee: "Mensalidade (R$)", daily_fee: "Diária (R$)",
+      friendly_fee: "Amistoso por jogador (R$)", weekend_floor: "Piso por fim de semana (jogadores)",
+      weekends_per_month: "Fins de semana por mês", months_per_quarter: "Meses por trimestre",
+    },
+    "Evento trimestral" => {
+      monthly_registration: "Inscrição de referência do mensalista (R$)",
+      daily_registration: "Inscrição de referência do diarista (R$)",
+      line_per_team: "Jogadores de linha por time", goalkeepers_per_team: "Goleiros por time",
+      matches_per_event: "Partidas por evento", cost_per_match: "Custo por partida (R$)",
+      bbq_per_person: "Churrasco por pessoa (R$)", goalkeeper_extra: "Acréscimo por goleiro (R$)",
+      prize_economic: "Premiação econômica (R$)", prize_medium: "Premiação média (R$)",
+      prize_maximum: "Premiação máxima (R$)",
+    },
+  }.each_with_index do |(title, fields), index| %>
+    <%= form_section title, number: index + 1, columns: "sm:grid-cols-2 lg:grid-cols-3" do %>
+      <% fields.each do |field, label| %>
+        <label class="grid gap-1 text-sm">
+          <span><%= label %></span>
+          <% money = FinancialSetting::MONEY_FIELDS.include?(field) %>
+          <%= f.number_field field, min: 0, step: money ? "0.01" : "1",
+                             value: money ? money_input_value(f.object.public_send(field)) : f.object.public_send(field),
+                             class: planning_input_classes %>
+        </label>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= form_section "Regras do jogo", number: 3, columns: "sm:grid-cols-2 lg:grid-cols-3",
+                                    description: "Limites e proporções usados nas contas, nos jogos e no painel." do %>
+    <% {
+      mensalista_percent: "Mensalistas no evento (%)",
+      max_discount_percent: "Desconto máximo no simulador (%)",
+      event_teams_min: "Mínimo de times no evento",
+      event_teams_max: "Máximo de times no evento",
+      projection_months: "Meses da projeção e do histórico",
+      cash_flow_months: "Meses no fluxo de caixa",
+      cash_flow_years: "Anos no fluxo de caixa",
+      capacity_min: "Mínimo de vagas do jogo",
+      capacity_max: "Máximo de vagas do jogo",
+      friendly_teams: "Times no exemplo do amistoso",
+      friendly_players_per_team: "Jogadores por time no exemplo do amistoso",
+    }.each do |field, label| %>
+      <label class="grid gap-1 text-sm">
+        <span><%= label %></span>
+        <%= f.number_field field, min: 0, step: 1, class: planning_input_classes %>
+      </label>
+    <% end %>
+    <label class="grid gap-1 text-sm sm:col-span-2 lg:col-span-3">
+      <span>Formatos de jogo, um por linha</span>
+      <%= f.text_area :match_formats, rows: 3, class: planning_input_classes %>
+    </label>
+  <% end %>
+
+  <%= form_section "Categorias de pagamento e receita", number: 4, columns: "sm:grid-cols-3",
+                                                        description: "Diz ao planejamento qual categoria é mensalidade, diária e amistoso." do %>
+    <% { monthly_category_id: "Mensalidade", daily_category_id: "Diária", friendly_category_id: "Amistoso" }.each do |field, label| %>
+      <label class="grid gap-1 text-sm">
+        <span><%= label %></span>
+        <%= f.collection_select field, categories, :id, :name, { include_blank: "Sem categoria" }, class: planning_input_classes %>
+      </label>
+    <% end %>
+  <% end %>
+
+  <div><%= f.submit "Salvar configuração", class: "#{button_classes} w-full sm:w-auto" %></div>
+<% end %>

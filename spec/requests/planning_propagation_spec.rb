@@ -42,7 +42,7 @@ RSpec.describe("Padrões do planejamento propagados", type: :request) do
     get edit_financial_setting_path
 
     expect(page.css("main fieldset legend").map { |legend| legend.text.squish })
-      .to(eq(["1. Rotina mensal", "2. Evento trimestral", "3. Categorias de pagamento e receita"]))
+      .to(eq(["1. Rotina mensal", "2. Evento trimestral", "3. Regras do jogo", "4. Categorias de pagamento e receita"]))
     expect(text_inputs.pluck("class")).to(all(include("text-base", "min-h-[44px]")))
   end
 
@@ -56,7 +56,19 @@ RSpec.describe("Padrões do planejamento propagados", type: :request) do
         expect(page.at_css("label[for='income_#{field}']")).to(be_present)
         expect(input["class"]).to(include("text-base", "min-h-[44px]"))
       end
-      expect(page.css("#income_transaction_category_id option").map(&:text)).to(include("daily", "monthly"))
+      expect(page.css("#income_transaction_category_id option").map(&:text)).to(include("daily", "monthly", "Outros"))
+    end
+
+    it "cadastra a receita com a origem Outros" do
+      get new_income_path
+      category = TransactionCategory.find_by!(name: "Outros")
+
+      expect do
+        post(incomes_path,
+             params: { income: { transaction_category_id: category.id, unit_value: "40", date: "2027-01-10" } })
+      end.to(change(Income, :count).by(1))
+
+      expect(Income.order(:id).last.transaction_category).to(eq(category))
     end
 
     it "cria a receita com os campos restaurados" do
@@ -106,12 +118,12 @@ RSpec.describe("Padrões do planejamento propagados", type: :request) do
   end
 
   it "Painel usa empty state com ícone, frase e primeira ação" do
-    [Payment, Expense, AthleteMatch, Athlete, Match].each(&:delete_all)
+    [Payment, Income, Expense, AthleteMatch, Athlete, Match].each(&:delete_all)
 
     get root_path
 
-    states = page.css("main div.flex-col.items-center.text-center:has(> span > i)")
-    expect(states.map { |state| state.at_css("a")&.text&.strip })
-      .to(include("Registrar pagamento", "Registrar despesa", "Cadastrar atleta", "Agendar jogo"))
+    expect(response.body).to(include("Nenhum jogo agendado.", "Nenhum lançamento ainda."))
+    expect(page.css("section[aria-labelledby='quick-actions-title'] a").map { |link| link.text.squish })
+      .to(include("Registrar pagamento", "Lançar despesa", "Cadastrar atleta", "Agendar novo jogo"))
   end
 end

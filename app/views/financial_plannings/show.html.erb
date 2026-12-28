@@ -1,24 +1,119 @@
-<% content_for :title, "Planejamento da pelada" %>
+<% content_for :title, "Planejamento financeiro" %>
 
-<div class="grid grid-cols-1 gap-6 py-6">
-  <% header_actions = capture do %>
-    <%= link_to "Configuração", edit_financial_setting_path, class: button_classes(variant: :secondary, size: :sm) %>
-    <%= link_to "Novo evento", new_planned_event_path, class: button_classes(size: :sm) %>
-  <% end %>
-  <%= page_header "Planejamento da pelada",
-                  subtitle: "Caixa de hoje, projeção da rotina e o equilíbrio de cada evento trimestral.",
-                  extra: ui_link_to("Voltar ao painel", root_path, class: "text-sm"),
-                  actions: header_actions,
+<div class="flex flex-col gap-6">
+  <%= page_header "Planejamento financeiro",
+                  subtitle: "Caixa real de hoje, projeção mensal em três cenários e simulação de desconto para o próximo evento trimestral.",
                   wrapper: nil %>
 
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    <%= render "financial_plannings/cash_card", outlook: @outlook %>
-    <%= render "financial_plannings/routine_card", routine: @routine, setting: @setting %>
-    <%= render "financial_plannings/friendly_card", form: @friendly_income, recent: @recent_friendlies, setting: @setting %>
-  </div>
+  <section class="rounded-xl border p-6 <%= @outlook.current.negative? ? "border-red-300 bg-red-100 text-red-700" : "border-emerald-200 bg-emerald-100 text-emerald-800" %>"
+           aria-labelledby="caixa-atual-title">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 id="caixa-atual-title" class="text-lg font-semibold">Caixa atual consolidado</h2>
+        <p class="mt-1 text-[0.9375rem]">
+          Pagamentos quitados (<%= brl(@outlook.breakdown[:payments]) %>) + Receitas extras (<%= brl(@outlook.breakdown[:incomes]) %>) − Despesas (<%= brl(@outlook.breakdown[:expenses]) %>)
+        </p>
+      </div>
+      <p class="font-display text-3xl font-semibold tabular-nums"><%= brl(@outlook.current) %></p>
+    </div>
+  </section>
 
-  <%= render "financial_plannings/projection_card", projection: @projection, routine: @routine, outlook: @outlook,
-                                                    next_event: @event_break_evens.keys.first %>
-  <%= render "financial_plannings/events_card", break_evens: @event_break_evens %>
-  <%= render "financial_plannings/sample_card", sample: @sample %>
+  <section class="<%= planning_card_classes %>" aria-labelledby="projecao-title">
+    <div class="mb-4 flex flex-wrap items-start justify-between gap-2 border-b border-gray-200 pb-4">
+      <div>
+        <h2 id="projecao-title" class="text-lg font-semibold text-gray-900">Projeção da rotina mensal</h2>
+        <p class="mt-1 text-sm text-gray-500">Despesas previstas não entram no caixa real; servem apenas para testar o ponto de equilíbrio.</p>
+      </div>
+      <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-gray-700">Despesa prevista: <%= brl(@setting.rent) %>/mês</span>
+    </div>
+    <% if @projection.empty? %>
+      <p class="text-sm text-gray-600">Sem pagamentos nos últimos <%= @setting.projection_months %> meses. Lance pagamentos mensais e diários para projetar o caixa.</p>
+    <% else %>
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <% @projection.scenarios.each_value do |scenario| %>
+          <% surplus = scenario.surplus %>
+          <article class="flex flex-col gap-2 rounded-xl border p-4 <%= scenario.key == :realistic ? "border-secondary-600 bg-white" : "border-gray-200 bg-gray-50" %>">
+            <div class="flex items-center justify-between gap-2">
+              <strong class="font-display text-[1.0625rem]"><%= scenario.label %></strong>
+              <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold <%= surplus.negative? ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-800" %>">
+                <%= surplus.negative? ? "Déficit" : "Fecha positivo" %>
+              </span>
+            </div>
+            <p class="text-[0.8125rem] text-gray-500"><%= scenario.mensalistas %> mensalistas · <%= scenario.diarias %> diárias</p>
+            <div class="flex justify-between text-sm"><span>Receita prevista</span><strong class="tabular-nums text-emerald-700"><%= brl(scenario.revenue) %></strong></div>
+            <div class="flex justify-between text-sm"><span>Despesa prevista</span><strong class="tabular-nums text-red-700"><%= brl(@setting.rent) %></strong></div>
+            <div class="flex justify-between border-t border-gray-200 pt-1 text-sm font-semibold"><span>Saldo projetado</span><strong class="tabular-nums <%= surplus.negative? ? "text-red-700" : "text-emerald-700" %>"><%= brl(surplus) %></strong></div>
+          </article>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+
+  <%= render "financial_plannings/simulator" %>
+
+  <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xs" data-controller="disclosure">
+    <button type="button" data-disclosure-target="button" data-action="disclosure#toggle" aria-expanded="false" aria-controls="planning-config"
+            class="flex min-h-[44px] w-full items-center justify-between gap-4 px-6 py-4 text-left hover:bg-gray-50">
+      <span>
+        <span class="block text-lg font-semibold text-gray-900">Configuração e amistosos</span>
+        <span class="mt-1 block text-sm text-gray-500">Valores da rotina, do evento trimestral, categorias e lançamento de amistoso.</span>
+      </span>
+      <%= icon("chevron-down", class_name: "disclosure-chevron fa-fw text-gray-500") %>
+    </button>
+    <div id="planning-config" data-disclosure-target="body" hidden class="grid gap-6 border-t border-gray-200 p-6">
+      <%= render "financial_plannings/routine_card", routine: @routine, setting: @setting %>
+      <%= render "financial_settings/fields", setting: @setting, categories: @categories %>
+      <%= render "financial_plannings/friendly_card", form: @friendly_income, recent: @recent_friendlies, setting: @setting %>
+      <p><%= ui_link_to "Abrir configuração em página própria", edit_financial_setting_path %></p>
+    </div>
+  </section>
+
+  <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xs" data-controller="disclosure">
+    <button type="button" data-disclosure-target="button" data-action="disclosure#toggle" aria-expanded="false" aria-controls="planning-history"
+            class="flex min-h-[44px] w-full items-center justify-between gap-4 px-6 py-4 text-left hover:bg-gray-50">
+      <span>
+        <span class="block text-lg font-semibold text-gray-900">Amostra histórica</span>
+        <span class="mt-1 block text-sm text-gray-500">Desempenho mensal de presença, receita, despesa e margem operacional.</span>
+      </span>
+      <%= icon("chevron-down", class_name: "disclosure-chevron fa-fw text-gray-500") %>
+    </button>
+    <div id="planning-history" data-disclosure-target="body" hidden class="border-t border-gray-200 p-6">
+      <div class="<%= ListHelper::TABLE_WRAPPER_CLASSES %>">
+        <table class="<%= ListHelper::TABLE_CLASSES %>">
+          <thead class="bg-gray-50">
+            <tr>
+              <%= list_th "Mês" %><%= list_th "Jogos", align: :right %><%= list_th "Presença média", align: :right %>
+              <%= list_th "Receita", align: :right %><%= list_th "Despesa", align: :right %><%= list_th "Resultado", align: :right %>
+            </tr>
+          </thead>
+          <tbody>
+            <% @history.each do |row| %>
+              <tr class="even:bg-gray-50">
+                <%= list_td l(row.month, format: "%b/%Y").capitalize %>
+                <%= list_td row.games, align: :right %>
+                <%= list_td row.average_attendance, align: :right %>
+                <%= list_td(align: :right) { format_brl(row.income, tipo: :income) } %>
+                <%= list_td(align: :right) { format_brl(row.expenses, tipo: :expense) } %>
+                <%= list_td(align: :right) { format_brl(row.result, tipo: row.result.negative? ? :expense : :income, class_name: "font-semibold") } %>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <ul class="mt-4 grid gap-3 md:hidden">
+        <% @history.each do |row| %>
+          <li class="rounded-xl border border-gray-200 p-4">
+            <div class="flex items-start justify-between gap-2">
+              <strong><%= l(row.month, format: "%b/%Y").capitalize %></strong>
+              <span class="font-semibold tabular-nums <%= row.result.negative? ? "text-red-700" : "text-emerald-700" %>"><%= brl(row.result) %></span>
+            </div>
+            <p class="mt-2 text-sm tabular-nums text-gray-600"><%= row.games %> jogos · Rec <%= brl(row.income) %> · Desp <%= brl(row.expenses) %></p>
+          </li>
+        <% end %>
+      </ul>
+      <div class="mt-6">
+        <%= render "financial_plannings/sample_card", sample: @sample %>
+      </div>
+    </div>
+  </section>
 </div>

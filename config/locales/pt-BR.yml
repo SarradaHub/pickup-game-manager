@@ -52,14 +52,32 @@ pt-BR:
         rent: Aluguel mensal
         weekend_floor: Piso por fim de semana
         weekends_per_month: Fins de semana por mês
+        mensalista_percent: Mensalistas no evento
+        max_discount_percent: Desconto máximo
+        event_teams_min: Mínimo de times
+        event_teams_max: Máximo de times
+        projection_months: Meses da projeção
+        cash_flow_months: Meses no fluxo de caixa
+        cash_flow_years: Anos no fluxo de caixa
+        capacity_min: Mínimo de vagas
+        capacity_max: Máximo de vagas
+        friendly_teams: Times no amistoso
+        friendly_players_per_team: Jogadores por time no amistoso
+        match_formats: Formatos de jogo
       income:
         date: Data
         description: Descrição
         transaction_category: Categoria
         unit_value: Valor unitário
       match:
+        capacity: Vagas
+        court_cost: Custo da quadra
         date: Data
+        format: Formato
         location: Local
+        starts_at: Horário
+        status: Status
+        title: Título da pelada
       payment:
         amount: Valor
         athlete: Atleta

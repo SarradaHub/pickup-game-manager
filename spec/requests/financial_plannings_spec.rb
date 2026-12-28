@@ -34,7 +34,7 @@ RSpec.describe("Planejamento", type: :request) do
 
   describe "POST /planejamento/amistosos" do
     it "lança o amistoso no caixa" do
-      TransactionCategory.create!(name: "Amistoso")
+      TransactionCategory.find_or_create_by!(name: "Amistoso")
 
       expect do
         post(friendly_incomes_path, params: { friendly_income: { date: "2027-01-09", players: 16, fee: 15 } })
@@ -44,12 +44,12 @@ RSpec.describe("Planejamento", type: :request) do
       expect(response.body).to(include("Amistoso lançado com sucesso: R$ 240,00.", "R$ 240,00"))
     end
 
-    it "avisa quando falta a categoria de amistoso" do
-      post friendly_incomes_path, params: { friendly_income: { date: "2027-01-09", players: 16, fee: 15 } }
-      follow_redirect!
+    it "cria a categoria de amistoso quando ela ainda não existe e lança a receita" do
+      expect do
+        post(friendly_incomes_path, params: { friendly_income: { date: "2027-01-09", players: 16, fee: 15 } })
+      end.to(change(Income, :count).by(1))
 
-      expect(response.body).to(include("Escolha a categoria de amistoso na configuração"))
-      expect(Income.count).to(eq(0))
+      expect(FinancialSetting.current.friendly_category.name).to(eq("Amistoso"))
     end
   end
 
@@ -59,6 +59,31 @@ RSpec.describe("Planejamento", type: :request) do
 
       expect(response).to(redirect_to(planejamento_path))
       expect(FinancialSetting.current).to(have_attributes(rent: 700, monthly_fee: 40))
+    end
+
+    it "salva as regras do jogo e usa a nova divisão no evento seguinte" do
+      patch financial_setting_path, params: {
+        financial_setting: {
+          mensalista_percent: 50, event_teams_min: 3, event_teams_max: 3,
+          match_formats: "Futsal 5×5\nCampo 11×11", projection_months: 3
+        },
+      }
+
+      expect(response).to(redirect_to(planejamento_path))
+      setting = FinancialSetting.current
+      expect(setting).to(have_attributes(mensalista_percent: 50, event_teams_min: 3, projection_months: 3))
+      expect(setting.match_format_list).to(eq(["Futsal 5×5", "Campo 11×11"]))
+
+      event = PlannedEvent.build_from(setting, name: "Copa curta", date: Date.new(2027, 3, 20), teams: 3,
+                                               prize_tier: "medium")
+      event.build_default_costs(setting)
+      event.save!
+
+      expect(event.mensalista_percent).to(eq(50))
+      expect(FinancialPlanning::EventBreakEven.new(event: event, cash: 0).mensalistas).to(eq(14))
+
+      get planejamento_path
+      expect(response.body).to(include("Sem pagamentos nos últimos 3 meses"))
     end
 
     it "mostra o erro de um valor inválido" do

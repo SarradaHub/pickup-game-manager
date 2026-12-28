@@ -12,8 +12,9 @@ class PlannedEventsController < ApplicationController
   end
 
   def new
-    @event = PlannedEvent.build_from(@setting, date: params[:date].presence || default_date, teams: 5,
-                                               prize_tier: "medium")
+    @event = PlannedEvent.build_from(@setting, date: params[:date].presence || default_date,
+                                               teams: @setting.default_event_teams,
+                                               prize_tier: Catalog.default_prize_tier)
     load_matrix
   end
 

@@ -70,7 +70,7 @@ RSpec.describe("Mensagens de feedback", type: :request) do
 
   describe "erro" do
     it "usa role=alert, tom vermelho e permanece até ser fechado" do
-      TransactionCategory.create!(name: "Amistoso")
+      TransactionCategory.find_or_create_by!(name: "Amistoso")
       post friendly_incomes_path, params: { friendly_income: { date: "2027-01-09", players: 0, fee: 15 } }
       follow_redirect!
       alert = banner("alert")

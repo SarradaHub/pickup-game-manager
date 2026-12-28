@@ -47,7 +47,7 @@ RSpec.describe("Login de admin", :signed_out, type: :request) do
     stub_sign_in(admin:)
     post session_path, params: { email: admin.email, password: "senha" }
 
-    travel(Authentication::SESSION_TTL + 1.minute) do
+    travel(Authentication.session_ttl + 1.minute) do
       get root_path
       expect(response).to(redirect_to(new_session_path))
     end

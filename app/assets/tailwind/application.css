@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 @theme {
+  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+
   /* Primary colors - Blue-based palette */
   --color-primary-50: #eff6ff;
   --color-primary-100: #dbeafe;
@@ -81,8 +84,18 @@
 }
 
 @layer components {
-  turbo-frame[aria-busy="true"] table {
+  turbo-frame[aria-busy="true"] table,
+  turbo-frame[aria-busy="true"] [data-sim-totals],
+  [data-sim-totals][aria-busy="true"] {
     opacity: 0.6;
     transition: opacity 150ms;
+  }
+
+  h1, h2, h3, label, legend, .font-display {
+    font-family: var(--font-display);
+  }
+
+  button[aria-expanded="true"] .disclosure-chevron {
+    transform: rotate(180deg);
   }
 }

@@ -1,12 +1,14 @@
 class Payment < ApplicationRecord
-  STATUSES = %w(pending paid).freeze
+  def self.status_keys
+    Catalog.keys(:payment_statuses)
+  end
 
   belongs_to :athlete, foreign_key: :person_id, inverse_of: :payments
   belongs_to :match, foreign_key: :session_id, inverse_of: :payments, optional: true
   belongs_to :transaction_category
 
   validates :amount, presence: true
-  validates :status, presence: true, inclusion: { in: STATUSES }
+  validates :status, presence: true, inclusion: { in: ->(_payment) { Payment.status_keys } }
 
   scope :pending, -> { where(status: "pending") }
   scope :paid, -> { where(status: "paid") }
@@ -28,6 +30,10 @@ class Payment < ApplicationRecord
   def pending? = status == "pending"
 
   def paid? = status == "paid"
+
+  def status_label
+    Catalog.label(:payment_statuses, status)
+  end
 
   def modality
     transaction_category&.name

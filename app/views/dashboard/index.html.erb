@@ -1,260 +1,187 @@
-<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-  <!-- Header Section -->
-  <%= page_header "Painel de Controle - Gerenciador de Jogos",
-                  subtitle: "Gerencie seus jogos, atletas e finanças",
-                  extra: tag.p(ui_link_to("Planejamento da pelada", planejamento_path), class: "text-sm mt-2") %>
+<% content_for :title, "Painel da temporada" %>
+<% month_label = l(Time.zone.today, format: "%b").capitalize %>
 
-  <!-- Financial Overview Cards -->
-  <section class="md:col-span-12">
-    <h2 class="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-      <span class="w-1 h-6 bg-success-500 rounded-full"></span>
-      Visão Geral Financeira
-    </h2>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <%= render 'dashboard/stat_card', icon: '💰', title: 'Receita do Mês', value: @monthly_summary[:income_value], currency: true, card_color: 'success' %>
-      <%= render 'dashboard/stat_card', icon: '💸', title: 'Despesas do Mês', value: @monthly_summary[:expenses_value], currency: true, card_color: 'error' %>
-      <%= render 'dashboard/stat_card', icon: '📈', title: 'Lucro do Mês', value: @monthly_summary[:profit], value_color: @monthly_summary[:profit] >= 0 ? 'text-emerald-700' : 'text-red-700', currency: true, card_color: @monthly_summary[:profit] >= 0 ? 'success' : 'error' %>
-      <%= render 'dashboard/stat_card', icon: '📊', title: 'Ano até Hoje', value: @yearly_summary[:profit], value_color: @yearly_summary[:profit] >= 0 ? 'text-emerald-700' : 'text-red-700', currency: true, card_color: @yearly_summary[:profit] >= 0 ? 'info' : 'warning' %>
-    </div>
-    <h3 class="mt-6 mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-600">Pagamentos dos atletas</h3>
-    <%= render "payments/totals", totals: @payment_totals %>
-  </section>
+<div class="flex flex-col gap-6">
+  <%= page_header "Painel da temporada",
+                  subtitle: "Acompanhe o caixa do mês, pendências de atletas, próximos jogos e ponto de equilíbrio.",
+                  actions: primary_action_link("Registrar pagamento", new_payment_path),
+                  wrapper: nil %>
 
-  <!-- Cash Flow Chart -->
-  <%= render 'dashboard/cash_flow_chart' %>
-
-  <!-- Quick Stats -->
-  <section class="md:col-span-12">
-    <h2 class="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-      <span class="w-1 h-6 bg-primary-500 rounded-full"></span>
-      Estatísticas Rápidas
-    </h2>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <%= render 'dashboard/stat_card', icon: '👥', title: 'Total de Atletas', value: @total_athletes, card_color: 'primary' %>
-      <%= render 'dashboard/stat_card', icon: '⚽', title: 'Total de Jogos', value: @total_matches, card_color: 'secondary' %>
-      <%= render 'dashboard/stat_card', icon: '⏳', title: 'Pagamentos Pendentes', value: @pending_payments, card_color: 'warning' %>
-      <%= render 'dashboard/stat_card', icon: '📊', title: 'Próximos Jogos', value: @upcoming_matches.count, card_color: 'info' %>
-    </div>
-  </section>
-
-  <!-- Action Buttons -->
-  <section class="md:col-span-12">
-    <h2 class="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-      <span class="w-1 h-6 bg-secondary-500 rounded-full"></span>
-      Ações Rápidas
-    </h2>
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-      <%= render "dashboard/action_button", path: new_athlete_path, icon: "user-plus", text: "Novo atleta",
-                                            description: "Cadastrar jogador" %>
-      <%= render "dashboard/action_button", path: new_payment_path, icon: "credit-card", text: "Registrar pagamento",
-                                            description: "Lançar mensalidade ou diária", variant: :primary %>
-      <%= render "dashboard/action_button", path: new_income_path, icon: "arrow-trend-up", text: "Nova receita",
-                                            description: "Entrada no caixa" %>
-      <%= render "dashboard/action_button", path: new_expense_path, icon: "arrow-trend-down", text: "Nova despesa",
-                                            description: "Saída do caixa" %>
-    </div>
-    <p class="mt-2"><%= ui_link_to "Ver jogos agendados", matches_path %></p>
-  </section>
-
-  <!-- Recent Activity -->
-  <section class="md:col-span-12">
-    <h2 class="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-      <span class="w-1 h-6 bg-info-500 rounded-full"></span>
-      Atividade Recente
-    </h2>
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Recent Payments -->
-      <div class="<%= card_classes %>">
-        <h3 class="text-lg font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-          <span class="w-1 h-5 bg-success-500 rounded-full"></span>
-          Pagamentos Recentes
-        </h3>
-        <% if @recent_payments.any? %>
-          <div class="space-y-3">
-            <% @recent_payments.each do |payment| %>
-              <%= render 'dashboard/recent_payment_item', payment: payment %>
-            <% end %>
-          </div>
-        <% else %>
-          <%= render "shared/empty_state", compact: true, icon_name: "credit-card", message: "Nenhum pagamento registrado ainda.",
-                                           action_label: "Registrar pagamento", action_path: new_payment_path %>
-        <% end %>
-      </div>
-
-      <!-- Recent Expenses -->
-      <div class="<%= card_classes %>">
-        <h3 class="text-lg font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-          <span class="w-1 h-5 bg-error-500 rounded-full"></span>
-          Despesas Recentes
-        </h3>
-        <% if @recent_expenses.any? %>
-          <div class="space-y-3">
-            <% @recent_expenses.each do |expense| %>
-              <%= render 'dashboard/recent_expense_item', expense: expense %>
-            <% end %>
-          </div>
-        <% else %>
-          <%= render "shared/empty_state", compact: true, icon_name: "arrow-trend-down", message: "Nenhuma despesa registrada ainda.",
-                                           action_label: "Registrar despesa", action_path: new_expense_path %>
-        <% end %>
-      </div>
-
-      <!-- Recent Athletes -->
-      <div class="<%= card_classes %>">
-        <h3 class="text-lg font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-          <span class="w-1 h-5 bg-primary-500 rounded-full"></span>
-          Atletas Recentes
-        </h3>
-        <% if @recent_athletes.any? %>
-          <div class="space-y-3">
-            <% @recent_athletes.each do |athlete| %>
-              <%= render 'dashboard/recent_athlete_item', athlete: athlete %>
-            <% end %>
-          </div>
-        <% else %>
-          <%= render "shared/empty_state", compact: true, icon_name: "users", message: "Nenhum atleta cadastrado ainda.",
-                                           action_label: "Cadastrar atleta", action_path: new_athlete_path %>
-        <% end %>
-      </div>
+  <section aria-labelledby="kpi-section-title">
+    <h2 id="kpi-section-title" class="sr-only">Visão geral financeira</h2>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <article class="<%= card_classes("flex flex-col gap-1 px-6 py-4") %>">
+        <span class="text-xs font-medium text-gray-500">Receita do mês (<%= month_label %>)</span>
+        <span class="font-display text-2xl font-semibold tabular-nums text-emerald-700"><%= format_brl_text(@monthly_summary[:income_value]) %></span>
+        <span class="text-[0.8125rem] tabular-nums text-gray-600">Atletas <%= format_brl_text(@monthly_summary[:payments_value]) %> + Extras <%= format_brl_text(@monthly_summary[:extras_value]) %></span>
+      </article>
+      <article class="<%= card_classes("flex flex-col gap-1 px-6 py-4") %>">
+        <span class="text-xs font-medium text-gray-500">Despesas do mês (<%= month_label %>)</span>
+        <span class="font-display text-2xl font-semibold tabular-nums text-red-700"><%= format_brl_text(@monthly_summary[:expenses_value]) %></span>
+        <span class="text-[0.8125rem] text-gray-600">Quadra, arbitragem e operação</span>
+      </article>
+      <article class="<%= card_classes("flex flex-col gap-1 px-6 py-4") %>">
+        <span class="text-xs font-medium text-gray-500">Lucro do mês</span>
+        <span class="font-display text-2xl font-semibold tabular-nums <%= @monthly_summary[:profit].negative? ? "text-red-700" : "text-emerald-700" %>"><%= format_brl_text(@monthly_summary[:profit]) %></span>
+        <span class="text-[0.8125rem] text-gray-600"><%= @monthly_summary[:profit].negative? ? "Atenção: despesas superam receita" : "Mês fechando no positivo" %></span>
+      </article>
+      <article class="<%= card_classes("flex flex-col gap-1 px-6 py-4") %>">
+        <span class="text-xs font-medium text-gray-500">Lucro no ano (<%= Time.zone.today.year %>)</span>
+        <span class="font-display text-2xl font-semibold tabular-nums <%= @yearly_summary[:profit].negative? ? "text-red-700" : "text-emerald-700" %>"><%= format_brl_text(@yearly_summary[:profit]) %></span>
+        <span class="text-[0.8125rem] text-gray-600">Acumulado da temporada</span>
+      </article>
+      <article class="<%= card_classes("flex flex-col gap-1 px-6 py-4") %>">
+        <span class="text-xs font-medium text-gray-500">Pagamentos dos atletas</span>
+        <div class="flex items-baseline justify-between gap-2">
+          <span class="font-display text-xl font-semibold tabular-nums text-emerald-700"><%= format_brl_text(@payment_totals[:received]) %></span>
+          <span class="font-semibold tabular-nums text-amber-700"><%= format_brl_text(@payment_totals[:pending]) %></span>
+        </div>
+        <span class="text-[0.8125rem] text-gray-600">Recebido vs. A receber (<%= @debtor_count %> <%= @debtor_count == 1 ? "devedor" : "devedores" %>)</span>
+      </article>
     </div>
   </section>
 
-  <!-- Upcoming Matches -->
-  <section class="md:col-span-12">
-    <h2 class="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-      <span class="w-1 h-6 bg-warning-500 rounded-full"></span>
-      Próximos Jogos
-    </h2>
-    <% if @upcoming_matches.any? %>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <% @upcoming_matches.each do |match| %>
-          <%= render 'dashboard/upcoming_match_card', match: match %>
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+    <section class="<%= card_classes %>" aria-labelledby="cashflow-title" data-controller="cash-flow">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-4">
+        <div>
+          <h2 id="cashflow-title" class="text-lg font-semibold text-gray-900">Fluxo de caixa</h2>
+          <p class="mt-1 text-sm text-gray-500">Comparativo entre entradas e saídas</p>
+        </div>
+        <div class="inline-flex gap-0.5 rounded-lg border border-gray-200 bg-gray-100 p-1" role="group" aria-label="Período do fluxo de caixa">
+          <button type="button" data-cash-flow-target="tab" data-period="monthly" data-action="cash-flow#show" aria-pressed="true"
+                  class="min-h-[44px] rounded-md bg-white px-4 text-sm font-semibold text-gray-900">Visão Mensal</button>
+          <button type="button" data-cash-flow-target="tab" data-period="yearly" data-action="cash-flow#show" aria-pressed="false"
+                  class="min-h-[44px] rounded-md px-4 text-sm font-medium text-gray-600">Visão Anual</button>
+        </div>
+      </div>
+      <div class="mb-3 flex gap-4 text-sm text-gray-600">
+        <span class="inline-flex items-center gap-2"><span class="size-2.5 rounded-full bg-success-600" aria-hidden="true"></span>Receita</span>
+        <span class="inline-flex items-center gap-2"><span class="size-2.5 rounded-full bg-error-600" aria-hidden="true"></span>Despesa</span>
+      </div>
+      <div data-cash-flow-target="panel" data-period="monthly">
+        <%= render "dashboard/cash_flow_bars", series: @monthly_cash_flow, columns: @monthly_cash_flow.size %>
+      </div>
+      <div data-cash-flow-target="panel" data-period="yearly" hidden>
+        <%= render "dashboard/cash_flow_bars", series: @yearly_cash_flow, columns: @yearly_cash_flow.size %>
+      </div>
+    </section>
+
+    <section class="<%= card_classes %>" aria-labelledby="quick-actions-title">
+      <div class="mb-4 border-b border-gray-200 pb-4">
+        <h2 id="quick-actions-title" class="text-lg font-semibold text-gray-900">Ações rápidas</h2>
+        <p class="mt-1 text-sm text-gray-500">Atalhos administrativos do organizador</p>
+      </div>
+      <div class="flex flex-col gap-2">
+        <%= link_to new_payment_path, class: "#{button_classes} w-full justify-start", data: { turbo_frame: "form_modal" } do %>
+          <%= icon("money-bill", class_name: "fa-fw") %><span>Registrar pagamento</span>
+        <% end %>
+        <%= link_to new_match_path, class: "#{button_classes(variant: :secondary)} w-full justify-start", data: { turbo_frame: "form_modal" } do %>
+          <%= icon("calendar-plus", class_name: "fa-fw") %><span>Agendar novo jogo</span>
+        <% end %>
+        <%= link_to new_athlete_path, class: "#{button_classes(variant: :secondary)} w-full justify-start", data: { turbo_frame: "form_modal" } do %>
+          <%= icon("user-plus", class_name: "fa-fw") %><span>Cadastrar atleta</span>
+        <% end %>
+        <%= link_to new_income_path, class: "#{button_classes(variant: :secondary)} w-full justify-start", data: { turbo_frame: "form_modal" } do %>
+          <%= icon("arrow-trend-up", class_name: "fa-fw") %><span>Lançar receita extra</span>
+        <% end %>
+        <%= link_to new_expense_path, class: "#{button_classes(variant: :secondary)} w-full justify-start", data: { turbo_frame: "form_modal" } do %>
+          <%= icon("receipt", class_name: "fa-fw") %><span>Lançar despesa</span>
         <% end %>
       </div>
-    <% else %>
-      <%= render "shared/empty_state", icon_name: "futbol", message: "Nenhum jogo agendado. Agende o próximo para acompanhar presenças e pagamentos.",
-                                       action_label: "Agendar jogo", action_path: new_match_path %>
-    <% end %>
-  </section>
+    </section>
+  </div>
 
-  <!-- Equilibrium Point Analysis -->
-  <section class="md:col-span-12">
-    <h2 class="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-      <span class="w-1 h-6 bg-primary-500 rounded-full"></span>
-      Análise do Ponto de Equilíbrio
-    </h2>
-
-    <%= render 'dashboard/equilibrium_point_form' %>
-
-    <div id="equilibrium-point-result-container">
-      <% if @equilibrium_point.present? %>
-        <%= render 'dashboard/equilibrium_point_result' %>
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+    <section class="<%= card_classes %>" aria-labelledby="next-games-title">
+      <div class="mb-2 flex items-center justify-between gap-2 border-b border-gray-200 pb-4">
+        <h2 id="next-games-title" class="text-lg font-semibold text-gray-900">Próximos jogos</h2>
+        <%= ui_link_to "Ver jogos", jogos_path, class: "text-sm" %>
+      </div>
+      <% if @upcoming_matches.any? %>
+        <ul>
+          <% @upcoming_matches.each do |match| %>
+            <li class="flex items-center justify-between gap-4 border-t border-gray-100 py-2 first:border-t-0">
+              <div class="min-w-0">
+                <p class="truncate text-[0.9375rem] font-medium text-gray-900"><%= match.display_title %></p>
+                <p class="text-[0.8125rem] text-gray-500"><%= match_schedule_label(match) %> · <%= match.location %></p>
+              </div>
+              <div class="flex shrink-0 flex-col items-end gap-1">
+                <span class="rounded-full bg-secondary-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-secondary-800"><%= match_presence_label(match) %></span>
+                <%= ui_link_to "Lista", jogos_path(jogo: match.id), class: "text-sm" %>
+              </div>
+            </li>
+          <% end %>
+        </ul>
       <% else %>
-        <div id="equilibrium-point-result" class="<%= card_classes %>">
-          <div class="text-center py-8">
-            <p class="text-base font-semibold text-neutral-900 mb-2">Nenhuma seleção realizada</p>
-            <p class="text-sm text-neutral-600">
-              Selecione pelo menos um tipo de receita e um tipo de despesa para calcular o ponto de equilíbrio.
-            </p>
-          </div>
-        </div>
-      <% end %>
-    </div>
-  </section>
-
-  <!-- Debtors Overview -->
-  <% if @debtors.present? %>
-    <section class="md:col-span-12">
-      <h2 class="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-        <span class="w-1 h-6 bg-error-500 rounded-full"></span>
-        Visão Geral de Pagamentos Pendentes
-      </h2>
-      <div class="<%= card_classes('mb-6') %>">
-        <div class="text-center">
-          <span class="text-3xl font-bold text-neutral-900"><%= @debtors.count %></span>
-          <span class="block text-sm text-neutral-600 mt-1">Atletas com Pagamentos Pendentes</span>
-        </div>
-      </div>
-
-      <div class="space-y-3">
-        <% @debtors.limit(@debtors_display_limit).each do |debtor| %>
-          <%= render 'dashboard/debtor_item', debtor: debtor %>
-        <% end %>
-      </div>
-
-      <% if @debtors.count > @debtors_display_limit %>
-        <div class="rounded-lg bg-neutral-50 border border-neutral-200 p-4 mt-4 text-center">
-          <p class="text-sm text-neutral-600 mb-2">Mostrando <%= @debtors_display_limit %> de <%= @debtors.count %> atletas com pagamentos pendentes</p>
-          <%= ui_link_to "Ver todos os devedores", devedores_path %>
-        </div>
+        <p class="py-6 text-center text-sm text-gray-500">Nenhum jogo agendado.</p>
       <% end %>
     </section>
-  <% end %>
+
+    <section class="<%= card_classes %>" aria-labelledby="debtors-title">
+      <div class="mb-2 flex items-center justify-between gap-2 border-b border-gray-200 pb-4">
+        <h2 id="debtors-title" class="text-lg font-semibold text-gray-900">Devedores</h2>
+        <%= ui_link_to "Ver todos", devedores_path, class: "text-sm" %>
+      </div>
+      <% if @debtors.any? %>
+        <ul>
+          <% @debtors.limit(@debtors_display_limit).each do |debtor| %>
+            <li class="flex items-center justify-between gap-4 border-t border-gray-100 py-2 first:border-t-0">
+              <div class="min-w-0">
+                <p class="truncate text-[0.9375rem] font-medium text-gray-900"><%= debtor.name %></p>
+                <p class="text-[0.8125rem] text-gray-500"><%= pluralize(debtor.pending_count, "pendência", plural: "pendências") %></p>
+              </div>
+              <div class="flex shrink-0 flex-col items-end gap-1">
+                <span class="font-semibold tabular-nums text-red-700"><%= format_brl_text(debtor.pending_total) %></span>
+                <%= settle_debtor_button(debtor) %>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="py-6 text-center text-sm text-gray-500">Todos os atletas estão em dia.</p>
+      <% end %>
+    </section>
+
+    <section class="<%= card_classes %>" aria-labelledby="activity-title">
+      <div class="mb-2 flex items-center justify-between gap-2 border-b border-gray-200 pb-4">
+        <h2 id="activity-title" class="text-lg font-semibold text-gray-900">Atividade recente</h2>
+        <%= ui_link_to "Financeiro", pagamentos_path, class: "text-sm" %>
+      </div>
+      <% if @recent_activity.any? %>
+        <ul>
+          <% @recent_activity.each do |item| %>
+            <li class="flex items-center justify-between gap-4 border-t border-gray-100 py-2 first:border-t-0">
+              <div class="min-w-0">
+                <p class="truncate text-[0.9375rem] font-medium text-gray-900"><%= item[:title] %></p>
+                <p class="text-[0.8125rem] text-gray-500"><%= l(item[:date], format: "%d/%m/%Y") if item[:date] %> · <%= item[:detail] %></p>
+              </div>
+              <span class="shrink-0 font-semibold tabular-nums <%= item[:outflow] ? "text-red-700" : "text-emerald-700" %>">
+                <%= item[:outflow] ? "− " : "+ " %><%= format_brl_text(item[:amount]) %>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="py-6 text-center text-sm text-gray-500">Nenhum lançamento ainda.</p>
+      <% end %>
+    </section>
+  </div>
+
+  <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xs" data-controller="disclosure" aria-labelledby="breakeven-btn">
+    <button type="button" id="breakeven-btn" data-disclosure-target="button" data-action="disclosure#toggle" aria-expanded="false" aria-controls="breakeven-body"
+            class="flex min-h-[44px] w-full items-center justify-between gap-4 px-6 py-4 text-left hover:bg-gray-50">
+      <span>
+        <span class="block text-lg font-semibold text-gray-900">Simulador de Ponto de equilíbrio</span>
+        <span class="mt-1 block text-sm text-gray-500">Selecione categorias de receita e despesa para apurar média, total e cobertura de custos.</span>
+      </span>
+      <%= icon("chevron-down", class_name: "disclosure-chevron fa-fw text-gray-500 transition-transform") %>
+    </button>
+    <div id="breakeven-body" data-disclosure-target="body" hidden class="border-t border-gray-200 p-6">
+      <%= render "dashboard/equilibrium_point_form" %>
+      <div id="equilibrium-point-result-container" class="mt-6">
+        <%= render "dashboard/equilibrium_point_result" %>
+      </div>
+    </div>
+  </section>
 </div>
-
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const chartTabs = document.querySelectorAll('[data-period]');
-    const chartPeriods = document.querySelectorAll('.chart-period');
-
-    // Initialize state - set first button as active
-    function initializeChartTabs() {
-      chartTabs.forEach((tab, index) => {
-        if (index === 0) {
-          // First tab (monthly) should be active
-          tab.classList.add('active', 'bg-secondary-600', 'text-white');
-          tab.classList.remove('bg-neutral-200', 'text-neutral-900');
-        } else {
-          // Other tabs should be inactive
-          tab.classList.remove('active', 'bg-secondary-600', 'text-white');
-          tab.classList.add('bg-neutral-200', 'text-neutral-900');
-        }
-      });
-      
-      // Set initial chart visibility
-      chartPeriods.forEach((period, index) => {
-        if (index === 0) {
-          period.classList.remove('hidden');
-          period.classList.add('active');
-        } else {
-          period.classList.add('hidden');
-          period.classList.remove('active');
-        }
-      });
-    }
-
-    // Initialize on page load
-    initializeChartTabs();
-
-    // Handle tab clicks
-    chartTabs.forEach(tab => {
-      tab.addEventListener('click', function() {
-        const period = this.getAttribute('data-period');
-
-        // Reset all tabs to inactive state
-        chartTabs.forEach(t => {
-          t.classList.remove('active', 'bg-secondary-600', 'text-white');
-          t.classList.add('bg-neutral-200', 'text-neutral-900');
-        });
-        
-        // Hide all chart periods
-        chartPeriods.forEach(p => {
-          p.classList.add('hidden');
-          p.classList.remove('active');
-        });
-        
-        // Activate clicked tab
-        this.classList.add('active', 'bg-secondary-600', 'text-white');
-        this.classList.remove('bg-neutral-200', 'text-neutral-900');
-        
-        // Show corresponding chart
-        const targetChart = document.getElementById(period + '-chart');
-        if (targetChart) {
-          targetChart.classList.remove('hidden');
-          targetChart.classList.add('active');
-        }
-      });
-    });
-  });
-</script>

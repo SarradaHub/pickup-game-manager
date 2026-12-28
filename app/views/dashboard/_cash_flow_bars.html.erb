@@ -1,0 +1,21 @@
+<% max_value = series.flat_map { |point| [point[:income].to_f, point[:expense].to_f] }.max.to_f %>
+<% max_value = 1 if max_value <= 0 %>
+<div class="overflow-x-auto">
+  <div class="grid items-end gap-2" style="grid-template-columns: repeat(<%= columns %>, minmax(4.75rem, 1fr));">
+    <% series.each do |point| %>
+      <% income_height = [6, ((point[:income].to_f / max_value) * 155).round].max %>
+      <% expense_height = [6, ((point[:expense].to_f / max_value) * 155).round].max %>
+      <div class="flex h-full flex-col items-center justify-end gap-1">
+        <div class="text-center text-xs leading-tight tabular-nums text-gray-600">
+          <div class="whitespace-nowrap text-emerald-700"><%= format_brl_text(point[:income]) %></div>
+          <div class="whitespace-nowrap text-red-700"><%= format_brl_text(point[:expense]) %></div>
+        </div>
+        <div class="flex h-[165px] w-full items-end justify-center gap-1.5">
+          <div class="w-5 max-w-[42%] rounded-t bg-success-600" style="height: <%= income_height %>px" title="Receita <%= point[:label] %>: <%= format_brl_text(point[:income]) %>"></div>
+          <div class="w-5 max-w-[42%] rounded-t bg-error-600" style="height: <%= expense_height %>px" title="Despesa <%= point[:label] %>: <%= format_brl_text(point[:expense]) %>"></div>
+        </div>
+        <span class="whitespace-nowrap pb-1 text-xs font-medium text-gray-500"><%= point[:label] %></span>
+      </div>
+    <% end %>
+  </div>
+</div>

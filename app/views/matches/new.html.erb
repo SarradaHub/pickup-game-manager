@@ -1,3 +1,8 @@
+<% if form_modal_request? %>
+  <%= render layout: "shared/form_modal_frame", locals: { title: "Novo jogo" } do %>
+    <%= render "form", match: @match %>
+  <% end %>
+<% else %>
 <% content_for :title, "Novo Jogo" %>
 
 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
@@ -12,3 +17,4 @@
     </div>
   </section>
 </div>
+<% end %>

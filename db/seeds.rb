@@ -109,6 +109,10 @@ transaction_categories = {
   amistoso: {
     name: "Amistoso",
     description: "Receita dos amistosos da 1ª hora"
+  },
+  outros: {
+    name: "Outros",
+    description: "Outras receitas extras"
   }
 }
 

@@ -1,6 +1,6 @@
 module UiHelper
   CARD_CLASSES = "bg-white rounded-xl border border-gray-200 shadow-xs p-4 sm:p-5".freeze
-  PAGE_TITLE_CLASSES = "text-2xl font-bold text-gray-900 tracking-tight".freeze
+  PAGE_TITLE_CLASSES = "font-display text-2xl font-bold text-gray-900 tracking-tight".freeze
   PAGE_SUBTITLE_CLASSES = "text-sm text-gray-500".freeze
 
   LINK_CLASSES = "text-blue-600 hover:text-blue-800 underline-offset-2 hover:underline".freeze
@@ -51,15 +51,33 @@ module UiHelper
   # and actions: (aligned to the right).
   def page_header(title, wrapper: "md:col-span-12", **slots)
     slots = { subtitle: nil, crumbs: nil, extra: nil, actions: nil }.merge(slots)
+    slots[:crumbs] ||= index_breadcrumb if action_name.in?(%w(index show))
     render("shared/page_header", title: title, wrapper: wrapper, **slots)
   end
 
   # The page's single solid primary action; full width below 640px.
   def primary_action_link(label, path, icon_name: "plus", **options)
     options[:class] = [button_classes, "w-full sm:w-auto", options[:class]].compact_blank.join(" ")
+    options[:data] = { turbo_frame: "form_modal" }.merge(options[:data] || {})
     link_to(path, **options) do
       safe_join([icon(icon_name, class_name: "fa-fw", aria_hidden: true), tag.span(label)])
     end
+  end
+
+  # Quita todas as pendências do atleta. Com mais de uma, o alertdialog pede confirmação.
+  def settle_debtor_button(debtor, size: :sm)
+    count = debtor.pending_count.to_i
+    total = debtor.pending_total
+    data = { turbo_frame: "_top" }
+    if count > 1
+      data[:turbo_confirm] = "#{debtor.name} tem #{count} pendências, somando #{format_brl_text(total)}."
+      data[:confirm_label] = "Quitar pendências"
+      data[:confirm_title] = "Quitar pendências"
+      data[:confirm_tone] = "primary"
+    end
+    button_to("Marcar como pago", settle_debtor_path(debtor), method: :patch,
+                                                              class: button_classes(variant: :secondary, size: size),
+                                                              form: { data: data })
   end
 
   def pay_button(payment, size: :base, **options)

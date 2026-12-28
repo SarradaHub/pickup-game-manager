@@ -1,23 +1,50 @@
-<% content_for :title, "Jogos" %>
+<% content_for :title, "Jogos e lista de presença" %>
 
-<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-  <!-- Header Section -->
-  <%= page_header "Jogos", subtitle: "Gerencie todos os jogos cadastrados no sistema", actions: primary_action_link("Agendar jogo", new_match_path) %>
+<div class="flex flex-col gap-6">
+  <%= page_header "Jogos e lista de presença",
+                  subtitle: "Organize peladas semanais, confirme atletas na lista e acompanhe o custo por partida.",
+                  actions: primary_action_link("Novo jogo", new_match_path),
+                  wrapper: nil %>
 
-  <!-- Matches Grid -->
-  <section class="md:col-span-12" aria-labelledby="matches-heading">
-    <% if @matches.any? %>
-      <h2 id="matches-heading" class="sr-only">Lista de jogos</h2>
-      <ul id="matches" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <% @matches.each do |match| %>
-          <%= render "shared/list_card", title: match.date ? l(match.date, format: "%d/%m/%Y") : "Jogo sem data", path: match_path(match),
-                                         lines: ["Local: #{match.location}"],
-                                         actions: ui_link_to("Editar", edit_match_path(match), class: "relative z-10 min-w-[44px]") %>
-        <% end %>
-      </ul>
-    <% else %>
-      <%= render "shared/empty_state", message: "Nenhum jogo cadastrado ainda. Agende o primeiro para começar a registrar pagamentos.",
-                                       icon_name: "futbol", action_label: "Agendar primeiro jogo", action_path: new_match_path %>
-    <% end %>
-  </section>
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <article class="<%= card_classes("flex flex-col gap-1 px-6 py-4") %>">
+      <span class="text-xs font-medium text-gray-500">Jogos agendados</span>
+      <span class="font-display text-2xl font-semibold tabular-nums text-gray-900"><%= @scheduled_count %></span>
+      <span class="text-[0.8125rem] text-gray-600">Próximas datas confirmadas</span>
+    </article>
+    <article class="<%= card_classes("flex flex-col gap-1 px-6 py-4") %>">
+      <span class="text-xs font-medium text-gray-500">Total na temporada</span>
+      <span class="font-display text-2xl font-semibold tabular-nums text-gray-900"><%= @season_count %></span>
+      <span class="text-[0.8125rem] text-gray-600">Agendados e realizados</span>
+    </article>
+    <article class="<%= card_classes("flex flex-col gap-1 px-6 py-4") %>">
+      <span class="text-xs font-medium text-gray-500">Taxa média avulso</span>
+      <span class="font-display text-2xl font-semibold tabular-nums text-gray-900"><%= format_brl_text(@setting.daily_fee) %></span>
+      <span class="text-[0.8125rem] text-gray-600">Valor por partida</span>
+    </article>
+  </div>
+
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+    <section class="<%= card_classes %>" aria-labelledby="games-list-title">
+      <div class="mb-4 border-b border-gray-200 pb-4">
+        <h2 id="games-list-title" class="text-lg font-semibold text-gray-900">Agenda de jogos</h2>
+      </div>
+
+      <%= render "shared/list_toolbar", url: jogos_path, frame: list_frame_id(:matches),
+                                        placeholder: "Buscar local ou título" %>
+
+      <%= turbo_frame_tag list_frame_id(:matches), target: "_top" do %>
+        <%= render "matches/list" %>
+      <% end %>
+    </section>
+
+    <section class="<%= card_classes %>" aria-labelledby="roster-title">
+      <% if @selected_match %>
+        <%= render "matches/roster", match: @selected_match, athletes: @roster_athletes,
+                                     confirmed_ids: @confirmed_ids, daily_fee: @setting.daily_fee %>
+      <% else %>
+        <p class="py-6 text-center text-sm text-gray-500">Selecione um jogo para gerenciar a lista de presença.</p>
+      <% end %>
+    </section>
+  </div>
 </div>

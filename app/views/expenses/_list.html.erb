@@ -3,16 +3,22 @@
   <div class="<%= ListHelper::TABLE_WRAPPER_CLASSES %>">
     <table class="<%= ListHelper::TABLE_CLASSES %>">
       <thead class="bg-gray-50">
-        <tr><%= list_th "Data" %><%= list_th "Descrição" %><%= list_th "Tipo" %><%= list_th "Qtd. × valor", align: :right %><%= list_th "Total", align: :right %></tr>
+        <tr><%= list_th "Data" %><%= list_th "Descrição" %><%= list_th "Tipo" %><%= list_th "Qtd. × valor", align: :right %><%= list_th "Total", align: :right %><%= list_th "Ações", align: :right %></tr>
       </thead>
       <tbody id="expenses" class="divide-y divide-gray-100">
         <% @expenses.each do |expense| %>
-          <tr id="<%= dom_id(expense, :row) %>" class="hover:bg-gray-50">
+          <tr id="<%= dom_id(expense, :row) %>" class="even:bg-gray-50 hover:bg-gray-100">
             <%= list_td { tag.span(l(expense.date, format: "%d/%m/%Y"), class: "tabular-nums") } %>
             <%= list_td { ui_link_to(expense.description, expense_path(expense), class: "font-medium") } %>
             <%= list_td { text_badge(expense.type, tone: :neutral) } %>
             <%= list_td(align: :right) { tag.span("#{expense.quantity} × #{format_brl_text(expense.unit_value)}", class: "tabular-nums text-gray-600") } %>
             <%= list_td(align: :right) { format_brl(expense.total_value, tipo: :expense, class_name: "font-semibold") } %>
+            <%= list_td(align: :right) do %>
+              <div class="inline-flex justify-end gap-1">
+                <%= link_to "Editar", edit_expense_path(expense), class: button_classes(variant: :secondary, size: :sm), data: { turbo_frame: "form_modal" } %>
+                <%= destroy_button "Excluir", expense_path(expense), confirm: "Excluir #{expense.description}?", size: :sm %>
+              </div>
+            <% end %>
           </tr>
         <% end %>
       </tbody>
@@ -24,7 +30,7 @@
                                      lines: [format_brl(expense.total_value, tipo: :expense, class_name: "font-semibold"),
                                              "#{l(expense.date, format: '%d/%m/%Y')} · #{expense.quantity} × #{format_brl_text(expense.unit_value)}"],
                                      badge: text_badge(expense.type, tone: :neutral),
-                                     actions: ui_link_to("Editar", edit_expense_path(expense), class: "relative z-10 min-w-[44px]") %>
+                                     actions: ui_link_to("Editar", edit_expense_path(expense), class: "relative z-10 min-w-[44px]", data: { turbo_frame: "form_modal" }) %>
     <% end %>
   </ul>
   <%= render "shared/pagination", pagy: @pagy, frame: list_frame_id(:expenses) %>

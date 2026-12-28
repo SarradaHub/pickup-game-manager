@@ -1,11 +1,11 @@
-<header class="app-nav sticky top-0 z-40 border-b border-gray-200 bg-white">
-  <div class="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-    <%= link_to root_path, class: "flex min-h-[44px] items-center gap-3 rounded-lg px-1 text-gray-900" do %>
-      <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary-50 text-secondary-700">
+<header class="app-nav sticky top-0 z-40 border-b border-gray-200 bg-white shadow-xs">
+  <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <%= link_to root_path, class: "flex min-h-[44px] items-center gap-2 rounded-lg px-1 text-gray-900 hover:bg-gray-100" do %>
+      <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary-600 text-white">
         <%= icon("trophy", class_name: "fa-fw") %>
       </span>
       <span class="leading-tight">
-        <span class="block text-base font-bold">Pickup Game Manager</span>
+        <span class="block font-display text-base font-semibold tracking-tight">Pickup Game Manager</span>
         <span class="block text-xs text-gray-500">Gestão do organizador</span>
       </span>
     <% end %>
@@ -20,51 +20,50 @@
                 <button type="button" id="finance-menu-button" aria-expanded="false" aria-controls="finance-menu"
                         <%= tag.attributes(aria: { current: nav_aria_current(item) }) %>
                         data-nav-dropdown-target="button" data-action="nav-dropdown#toggle"
-                        class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-t-lg border-b-2 px-3 text-sm <%= nav_state_classes(nav_active?(item)) %>">
-                  <%= icon(item[:icon], class_name: "fa-fw") %>
+                        class="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-lg px-4 text-[0.9375rem] <%= nav_state_classes(nav_active?(item)) %>">
                   <span><%= item[:label] %></span>
                   <%= icon("chevron-down", size: "xs", class_name: "fa-fw") %>
                 </button>
                 <ul id="finance-menu" hidden data-nav-dropdown-target="menu"
-                    class="absolute left-0 top-full z-50 mt-1 flex w-64 flex-col gap-1 rounded-xl border border-gray-200 bg-white p-2 shadow-xs">
+                    class="absolute left-0 top-full z-50 mt-1 flex w-52 flex-col gap-0.5 rounded-xl border border-gray-200 bg-white p-1 shadow-xs">
                   <% finance_items.each do |finance| %>
                     <% current = finance_aria_current(finance) %>
                     <li>
-                      <%= link_to public_send(finance[:path]), aria: { current: current },
-                                  class: "flex min-h-[44px] items-center justify-between gap-3 rounded-lg px-3 text-sm #{current ? 'bg-secondary-50 font-semibold text-secondary-700' : 'text-gray-800 hover:bg-gray-100'}" do %>
-                        <span><%= finance[:menu_label] %></span>
-                        <span class="rounded-full px-2 py-0.5 text-xs font-semibold <%= badge_tone_classes(finance[:tone]) %>"><%= finance[:badge] %></span>
-                      <% end %>
+                      <%= link_to finance[:menu_label], public_send(finance[:path]), aria: { current: current },
+                                  class: "flex min-h-[44px] items-center rounded-lg px-4 text-sm #{current ? 'bg-secondary-100 font-semibold text-secondary-800' : 'font-medium text-gray-800 hover:bg-gray-100'}" %>
                     </li>
                   <% end %>
                 </ul>
               </div>
             <% else %>
-              <%= link_to public_send(item[:path]), aria: { current: nav_aria_current(item) },
-                          class: "inline-flex min-h-[44px] items-center gap-2 rounded-t-lg border-b-2 px-3 text-sm #{nav_state_classes(nav_active?(item))}" do %>
-                <%= icon(item[:icon], class_name: "fa-fw") %>
-                <span><%= item[:label] %></span>
-              <% end %>
+              <%= link_to item[:label], public_send(item[:path]), aria: { current: nav_aria_current(item) },
+                          class: "inline-flex min-h-[44px] items-center rounded-lg px-4 text-[0.9375rem] #{nav_state_classes(nav_active?(item))}" %>
             <% end %>
           </li>
         <% end %>
       </ul>
     </nav>
 
-    <%= button_to session_path, method: :delete, title: current_admin_email,
-                  class: "inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-gray-700 hover:bg-gray-100" do %>
-      <%= icon("right-from-bracket", class_name: "fa-fw") %>
-      <span>Sair</span>
-    <% end %>
+    <div class="flex items-center gap-2">
+      <%= link_to finance_export_path, class: "hidden min-h-[44px] items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50 md:inline-flex" do %>
+        <%= icon("download", class_name: "fa-fw") %>
+        <span>Exportar tudo (CSV)</span>
+      <% end %>
+      <%= button_to session_path, method: :delete, title: current_admin_email,
+                    class: "inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-gray-700 hover:bg-gray-100" do %>
+        <%= icon("right-from-bracket", class_name: "fa-fw") %>
+        <span>Sair</span>
+      <% end %>
+    </div>
   </div>
 </header>
 
-<nav aria-label="Navegação inferior" class="app-nav fixed inset-x-0 bottom-0 z-40 h-14 border-t border-gray-200 bg-white md:hidden">
-  <ul class="grid h-full grid-cols-4">
+<nav aria-label="Navegação inferior" class="app-nav fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+  <ul class="grid h-[3.75rem] grid-cols-5">
     <% nav_items.each do |item| %>
       <li>
         <%= link_to public_send(item[:path]), aria: { current: nav_aria_current(item) },
-                    class: "flex h-full min-h-[44px] flex-col items-center justify-center gap-0.5 border-t-2 text-xs #{nav_state_classes(nav_active?(item))}" do %>
+                    class: "flex h-full min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 text-xs #{nav_active?(item) ? 'font-semibold text-secondary-600' : 'font-medium text-gray-500'}" do %>
           <%= icon(item[:icon], class_name: "fa-fw") %>
           <span><%= item.fetch(:short_label, item[:label]) %></span>
         <% end %>

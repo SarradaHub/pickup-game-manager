@@ -1,5 +1,5 @@
 class FinancialPlanning
-  # Equilíbrio de um evento para um valor de caixa: 40% mensalistas, 60% diaristas.
+  # Equilíbrio de um evento para um valor de caixa, com a divisão de mensalistas gravada no evento.
   class EventBreakEven
     attr_reader :event, :cash
 
@@ -15,7 +15,7 @@ class FinancialPlanning
     delegate :people, to: :event
 
     def mensalistas
-      FinancialPlanning.mensalistas_for(people)
+      FinancialPlanning.mensalistas_for(people, share: event.mensalista_share)
     end
 
     def diaristas
@@ -61,7 +61,7 @@ class FinancialPlanning
     def people_needed_split
       return nil unless people_needed
 
-      needed_mensalistas = FinancialPlanning.mensalistas_for(people_needed)
+      needed_mensalistas = FinancialPlanning.mensalistas_for(people_needed, share: event.mensalista_share)
       { mensalistas: needed_mensalistas, diaristas: people_needed - needed_mensalistas }
     end
 
@@ -93,7 +93,8 @@ class FinancialPlanning
     private
 
     def average_registration
-      (MENSALISTA_SHARE * event.monthly_registration) + ((1 - MENSALISTA_SHARE) * event.daily_registration)
+      share = event.mensalista_share
+      (share * event.monthly_registration) + ((1 - share) * event.daily_registration)
     end
 
     def discount(reference, fee)

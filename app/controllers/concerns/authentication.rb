@@ -1,7 +1,9 @@
 module Authentication
   extend ActiveSupport::Concern
 
-  SESSION_TTL = 7.days
+  def self.session_ttl
+    Catalog.limit(:session_days).days
+  end
 
   included do
     before_action :require_admin
@@ -17,7 +19,7 @@ module Authentication
   private
 
   def admin_signed_in?
-    session[:admin_id].present? && session[:admin_signed_in_at].to_i > SESSION_TTL.ago.to_i
+    session[:admin_id].present? && session[:admin_signed_in_at].to_i > Authentication.session_ttl.ago.to_i
   end
 
   def current_admin_email

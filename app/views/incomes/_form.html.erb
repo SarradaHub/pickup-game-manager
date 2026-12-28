@@ -3,7 +3,7 @@
 
   <%= form_section "Origem", number: 1, description: "De onde veio o dinheiro." do %>
     <%= form_field form, :transaction_category_id, label: "Categoria", as: :select, required: true, wrapper_class: "sm:col-span-2",
-                                                   choices: TransactionCategory.order(:name).pluck(:name, :id) %>
+                                                   choices: @income_categories %>
   <% end %>
 
   <%= form_section "Valor e data", number: 2 do %>
@@ -12,5 +12,6 @@
     <%= form_field form, :date, label: "Data", as: :date_field, required: true %>
   <% end %>
 
-  <div><%= form.submit income.persisted? ? "Atualizar receita" : "Cadastrar receita", class: button_classes(variant: :primary) + " w-full sm:w-auto" %></div>
+  <%= render "shared/form_actions", form: form, cancel_path: receitas_path,
+                                    submit_label: income.persisted? ? "Atualizar receita" : "Cadastrar receita" %>
 <% end %>

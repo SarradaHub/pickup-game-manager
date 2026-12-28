@@ -1,7 +1,7 @@
 <%# Search, up to two filters and sort. Submits into the list frame so the search field keeps focus. %>
 <% field_classes = "min-h-[44px] w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base text-gray-900 focus:border-secondary-600 focus:outline-none focus:ring-2 focus:ring-secondary-600/30 md:text-sm" %>
 <%= form_with url: url, method: :get, html: { role: "search" },
-              class: "md:col-span-12 flex flex-col gap-2 md:flex-row md:items-end md:gap-3",
+              class: "flex flex-col gap-2 md:flex-row md:flex-wrap md:items-end md:gap-2",
               data: { controller: "filter-form", turbo_frame: frame, turbo_action: "advance",
                       action: "submit->filter-form#flush" } do %>
   <div class="flex-1">

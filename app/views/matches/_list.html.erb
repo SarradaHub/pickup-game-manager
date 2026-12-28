@@ -1,0 +1,57 @@
+<%= render "shared/list_summary", pagy: @pagy, clear_url: jogos_path %>
+<% if @matches.any? %>
+  <div class="<%= ListHelper::TABLE_WRAPPER_CLASSES %>">
+    <table class="<%= ListHelper::TABLE_CLASSES %>">
+      <thead class="bg-gray-50">
+        <tr>
+          <%= list_th "Jogo" %><%= list_th "Data" %><%= list_th "Presença" %>
+          <%= list_th "Quadra", align: :right %><%= list_th "Status" %><%= list_th "Ações", align: :right %>
+        </tr>
+      </thead>
+      <tbody id="matches" class="divide-y divide-gray-100">
+        <% @matches.each do |match| %>
+          <tr id="<%= dom_id(match, :row) %>" class="even:bg-gray-50 hover:bg-gray-100">
+            <%= list_td do %>
+              <%= ui_link_to match.display_title, match_path(match), class: "font-semibold" %>
+              <div class="text-[0.8125rem] text-gray-500"><%= [match.location, match.format].compact_blank.join(" · ") %></div>
+            <% end %>
+            <%= list_td do %>
+              <span class="tabular-nums"><%= l(match.date, format: "%d/%m/%Y") %></span>
+              <% if match.starts_at %><div class="text-[0.8125rem] tabular-nums text-gray-500"><%= match.starts_at.strftime("%H:%M") %></div><% end %>
+            <% end %>
+            <%= list_td match_presence_label(match) %>
+            <%= list_td(align: :right) { tag.span(match.court_cost ? format_brl_text(match.court_cost) : "—", class: "whitespace-nowrap tabular-nums") } %>
+            <%= list_td { match_status_badge(match) } %>
+            <%= list_td(align: :right) do %>
+              <div class="inline-flex flex-wrap justify-end gap-1">
+                <%= link_to "Presença", jogos_path(request.query_parameters.merge(jogo: match.id)),
+                            class: button_classes(variant: :secondary, size: :sm) %>
+                <%= link_to "Editar", edit_match_path(match), class: button_classes(variant: :secondary, size: :sm), data: { turbo_frame: "form_modal" } %>
+                <%= destroy_button "Excluir", match_path(match), confirm: "Excluir #{match.display_title}?", size: :sm %>
+              </div>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <ul class="grid gap-3 md:hidden" aria-label="Jogos">
+    <% @matches.each do |match| %>
+      <%= render "shared/list_card", title: match.display_title, path: jogos_path(jogo: match.id),
+                                     badge: match_status_badge(match),
+                                     lines: [match_schedule_label(match), match.location,
+                                             "#{match_presence_label(match)} atletas",
+                                             ("Quadra #{format_brl_text(match.court_cost)}" if match.court_cost)],
+                                     actions: safe_join([
+                                       link_to("Editar", edit_match_path(match), class: "#{button_classes(variant: :secondary, size: :sm)} relative z-10", data: { turbo_frame: "form_modal" }),
+                                       destroy_button("Excluir", match_path(match), confirm: "Excluir #{match.display_title}?", size: :sm, class: "relative z-10"),
+                                     ]) %>
+    <% end %>
+  </ul>
+  <%= render "shared/pagination", pagy: @pagy, frame: list_frame_id(:matches) %>
+<% elsif active_list_filters.any? %>
+  <%= render "shared/empty_state", icon_name: "magnifying-glass", message: "Nenhum jogo encontrado para os filtros aplicados." %>
+<% else %>
+  <%= render "shared/empty_state", icon_name: "futbol", message: "Nenhum jogo cadastrado ainda. Agende o primeiro para começar a registrar presenças.",
+                                   action_label: "Novo jogo", action_path: new_match_path %>
+<% end %>

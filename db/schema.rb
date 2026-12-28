@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_153000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -60,6 +60,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_200000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "daily_charges_started_at"
+    t.integer "mensalista_percent", default: 40, null: false
+    t.integer "event_teams_min", default: 4, null: false
+    t.integer "event_teams_max", default: 6, null: false
+    t.integer "projection_months", default: 6, null: false
+    t.integer "cash_flow_months", default: 6, null: false
+    t.integer "cash_flow_years", default: 3, null: false
+    t.integer "capacity_min", default: 6, null: false
+    t.integer "capacity_max", default: 30, null: false
+    t.integer "friendly_teams", default: 2, null: false
+    t.integer "friendly_players_per_team", default: 6, null: false
+    t.integer "max_discount_percent", default: 40, null: false
+    t.text "match_formats", default: "Society 7×7\nFutsal 5×5\nCampo 11×11", null: false
     t.index ["daily_category_id"], name: "index_financial_settings_on_daily_category_id"
     t.index ["friendly_category_id"], name: "index_financial_settings_on_friendly_category_id"
     t.index ["monthly_category_id"], name: "index_financial_settings_on_monthly_category_id"
@@ -144,6 +156,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_200000) do
     t.decimal "daily_registration", precision: 10, scale: 2, default: "100.0", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "mensalista_percent", default: 40, null: false
     t.index ["date"], name: "index_planned_events_on_date"
   end
 
@@ -152,7 +165,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_200000) do
     t.text "location", null: false
     t.timestamptz "created_at", default: -> { "now()" }, null: false
     t.timestamptz "updated_at", default: -> { "now()" }, null: false
+    t.text "title"
+    t.time "starts_at"
+    t.integer "capacity"
+    t.decimal "court_cost", precision: 10, scale: 2
+    t.text "status", default: "scheduled", null: false
+    t.text "format"
     t.index ["played_on", "location"], name: "sessions_played_on_location_key", unique: true
+    t.check_constraint "capacity IS NULL OR capacity > 0", name: "sessions_capacity_check"
+    t.check_constraint "court_cost IS NULL OR court_cost >= 0::numeric", name: "sessions_court_cost_check"
+    t.check_constraint "status = ANY (ARRAY['scheduled'::text, 'played'::text, 'cancelled'::text])", name: "sessions_status_check"
   end
 
   create_table "solid_cable_messages", force: :cascade do |t|

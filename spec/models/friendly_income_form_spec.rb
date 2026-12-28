@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe(FriendlyIncomeForm, type: :model) do
-  let(:friendly) { TransactionCategory.create!(name: "Amistoso") }
+  let(:friendly) { TransactionCategory.find_or_create_by!(name: "Amistoso") }
   let(:setting) { FinancialSetting.create!(friendly_category: friendly) }
 
   it "grava jogadores vezes valor como receita de amistoso" do

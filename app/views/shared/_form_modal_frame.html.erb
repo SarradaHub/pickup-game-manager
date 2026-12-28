@@ -1,0 +1,5 @@
+<%= turbo_frame_tag "form_modal", target: "_top" do %>
+  <div data-form-modal-title="<%= title %>">
+    <%= yield %>
+  </div>
+<% end %>

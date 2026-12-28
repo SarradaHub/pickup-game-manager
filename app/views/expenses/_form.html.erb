@@ -25,5 +25,6 @@
     </div>
   <% end %>
 
-  <div><%= form.submit expense.persisted? ? "Atualizar despesa" : "Cadastrar despesa", class: button_classes(variant: :primary) + " w-full sm:w-auto" %></div>
+  <%= render "shared/form_actions", form: form, cancel_path: despesas_path,
+                                    submit_label: expense.persisted? ? "Atualizar despesa" : "Cadastrar despesa" %>
 <% end %>

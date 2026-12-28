@@ -5,9 +5,9 @@ RSpec.describe(FinancialPlanning::AttendanceProjection) do
 
   let(:setting) do
     FinancialSetting.create!(
-      monthly_category: TransactionCategory.create!(name: "Mensal"),
-      daily_category: TransactionCategory.create!(name: "Diário"),
-      friendly_category: TransactionCategory.create!(name: "Amistoso"),
+      monthly_category: TransactionCategory.find_or_create_by!(name: "Mensal"),
+      daily_category: TransactionCategory.find_or_create_by!(name: "Diário"),
+      friendly_category: TransactionCategory.find_or_create_by!(name: "Amistoso"),
     )
   end
   let(:match) { Match.create!(date: Date.new(2027, 1, 9), location: "COPM") }

@@ -9,7 +9,6 @@ class PaymentsController < ApplicationController
     "antigos" => { label: "Data (mais antiga)", order: { date: :asc, id: :asc } },
     "maior_valor" => { label: "Maior valor", order: { amount: :desc } },
   }.freeze
-  STATUSES = [["Pago", "paid"], ["Pendente", "pending"]].freeze
 
   def index
     scope = Payment.includes(:athlete, :match).left_joins(:athlete)
@@ -22,7 +21,7 @@ class PaymentsController < ApplicationController
   def show; end
 
   def new
-    @payment = Payment.new
+    @payment = Payment.new(status: Catalog.default_manual_payment_status, date: Time.zone.today)
   end
 
   def edit; end
@@ -32,7 +31,7 @@ class PaymentsController < ApplicationController
 
     respond_to do |format|
       if @payment.save
-        format.html { redirect_to(@payment, notice: success_message(:create)) }
+        format.html { redirect_after_save(@payment, notice: success_message(:create)) }
         format.json { render(:show, status: :created, location: @payment) }
       else
         format.html { render(:new, status: :unprocessable_content) }
@@ -44,7 +43,7 @@ class PaymentsController < ApplicationController
   def update
     respond_to do |format|
       if @payment.update(payment_params)
-        format.html { redirect_to(@payment, notice: success_message(:update), status: :see_other) }
+        format.html { redirect_after_save(@payment, notice: success_message(:update), status: :see_other) }
         format.json { render(:show, status: :ok, location: @payment) }
       else
         format.html { render(:edit, status: :unprocessable_content) }
@@ -73,7 +72,7 @@ class PaymentsController < ApplicationController
 
   private
 
-  def list_filters = [{ name: :status, label: "Situação", options: STATUSES }]
+  def list_filters = [{ name: :status, label: "Situação", options: Catalog.options(:payment_statuses) }]
 
   def list_sorts = SORTS
 

@@ -8,7 +8,6 @@ class AthletesController < ApplicationController
     "nome" => { label: "Nome (A–Z)", order: { name: :asc } },
     "recentes" => { label: "Cadastro mais recente", order: { created_at: :desc } },
   }.freeze
-  SITUATIONS = [["Com pendência", "pendente"], ["Em dia", "em_dia"]].freeze
 
   def index
     scope = Athlete.preload(:person_profile)
@@ -22,7 +21,9 @@ class AthletesController < ApplicationController
             else scope
             end
     @athletes = paginate(sorted(scope))
-    @pending_athlete_ids = Payment.pending.where(person_id: @athletes.map(&:id)).distinct.pluck(:person_id).to_set
+    pending = Payment.pending.where(person_id: @athletes.map(&:id))
+    @pending_athlete_ids = pending.distinct.pluck(:person_id).to_set
+    @pending_totals = pending.group(:person_id).sum(:amount)
   end
 
   def show; end
@@ -38,7 +39,7 @@ class AthletesController < ApplicationController
 
     respond_to do |format|
       if @athlete.save
-        format.html { redirect_to(@athlete, notice: success_message(:create)) }
+        format.html { redirect_after_save(@athlete, notice: success_message(:create)) }
         format.json { render(:show, status: :created, location: @athlete) }
       else
         format.html { render(:new, status: :unprocessable_content) }
@@ -50,7 +51,7 @@ class AthletesController < ApplicationController
   def update
     respond_to do |format|
       if @athlete.update(athlete_params)
-        format.html { redirect_to(@athlete, notice: success_message(:update), status: :see_other) }
+        format.html { redirect_after_save(@athlete, notice: success_message(:update), status: :see_other) }
         format.json { render(:show, status: :ok, location: @athlete) }
       else
         format.html { render(:edit, status: :unprocessable_content) }
@@ -70,7 +71,7 @@ class AthletesController < ApplicationController
 
   private
 
-  def list_filters = [{ name: :situacao, label: "Situação", options: SITUATIONS }]
+  def list_filters = [{ name: :situacao, label: "Situação", options: Catalog.options(:athlete_situations) }]
 
   def list_sorts = SORTS
 

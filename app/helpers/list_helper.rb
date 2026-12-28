@@ -1,19 +1,15 @@
 module ListHelper
-  TABLE_WRAPPER_CLASSES = "hidden overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xs md:block".freeze
+  TABLE_WRAPPER_CLASSES = "hidden overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-xs md:block".freeze
   TABLE_CLASSES = "w-full text-sm".freeze
   TABLE_HEAD_CLASSES = "px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500".freeze
   TABLE_CELL_CLASSES = "px-4 py-3 align-middle".freeze
   BADGE_TONES = {
+    primary: "bg-secondary-100 text-secondary-800 border-secondary-200",
     success: "bg-emerald-50 text-emerald-800 border-emerald-200",
     danger: "bg-red-50 text-red-800 border-red-200",
     warning: "bg-amber-50 text-amber-800 border-amber-200",
     neutral: "bg-gray-50 text-gray-700 border-gray-200",
   }.freeze
-  PAYMENT_STATUS = {
-    "paid" => ["Pago", :success],
-    "pending" => ["Pendente", :warning],
-  }.freeze
-
   def list_th(label, align: :left)
     tag.th(label, scope: "col", class: [TABLE_HEAD_CLASSES, align == :right ? "text-right" : "text-left"])
   end
@@ -32,12 +28,17 @@ module ListHelper
   end
 
   def payment_status_options
-    PAYMENT_STATUS.map { |status, (label, _tone)| [label, status] }
+    Catalog.options(:payment_statuses)
   end
 
   def payment_status_badge(status)
-    label, tone = PAYMENT_STATUS.fetch(status.to_s, [status.to_s.humanize, :neutral])
-    text_badge(label, tone: tone)
+    text_badge(Catalog.label(:payment_statuses, status), tone: Catalog.tone(:payment_statuses, status))
+  end
+
+  def athlete_situation_badge(pending)
+    key = pending ? "pendente" : "em_dia"
+    text_badge(Catalog.label(:athlete_situations, key, field: "short_label"),
+               tone: Catalog.tone(:athlete_situations, key))
   end
 
   # Chips describing the filters currently applied to a list.

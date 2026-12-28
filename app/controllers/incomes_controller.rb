@@ -2,6 +2,7 @@ class IncomesController < ApplicationController
   include Listable
 
   before_action :set_income, only: %i(show edit update destroy)
+  before_action :load_income_categories, only: %i(new edit create update)
 
   SORTS = {
     "recentes" => { label: "Data (mais recente)", order: { date: :desc, id: :desc } },
@@ -29,7 +30,7 @@ class IncomesController < ApplicationController
 
     respond_to do |format|
       if @income.save
-        format.html { redirect_to(@income, notice: success_message(:create)) }
+        format.html { redirect_after_save(@income, notice: success_message(:create)) }
         format.json { render(:show, status: :created, location: @income) }
       else
         format.html { render(:new, status: :unprocessable_content) }
@@ -41,7 +42,7 @@ class IncomesController < ApplicationController
   def update
     respond_to do |format|
       if @income.update(income_params)
-        format.html { redirect_to(@income, notice: success_message(:update), status: :see_other) }
+        format.html { redirect_after_save(@income, notice: success_message(:update), status: :see_other) }
         format.json { render(:show, status: :ok, location: @income) }
       else
         format.html { render(:edit, status: :unprocessable_content) }
@@ -74,5 +75,10 @@ class IncomesController < ApplicationController
 
   def income_params
     params.expect(income: %i(unit_value date transaction_category_id))
+  end
+
+  def load_income_categories
+    TransactionCategory.find_or_create_by!(name: "Outros")
+    @income_categories = TransactionCategory.order(:name).pluck(:name, :id)
   end
 end

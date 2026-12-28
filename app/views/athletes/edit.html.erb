@@ -1,3 +1,8 @@
+<% if form_modal_request? %>
+  <%= render layout: "shared/form_modal_frame", locals: { title: "Editar atleta" } do %>
+    <%= render "form", athlete: @athlete %>
+  <% end %>
+<% else %>
 <% content_for :title, "Editar Atleta" %>
 
 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
@@ -28,3 +33,4 @@
     </div>
   </section>
 </div>
+<% end %>

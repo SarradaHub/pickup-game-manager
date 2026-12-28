@@ -3,54 +3,5 @@
 <div class="grid grid-cols-1 gap-6 py-6">
   <%= page_header "Configuração do planejamento", subtitle: "Valores usados na projeção da rotina e nas despesas padrão de cada novo evento.", crumbs: breadcrumb(:planning, "Configuração"), extra: ui_link_to("Voltar ao planejamento", planejamento_path, class: "text-sm"), wrapper: nil %>
 
-  <%= form_with model: @setting, url: financial_setting_path, method: :patch, class: "grid gap-6" do |f| %>
-    <% if @setting.errors.any? %>
-      <div class="p-4 rounded-lg border bg-error-50 text-error-800 border-error-200 text-sm" role="alert">
-        <ul class="list-disc list-inside">
-          <% @setting.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
-        </ul>
-      </div>
-    <% end %>
-
-    <% {
-      "Rotina mensal" => {
-        rent: "Aluguel mensal (R$)", monthly_fee: "Mensalidade (R$)", daily_fee: "Diária (R$)",
-        friendly_fee: "Amistoso por jogador (R$)", weekend_floor: "Piso por fim de semana (jogadores)",
-        weekends_per_month: "Fins de semana por mês", months_per_quarter: "Meses por trimestre",
-      },
-      "Evento trimestral" => {
-        monthly_registration: "Inscrição de referência do mensalista (R$)",
-        daily_registration: "Inscrição de referência do diarista (R$)",
-        line_per_team: "Jogadores de linha por time", goalkeepers_per_team: "Goleiros por time",
-        matches_per_event: "Partidas por evento", cost_per_match: "Custo por partida (R$)",
-        bbq_per_person: "Churrasco por pessoa (R$)", goalkeeper_extra: "Acréscimo por goleiro (R$)",
-        prize_economic: "Premiação econômica (R$)", prize_medium: "Premiação média (R$)",
-        prize_maximum: "Premiação máxima (R$)",
-      },
-    }.each_with_index do |(title, fields), index| %>
-      <%= form_section title, number: index + 1, columns: "sm:grid-cols-2 lg:grid-cols-3" do %>
-        <% fields.each do |field, label| %>
-          <label class="grid gap-1 text-sm">
-            <span><%= label %></span>
-            <% money = FinancialSetting::MONEY_FIELDS.include?(field) %>
-            <%= f.number_field field, min: 0, step: money ? "0.01" : "1",
-                               value: money ? money_input_value(f.object.public_send(field)) : f.object.public_send(field),
-                               class: planning_input_classes %>
-          </label>
-        <% end %>
-      <% end %>
-    <% end %>
-
-    <%= form_section "Categorias de pagamento e receita", number: 3, columns: "sm:grid-cols-3",
-                                                          description: "Diz ao planejamento qual categoria é mensalidade, diária e amistoso." do %>
-      <% { monthly_category_id: "Mensalidade", daily_category_id: "Diária", friendly_category_id: "Amistoso" }.each do |field, label| %>
-        <label class="grid gap-1 text-sm">
-          <span><%= label %></span>
-          <%= f.collection_select field, @categories, :id, :name, { include_blank: "Sem categoria" }, class: planning_input_classes %>
-        </label>
-      <% end %>
-    <% end %>
-
-    <div><%= f.submit "Salvar configuração", class: "#{button_classes} w-full sm:w-auto" %></div>
-  <% end %>
+  <%= render "financial_settings/fields", setting: @setting, categories: @categories %>
 </div>
