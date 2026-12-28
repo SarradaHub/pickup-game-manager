@@ -16,7 +16,7 @@ class FinancialPlanning
 
     def columns(date)
       projected = projection.scenarios.transform_values { |scenario| projection.cash_at(date, scenario.key, current) }
-      { CURRENT_LABEL => current }.merge(projected.transform_keys(AttendanceProjection::SCENARIOS))
+      { CURRENT_LABEL => current }.merge(projected.transform_keys(AttendanceProjection.scenarios))
     end
 
     def realistic(date)

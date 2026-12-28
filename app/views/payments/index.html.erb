@@ -1,15 +1,18 @@
-<% content_for :title, "Pagamentos" %>
+<% content_for :title, "Financeiro" %>
 
-<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-  <%= page_header "Pagamentos", subtitle: "Gerencie todos os pagamentos cadastrados no sistema", actions: primary_action_link("Registrar pagamento", new_payment_path) %>
+<div class="flex flex-col gap-6">
+  <%= page_header "Financeiro",
+                  subtitle: "Controle de pagamentos de atletas, receitas extras, despesas da pelada e inadimplência.",
+                  actions: primary_action_link("+ Novo pagamento", new_payment_path),
+                  wrapper: nil %>
 
   <%= render "shared/finance_tabs" %>
-
   <%= render "payments/totals", totals: @payment_totals %>
 
-  <%= render "shared/list_toolbar", url: pagamentos_path, frame: list_frame_id(:payments), placeholder: "Buscar por atleta ou descrição" %>
-
-  <%= turbo_frame_tag list_frame_id(:payments), class: "md:col-span-12", target: "_top" do %>
-    <%= render "payments/list" %>
-  <% end %>
+  <section class="<%= card_classes %>">
+    <%= render "shared/list_toolbar", url: pagamentos_path, frame: list_frame_id(:payments), placeholder: "Buscar por atleta ou descrição" %>
+    <%= turbo_frame_tag list_frame_id(:payments), target: "_top" do %>
+      <%= render "payments/list" %>
+    <% end %>
+  </section>
 </div>

@@ -1,0 +1,139 @@
+# Listas, rótulos e limites do Pickup Game Manager.
+# Edite este arquivo para mudar o texto ou acrescentar um item.
+# Status de jogo e papéis de presença também estão restritos no banco:
+# uma chave nova nessas duas listas exige migration.
+# Uma faixa de premiação nova também exige a coluna correspondente em financial_settings.
+
+match_statuses:
+  scheduled:
+    label: Agendado
+    tone: primary
+  played:
+    label: Realizado
+    tone: success
+  cancelled:
+    label: Cancelado
+    tone: danger
+
+default_match_status: scheduled
+
+payment_statuses:
+  paid:
+    label: Pago
+    tone: success
+  pending:
+    label: Pendente
+    tone: warning
+
+default_manual_payment_status: paid
+
+prize_tiers:
+  economic:
+    label: Econômica
+    setting_field: prize_economic
+  medium:
+    label: Média
+    setting_field: prize_medium
+  maximum:
+    label: Máxima
+    setting_field: prize_maximum
+
+default_prize_tier: medium
+
+event_cost_kinds:
+  referee:
+    label: Arbitragem
+  barbecue:
+    label: Churrasco
+  goalkeepers:
+    label: Goleiros
+  prize:
+    label: Premiação
+  drinks:
+    label: Bebidas
+  food:
+    label: Comidas
+  show:
+    label: Show
+  vests:
+    label: Coletes
+  equipment:
+    label: Material
+  other:
+    label: Outros
+    requires_description: true
+
+default_event_costs:
+  - kind: referee
+    quantity: matches_per_event
+    amount: cost_per_match
+  - kind: barbecue
+    quantity: people
+    amount: bbq_per_person
+  - kind: goalkeepers
+    quantity: goalkeepers
+    amount: goalkeeper_extra
+  - kind: prize
+    quantity: 1
+    amount: prize_tier
+
+attendance_roles:
+  line:
+    label: Linha
+  goalkeeper:
+    label: Goleiro
+
+projection_scenarios:
+  pessimistic:
+    label: Pessimista
+    pick: min
+  realistic:
+    label: Realista
+    pick: average
+  optimistic:
+    label: Otimista
+    pick: max
+
+athlete_situations:
+  pendente:
+    label: Com pendência
+    short_label: Pendente
+    tone: warning
+  em_dia:
+    label: Em dia
+    short_label: Em dia
+    tone: success
+
+category_names:
+  monthly_category:
+    - Mensal
+    - monthly
+  daily_category:
+    - Diário
+    - daily
+  friendly_category:
+    - Amistoso
+    - friendly
+
+default_match_formats:
+  - Society 7×7
+  - Futsal 5×5
+  - Campo 11×11
+
+limits:
+  per_page: 20
+  upcoming_matches: 3
+  recent_items: 5
+  debtors: 4
+  recent_friendlies: 5
+  session_days: 7
+  default_event_teams: 5
+  fallback_mensalista_percent: 40
+  fallback_projection_months: 6
+
+bounds:
+  percent: [0, 100]
+  event_teams: [2, 12]
+  months: [1, 24]
+  years: [1, 10]
+  capacity: [2, 60]

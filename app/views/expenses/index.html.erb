@@ -1,13 +1,17 @@
-<% content_for :title, "Despesas" %>
+<% content_for :title, "Financeiro" %>
 
-<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-  <%= page_header "Despesas", subtitle: "Gerencie todas as despesas cadastradas no sistema", actions: primary_action_link("Nova despesa", new_expense_path) %>
+<div class="flex flex-col gap-6">
+  <%= page_header "Financeiro",
+                  subtitle: "Controle de pagamentos de atletas, receitas extras, despesas da pelada e inadimplência.",
+                  actions: primary_action_link("+ Nova despesa", new_expense_path),
+                  wrapper: nil %>
 
   <%= render "shared/finance_tabs" %>
 
-  <%= render "shared/list_toolbar", url: despesas_path, frame: list_frame_id(:expenses), placeholder: "Buscar por descrição ou tipo" %>
-
-  <%= turbo_frame_tag list_frame_id(:expenses), class: "md:col-span-12", target: "_top" do %>
-    <%= render "expenses/list" %>
-  <% end %>
+  <section class="<%= card_classes %>">
+    <%= render "shared/list_toolbar", url: despesas_path, frame: list_frame_id(:expenses), placeholder: "Buscar por descrição ou tipo" %>
+    <%= turbo_frame_tag list_frame_id(:expenses), target: "_top" do %>
+      <%= render "expenses/list" %>
+    <% end %>
+  </section>
 </div>

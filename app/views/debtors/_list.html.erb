@@ -3,15 +3,16 @@
   <div class="<%= ListHelper::TABLE_WRAPPER_CLASSES %>">
     <table class="<%= ListHelper::TABLE_CLASSES %>">
       <thead class="bg-gray-50">
-        <tr><%= list_th "Atleta" %><%= list_th "Telefone" %><%= list_th "Pendências", align: :right %><%= list_th "Em aberto", align: :right %></tr>
+        <tr><%= list_th "Atleta" %><%= list_th "Telefone" %><%= list_th "Pendências", align: :right %><%= list_th "Em aberto", align: :right %><%= list_th "Ações", align: :right %></tr>
       </thead>
       <tbody id="debtors" class="divide-y divide-gray-100">
         <% @debtors.each do |debtor| %>
-          <tr id="<%= dom_id(debtor, :debtor) %>" class="hover:bg-gray-50">
+          <tr id="<%= dom_id(debtor, :debtor) %>" class="even:bg-gray-50 hover:bg-gray-100">
             <%= list_td { ui_link_to(debtor.name, athlete_path(debtor), class: "font-medium") } %>
             <%= list_td debtor.phone.presence || "—" %>
             <%= list_td(align: :right) { text_badge(pluralize(debtor.pending_count, "pendente", plural: "pendentes"), tone: :warning) } %>
             <%= list_td(align: :right) { format_brl(debtor.pending_total, tipo: :expense, class_name: "font-semibold") } %>
+            <%= list_td(align: :right) { settle_debtor_button(debtor) } %>
           </tr>
         <% end %>
       </tbody>
@@ -21,7 +22,8 @@
     <% @debtors.each do |debtor| %>
       <%= render "shared/list_card", title: debtor.name, path: athlete_path(debtor),
                                      lines: [format_brl(debtor.pending_total, tipo: :expense, class_name: "font-semibold"), "Telefone: #{debtor.phone.presence || '—'}"],
-                                     badge: text_badge(pluralize(debtor.pending_count, "pendente", plural: "pendentes"), tone: :warning) %>
+                                     badge: text_badge(pluralize(debtor.pending_count, "pendente", plural: "pendentes"), tone: :warning),
+                                     actions: settle_debtor_button(debtor) %>
     <% end %>
   </ul>
   <%= render "shared/pagination", pagy: @pagy, frame: list_frame_id(:debtors) %>

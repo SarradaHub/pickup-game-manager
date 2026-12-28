@@ -35,7 +35,7 @@ RSpec.describe("Navegação persistente", type: :request) do
         expect(main_nav.css("a").pluck("href")).to(include("/", "/atletas", "/planejamento"))
         expect(main_nav.css("#finance-menu a").pluck("href"))
           .to(eq(%w(/pagamentos /receitas /despesas /devedores)))
-        expect(bottom_nav.css("a").pluck("href")).to(eq(%w(/ /atletas /pagamentos /planejamento)))
+        expect(bottom_nav.css("a").pluck("href")).to(eq(%w(/ /jogos /atletas /pagamentos /planejamento)))
       end
     end
 
@@ -75,10 +75,10 @@ RSpec.describe("Navegação persistente", type: :request) do
     it "marca Financeiro e a sub-aba de Receitas em /receitas" do
       get receitas_path
 
-      expect(current_items(main_nav)).to(eq("Financeiro" => "true", "Receitas extras Entradas" => "page"))
+      expect(current_items(main_nav)).to(eq("Financeiro" => "true", "Receitas extras" => "page"))
       expect(current_items(bottom_nav)).to(eq("Financeiro" => "true"))
       tabs = page.at_css('nav[aria-label="Subpáginas financeiras"]')
-      expect(current_items(tabs)).to(eq("Receitas" => "page"))
+      expect(tabs.at_css("[aria-current='page']").text).to(include("Receitas"))
     end
 
     it "marca Planejamento como página em /planejamento e como seção no evento" do
@@ -91,12 +91,18 @@ RSpec.describe("Navegação persistente", type: :request) do
   end
 
   describe "breadcrumb" do
-    it "não aparece nas páginas de primeiro nível" do
-      [root_path, atletas_path, pagamentos_path, planejamento_path].each do |path|
-        get path
+    it "aparece nas páginas de primeiro nível, exceto no Painel" do
+      get root_path
+      expect(breadcrumb_items).to(be_empty)
 
-        expect(breadcrumb_items).to(be_empty)
+      { atletas_path => %w(Painel Atletas), jogos_path => %w(Painel Jogos),
+        planejamento_path => %w(Painel Planejamento) }.each do |path, labels|
+        get path
+        expect(breadcrumb_items.map { |item| item.text.delete("/").squish }).to(eq(labels))
       end
+
+      get pagamentos_path
+      expect(breadcrumb_items.map { |item| item.text.delete("/").squish }).to(eq(%w(Painel Financeiro Pagamentos)))
     end
 
     {
@@ -105,9 +111,9 @@ RSpec.describe("Navegação persistente", type: :request) do
       "edição do atleta" => [-> { edit_athlete_path(athletes(:john_doe)) },
                              ["Painel", "Atletas", "John Doe", "Editar"]],
       "edição do pagamento" => [-> { edit_payment_path(payments(:beach_payment)) },
-                                ["Painel", "Pagamentos", "Detalhes do pagamento", "Editar"]],
+                                ["Painel", "Financeiro", "Pagamentos", "Detalhes do pagamento", "Editar"]],
       "detalhe do jogo" => [-> { match_path(matches(:weekend_game)) }, ["Painel", "Jogos", "Detalhes do jogo"]],
-      "nova despesa" => [-> { new_expense_path }, ["Painel", "Despesas", "Nova despesa"]],
+      "nova despesa" => [-> { new_expense_path }, ["Painel", "Financeiro", "Despesas", "Nova despesa"]],
       "configuração" => [-> { edit_financial_setting_path }, %w(Painel Planejamento Configuração)],
     }.each do |name, (path, labels)|
       it "mostra Painel > Seção > Página na #{name}" do

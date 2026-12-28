@@ -1,7 +1,7 @@
 <section class="<%= planning_card_classes %>" aria-labelledby="projection-heading">
   <h2 id="projection-heading" class="text-lg font-semibold mb-1">Projeção da rotina</h2>
   <% if projection.empty? %>
-    <p class="text-sm text-neutral-600">Sem pagamentos nos últimos 6 meses. Lance pagamentos mensais e diários para projetar o caixa.</p>
+    <p class="text-sm text-neutral-600">Sem pagamentos nos últimos <%= projection.setting.projection_months %> meses. Lance pagamentos mensais e diários para projetar o caixa.</p>
   <% else %>
     <p class="text-sm text-neutral-600 mb-3">
       Pior mês, média e melhor mês dos pagamentos de <%= l(projection.months.first.month, format: "%m/%Y") %>

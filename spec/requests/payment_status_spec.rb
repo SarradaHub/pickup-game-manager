@@ -18,13 +18,19 @@ RSpec.describe("Situação dos pagamentos e totais", type: :request) do
   end
 
   describe "totais de recebido e a receber" do
-    { "/pagamentos" => "pagamentos", "/devedores" => "devedores", "/" => "painel" }.each do |path, name|
+    { "/pagamentos" => "pagamentos", "/devedores" => "devedores" }.each do |path, name|
       it "aparecem em #{name}" do
         get path
 
         expect(totals_card("Recebido").text).to(include(format_brl_text(Payment.total_received)))
         expect(totals_card("A receber").text).to(include(format_brl_text(Payment.total_pending)))
       end
+    end
+
+    it "aparecem no painel" do
+      get root_path
+
+      expect(response.body).to(include(format_brl_text(Payment.total_received), format_brl_text(Payment.total_pending)))
     end
 
     it "somam pagos e pendentes de todos os períodos" do
@@ -94,5 +100,26 @@ RSpec.describe("Situação dos pagamentos e totais", type: :request) do
     charge = Athlete.find_by!(name: "Atleta novo").payments.sole
     expect(charge).to(have_attributes(status: "pending", auto_generated: true, session_id: nil))
     expect(Payment.total_pending).to(eq(pending + charge.amount))
+  end
+
+  it "atleta gravado pela Fila de Times entra pendente e só fica em dia depois do pagamento" do
+    # Grava como a Fila de Times: direto no banco, sem o callback de cadastro.
+    now = Time.current
+    Athlete.insert!({ name: "Veio da Fila", joined_at: now, created_at: now, updated_at: now }) # rubocop:disable Rails/SkipsModelValidations
+    athlete = Athlete.find_by!(name: "Veio da Fila")
+
+    get atletas_path, params: { q: "Veio da Fila" }
+
+    charge = athlete.payments.sole
+    row = page.at_css("##{ActionView::RecordIdentifier.dom_id(athlete, :row)}")
+    expect(charge).to(have_attributes(status: "pending", auto_generated: true))
+    expect(row.text).to(include(format_brl_text(charge.amount)))
+    expect(row.text).not_to(include("Em dia"))
+
+    charge.update!(status: "paid")
+    get atletas_path, params: { q: "Veio da Fila" }
+
+    row = page.at_css("##{ActionView::RecordIdentifier.dom_id(athlete, :row)}")
+    expect(row.text).to(include("Em dia"))
   end
 end

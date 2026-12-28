@@ -5,5 +5,5 @@ class AthleteMatch < ApplicationRecord
   belongs_to :match, foreign_key: :session_id, inverse_of: :athlete_matches
 
   validates :person_id, uniqueness: { scope: :session_id }
-  validates :role, inclusion: { in: %w(line goalkeeper) }
+  validates :role, inclusion: { in: ->(_attendance) { Catalog.keys(:attendance_roles) } }
 end

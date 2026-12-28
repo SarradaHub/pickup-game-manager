@@ -11,7 +11,18 @@
       Custo com as despesas padrão e diarista de equilíbrio (mensalista a <%= brl(@event.monthly_registration) %>)
       para o caixa de hoje e o caixa realista em <%= l(@event.date || Time.zone.today, format: "%d/%m/%Y") %>.
     </p>
-    <div class="overflow-x-auto">
+    <ul class="grid gap-3 md:hidden">
+      <% @matrix.each do |cell| %>
+        <li class="rounded-lg border border-neutral-200 p-3">
+          <p class="font-medium text-neutral-900"><%= cell.teams %> times · <%= Catalog.label(:prize_tiers, cell.prize_tier) %></p>
+          <p class="mt-1 text-sm text-neutral-600"><%= cell.people %> pessoas · custo <%= brl(cell.cost) %></p>
+          <% cell.daily_by_cash.each do |label, fee| %>
+            <p class="mt-1 text-sm text-neutral-700">Diarista (<%= label %>): <%= brl_or_dash(fee) %></p>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <div class="hidden overflow-x-auto md:block">
       <table class="w-full text-sm">
         <thead class="text-left text-neutral-500">
           <tr>
@@ -20,7 +31,7 @@
             <th class="py-1 pr-3 text-right">Pessoas</th>
             <th class="py-1 pr-3 text-right">Custo</th>
             <% @matrix.first.daily_by_cash.each_key do |label| %>
-              <th class="py-1 pr-3 text-right">Diarista (<%= label %>)</th>
+              <th class="whitespace-nowrap py-1 pr-3 text-right">Diarista (<%= label %>)</th>
             <% end %>
           </tr>
         </thead>
@@ -28,11 +39,11 @@
           <% @matrix.each do |cell| %>
             <tr>
               <td class="py-1 pr-3"><%= cell.teams %></td>
-              <td class="py-1 pr-3"><%= PlannedEvent::PRIZE_TIERS[cell.prize_tier] %></td>
+              <td class="py-1 pr-3"><%= Catalog.label(:prize_tiers, cell.prize_tier) %></td>
               <td class="py-1 pr-3 text-right"><%= cell.people %></td>
-              <td class="py-1 pr-3 text-right"><%= brl(cell.cost) %></td>
+              <td class="whitespace-nowrap py-1 pr-3 text-right"><%= brl(cell.cost) %></td>
               <% cell.daily_by_cash.each_value do |fee| %>
-                <td class="py-1 pr-3 text-right"><%= brl_or_dash(fee) %></td>
+                <td class="whitespace-nowrap py-1 pr-3 text-right"><%= brl_or_dash(fee) %></td>
               <% end %>
             </tr>
           <% end %>

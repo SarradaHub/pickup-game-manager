@@ -1,16 +1,18 @@
-<% content_for :title, "Devedores" %>
+<% content_for :title, "Financeiro" %>
 
-<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-  <%= page_header "Devedores", subtitle: "Atletas com pelo menos um pagamento pendente" %>
+<div class="flex flex-col gap-6">
+  <%= page_header "Financeiro",
+                  subtitle: "Controle de pagamentos de atletas, receitas extras, despesas da pelada e inadimplência.",
+                  actions: primary_action_link("Registrar pagamento", new_payment_path),
+                  wrapper: nil %>
 
   <%= render "shared/finance_tabs" %>
-
   <%= render "payments/totals", totals: @payment_totals %>
 
-  <%= render "shared/list_toolbar", url: devedores_path, frame: list_frame_id(:debtors), placeholder: "Buscar por nome ou telefone" %>
-
-  <%= turbo_frame_tag list_frame_id(:debtors), class: "md:col-span-12", target: "_top" do %>
-    <%= render "debtors/list" %>
-  <% end %>
-
+  <section class="<%= card_classes %>">
+    <%= render "shared/list_toolbar", url: devedores_path, frame: list_frame_id(:debtors), placeholder: "Buscar por nome ou telefone" %>
+    <%= turbo_frame_tag list_frame_id(:debtors), target: "_top" do %>
+      <%= render "debtors/list" %>
+    <% end %>
+  </section>
 </div>

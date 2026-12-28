@@ -23,6 +23,7 @@ class FinancialSettingsController < ApplicationController
       financial_setting: [
         *FinancialSetting::MONEY_FIELDS,
         *FinancialSetting::COUNT_FIELDS,
+        :match_formats,
         :monthly_category_id, :daily_category_id, :friendly_category_id
       ],
     )

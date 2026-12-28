@@ -8,10 +8,10 @@ RSpec.describe("Hierarquia de ação, cartões clicáveis e modal destrutivo", t
   describe "Novo no page_header" do
     {
       "/atletas" => ["Novo atleta", "/athletes/new"],
-      "/pagamentos" => ["Registrar pagamento", "/payments/new"],
-      "/receitas" => ["Nova receita", "/incomes/new"],
-      "/despesas" => ["Nova despesa", "/expenses/new"],
-      "/matches" => ["Agendar jogo", "/matches/new"],
+      "/pagamentos" => ["+ Novo pagamento", "/payments/new"],
+      "/receitas" => ["+ Nova receita", "/incomes/new"],
+      "/despesas" => ["+ Nova despesa", "/expenses/new"],
+      "/matches" => ["Novo jogo", "/matches/new"],
     }.each do |path, (label, href)|
       it "#{path} tem um único primário sólido no cabeçalho, largura total no mobile" do
         get path
@@ -28,22 +28,20 @@ RSpec.describe("Hierarquia de ação, cartões clicáveis e modal destrutivo", t
   describe "atalhos do Painel" do
     before { get root_path }
 
-    it "oferece os 4 fluxos em grade de 2 colunas no mobile" do
-      grid = page.at_css("div.grid-cols-2.lg\\:grid-cols-4")
-      hrefs = grid.css("a").pluck("href")
+    it "oferece os cinco atalhos do protótipo" do
+      section = page.at_css("section[aria-labelledby='quick-actions-title']")
+      hrefs = section.css("a").pluck("href")
 
-      expect(hrefs).to(eq(["/athletes/new", "/payments/new", "/incomes/new", "/expenses/new"]))
-      expect(grid["class"]).to(include("gap-3"))
+      expect(hrefs).to(eq(["/payments/new", "/matches/new", "/athletes/new", "/incomes/new", "/expenses/new"]))
     end
 
-    it "mantém só Registrar pagamento como primário sólido, com título e descrição" do
-      links = page.css("div.grid-cols-2.lg\\:grid-cols-4 a")
+    it "mantém só Registrar pagamento como primário sólido" do
+      section = page.at_css("section[aria-labelledby='quick-actions-title']")
+      links = section.css("a")
       solid = links.select { |a| a["class"].include?("bg-secondary-600") }
 
-      expect(solid.map { |a| a.at_css("span.font-semibold").text }).to(eq(["Registrar pagamento"]))
-      expect(links).to(all(satisfy { |a| a.css("span.block").size == 2 && a["class"].include?("min-h-[44px]") }))
-      expect((links.to_a - solid).pluck("class")).to(all(include("border-gray-300", "bg-white",
-                                                                 "hover:border-secondary-600")))
+      expect(solid.map { |a| a.text.squish }).to(eq(["Registrar pagamento"]))
+      expect(links.pluck("class")).to(all(include("min-h-[44px]")))
     end
   end
 
@@ -61,10 +59,11 @@ RSpec.describe("Hierarquia de ação, cartões clicáveis e modal destrutivo", t
       expect(edit_link["class"]).to(include("relative", "z-10", "min-h-[44px]"))
     end
 
-    it "os jogos viram cartões clicáveis" do
+    it "os jogos aparecem na agenda e nos cartões mobile" do
       get matches_path
 
-      expect(page.css("#matches li a.after\\:absolute").size).to(eq(Match.count))
+      expect(page.css("#matches tr").size).to(eq(Match.count))
+      expect(page.css("ul[aria-label='Jogos'] li a.after\\:absolute").size).to(eq(Match.count))
     end
   end
 

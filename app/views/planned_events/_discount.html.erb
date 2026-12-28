@@ -10,27 +10,48 @@
     </label>
     <%= submit_tag "Simular", name: nil, class: button_classes(variant: :secondary, size: :sm) %>
   <% end %>
-  <div class="overflow-x-auto">
+  <% simulations = break_evens.transform_values { |break_even| break_even.simulation(monthly_fee) } %>
+  <div class="grid gap-3 md:hidden">
+    <% simulations.each do |label, simulation| %>
+      <article class="rounded-lg border border-neutral-200 p-3">
+        <h3 class="mb-2 font-medium text-neutral-900"><%= label %></h3>
+        <dl class="grid gap-1 text-sm">
+          <div class="flex items-start justify-between gap-3">
+            <dt class="text-neutral-600">Diarista paga</dt>
+            <dd class="text-right font-semibold text-neutral-900"><%= brl_or_dash(simulation[:daily_fee]) %></dd>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <dt class="text-neutral-600">Desconto do diarista sobre <%= brl(event.daily_registration) %></dt>
+            <dd class="whitespace-nowrap text-right text-neutral-900"><%= brl_or_dash(simulation[:daily_discount]) %></dd>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <dt class="text-neutral-600">Desconto do mensalista sobre <%= brl(event.monthly_registration) %></dt>
+            <dd class="whitespace-nowrap text-right text-neutral-900"><%= brl(simulation[:monthly_discount]) %></dd>
+          </div>
+        </dl>
+      </article>
+    <% end %>
+  </div>
+  <div class="hidden overflow-x-auto md:block">
     <table class="w-full text-sm">
       <thead class="text-left text-neutral-500">
         <tr>
           <th class="py-1 pr-3"></th>
-          <% break_evens.each_key do |label| %><th class="py-1 pr-3 text-right"><%= label %></th><% end %>
+          <% break_evens.each_key do |label| %><th class="whitespace-nowrap py-1 pr-3 text-right"><%= label %></th><% end %>
         </tr>
       </thead>
       <tbody class="divide-y divide-neutral-100">
-        <% simulations = break_evens.transform_values { |break_even| break_even.simulation(monthly_fee) } %>
         <tr>
           <th class="py-1.5 pr-3 text-left font-normal text-neutral-600">Diarista paga</th>
-          <% simulations.each_value do |simulation| %><td class="py-1.5 pr-3 text-right font-semibold"><%= brl_or_dash(simulation[:daily_fee]) %></td><% end %>
+          <% simulations.each_value do |simulation| %><td class="whitespace-nowrap py-1.5 pr-3 text-right font-semibold"><%= brl_or_dash(simulation[:daily_fee]) %></td><% end %>
         </tr>
         <tr>
           <th class="py-1.5 pr-3 text-left font-normal text-neutral-600">Desconto do diarista sobre <%= brl(event.daily_registration) %></th>
-          <% simulations.each_value do |simulation| %><td class="py-1.5 pr-3 text-right"><%= brl_or_dash(simulation[:daily_discount]) %></td><% end %>
+          <% simulations.each_value do |simulation| %><td class="whitespace-nowrap py-1.5 pr-3 text-right"><%= brl_or_dash(simulation[:daily_discount]) %></td><% end %>
         </tr>
         <tr>
           <th class="py-1.5 pr-3 text-left font-normal text-neutral-600">Desconto do mensalista sobre <%= brl(event.monthly_registration) %></th>
-          <% simulations.each_value do |simulation| %><td class="py-1.5 pr-3 text-right"><%= brl(simulation[:monthly_discount]) %></td><% end %>
+          <% simulations.each_value do |simulation| %><td class="whitespace-nowrap py-1.5 pr-3 text-right"><%= brl(simulation[:monthly_discount]) %></td><% end %>
         </tr>
       </tbody>
     </table>

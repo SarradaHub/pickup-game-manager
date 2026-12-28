@@ -1,9 +1,11 @@
 <% content_for :title, "Atletas" %>
 
 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-  <%= page_header "Atletas", subtitle: "Gerencie todos os atletas cadastrados no sistema", actions: primary_action_link("Novo atleta", new_athlete_path) %>
+  <%= page_header "Atletas", subtitle: "Cadastro dos atletas e situação financeira individual.", actions: primary_action_link("Novo atleta", new_athlete_path) %>
 
-  <%= render "shared/list_toolbar", url: atletas_path, frame: list_frame_id(:athletes), placeholder: "Buscar por nome ou telefone" %>
+  <div class="md:col-span-12">
+    <%= render "shared/list_toolbar", url: atletas_path, frame: list_frame_id(:athletes), placeholder: "Buscar por nome ou telefone" %>
+  </div>
 
   <%= turbo_frame_tag list_frame_id(:athletes), class: "md:col-span-12", target: "_top" do %>
     <%= render "athletes/list" %>

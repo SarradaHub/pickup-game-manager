@@ -3,14 +3,20 @@
   <div class="<%= ListHelper::TABLE_WRAPPER_CLASSES %>">
     <table class="<%= ListHelper::TABLE_CLASSES %>">
       <thead class="bg-gray-50">
-        <tr><%= list_th "Data" %><%= list_th "Categoria" %><%= list_th "Valor", align: :right %></tr>
+        <tr><%= list_th "Data" %><%= list_th "Categoria" %><%= list_th "Valor", align: :right %><%= list_th "Ações", align: :right %></tr>
       </thead>
       <tbody id="incomes" class="divide-y divide-gray-100">
         <% @incomes.each do |income| %>
-          <tr id="<%= dom_id(income, :row) %>" class="hover:bg-gray-50">
+          <tr id="<%= dom_id(income, :row) %>" class="even:bg-gray-50 hover:bg-gray-100">
             <%= list_td { ui_link_to(l(income.date, format: "%d/%m/%Y"), income_path(income), class: "font-medium tabular-nums", aria: { label: "Receita #{income.type} em #{l(income.date, format: '%d/%m/%Y')}" }) } %>
             <%= list_td { text_badge(income.type || "Sem categoria", tone: :success) } %>
             <%= list_td(align: :right) { format_brl(income.unit_value, tipo: :income, class_name: "font-semibold") } %>
+            <%= list_td(align: :right) do %>
+              <div class="inline-flex justify-end gap-1">
+                <%= link_to "Editar", edit_income_path(income), class: button_classes(variant: :secondary, size: :sm), data: { turbo_frame: "form_modal" } %>
+                <%= destroy_button "Excluir", income_path(income), confirm: "Excluir esta receita?", size: :sm %>
+              </div>
+            <% end %>
           </tr>
         <% end %>
       </tbody>
@@ -21,7 +27,7 @@
       <%= render "shared/list_card", title: l(income.date, format: "%d/%m/%Y"), path: income_path(income),
                                      lines: [format_brl(income.unit_value, tipo: :income, class_name: "font-semibold")],
                                      badge: text_badge(income.type || "Sem categoria", tone: :success),
-                                     actions: ui_link_to("Editar", edit_income_path(income), class: "relative z-10 min-w-[44px]") %>
+                                     actions: ui_link_to("Editar", edit_income_path(income), class: "relative z-10 min-w-[44px]", data: { turbo_frame: "form_modal" }) %>
     <% end %>
   </ul>
   <%= render "shared/pagination", pagy: @pagy, frame: list_frame_id(:incomes) %>

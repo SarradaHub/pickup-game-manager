@@ -29,17 +29,20 @@ module FormFieldsHelper
   # Options: as: (form builder method), required:, wrapper_class:, choices: (for selects); the rest go to the input.
   def form_field(form, attribute, label:, as: :text_field, **options)
     required = options.fetch(:required, false)
+    html_required = options.delete(:html_required) { required }
     wrapper_class = options.delete(:wrapper_class)
     choices = options.delete(:choices)
+    include_blank = options.delete(:include_blank) { required ? "Selecione" : true }
+    include_blank = nil if include_blank == false
     errors = form.object.errors[attribute]
     input_id = "#{form.object_name}_#{attribute}"
     error_id = "#{input_id}-error"
-    options.merge!(id: input_id, required: required, class: input_classes(options[:class], invalid: errors.any?),
+    options.merge!(id: input_id, required: html_required, class: input_classes(options[:class], invalid: errors.any?),
                    aria: { invalid: errors.any?, describedby: (error_id if errors.any?) }.compact)
 
     tag.div(class: wrapper_class) do
       input = if choices
-                form.public_send(as, attribute, choices, { include_blank: required ? "Selecione" : true }, options)
+                form.public_send(as, attribute, choices, { include_blank: include_blank }, options)
               else
                 form.public_send(as, attribute, options)
               end

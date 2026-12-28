@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe(FinancialSummary, type: :model) do
-  fixtures :payments, :expenses, :transaction_categories
+  fixtures :payments, :expenses, :incomes, :transaction_categories
 
   describe ".period_summary" do
     let(:date_range) { Date.parse("2025-01-01")..Date.parse("2025-12-31") }
@@ -101,10 +101,11 @@ RSpec.describe(FinancialSummary, type: :model) do
       result = described_class.period_summary(expense_only_range)
 
       expect(result[:income]).to(be_empty)
-      expect(result[:income_value]).to(eq(0))
+      expect(result[:extras_value]).to(eq(50))
+      expect(result[:income_value]).to(eq(50))
       expect(result[:expenses]).not_to(be_empty)
       expect(result[:expenses_value]).to(be > 0)
-      expect(result[:profit]).to(eq(-result[:expenses_value]))
+      expect(result[:profit]).to(eq(result[:income_value] - result[:expenses_value]))
     end
   end
 
@@ -113,7 +114,8 @@ RSpec.describe(FinancialSummary, type: :model) do
 
     it "correctly calculates income value from payments" do
       result = described_class.period_summary(date_range)
-      expected_income = Payment.where(date: date_range, status: "paid").sum(:amount)
+      expected_income = Payment.where(date: date_range, status: "paid").sum(:amount) +
+                        Income.where(date: date_range).sum(:unit_value)
 
       expect(result[:income_value]).to(eq(expected_income))
     end

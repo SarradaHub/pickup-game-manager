@@ -43,7 +43,7 @@ RSpec.describe("Eventos planejados", type: :request) do
   end
 
   it "mostra equilíbrio nas quatro colunas de caixa e o desconto simulado" do
-    Income.create!(transaction_category: TransactionCategory.create!(name: "Amistoso"), unit_value: 3000,
+    Income.create!(transaction_category: TransactionCategory.find_or_create_by!(name: "Amistoso"), unit_value: 3000,
                    date: Date.new(2027, 1, 9))
 
     get planned_event_path(event, mensalista: 30)

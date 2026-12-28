@@ -1,12 +1,9 @@
 class FinancialPlanning
   # Pior mês, média e melhor mês dos pagamentos recentes viram as três projeções.
   class AttendanceProjection
-    CLOSED_MONTHS = 6
-    SCENARIOS = {
-      pessimistic: "Pessimista",
-      realistic: "Realista",
-      optimistic: "Otimista",
-    }.freeze
+    def self.scenarios
+      Catalog.labels(:projection_scenarios).transform_keys(&:to_sym)
+    end
 
     Scenario = Data.define(:key, :label, :mensalistas, :diarias, :friendly, :revenue, :surplus)
     MonthRow = Data.define(:month, :mensalistas, :diarias, :friendly)
@@ -34,7 +31,7 @@ class FinancialPlanning
     end
 
     def scenarios
-      @scenarios ||= SCENARIOS.to_h { |key, label| [key, build_scenario(key, label)] }
+      @scenarios ||= self.class.scenarios.to_h { |key, label| [key, build_scenario(key, label)] }
     end
 
     def cash_at(date, scenario_key, current_cash)
@@ -62,16 +59,20 @@ class FinancialPlanning
     def pick(key, values)
       return 0.to_d if empty?
 
-      case key
-      when :pessimistic then values.min.to_d
-      when :optimistic then values.max.to_d
+      case Catalog.scenario_pick(key)
+      when "min" then values.min.to_d
+      when "max" then values.max.to_d
       else values.sum.to_d / values.size
       end
     end
 
+    def closed_months
+      setting.projection_months.presence || Catalog.limit(:fallback_projection_months)
+    end
+
     def window
-      first = today.beginning_of_month << CLOSED_MONTHS
-      closed = (0...CLOSED_MONTHS).map { |offset| first >> offset }
+      first = today.beginning_of_month << closed_months
+      closed = (0...closed_months).map { |offset| first >> offset }
       current = today.beginning_of_month
       active_current_month? ? closed + [current] : closed
     end
@@ -107,7 +108,7 @@ class FinancialPlanning
     end
 
     def range
-      (today.beginning_of_month << CLOSED_MONTHS)..today.end_of_month
+      (today.beginning_of_month << closed_months)..today.end_of_month
     end
   end
 end

@@ -1,0 +1,43 @@
+<% confirmed = confirmed_ids.size %>
+<% expected = confirmed * daily_fee.to_d %>
+<% balance = expected - match.court_cost.to_d %>
+<div class="mb-4 flex flex-wrap items-start justify-between gap-2 border-b border-gray-200 pb-4">
+  <div>
+    <h2 id="roster-title" class="text-lg font-semibold text-gray-900">Lista: <%= match.display_title %></h2>
+    <p class="mt-1 text-sm text-gray-500"><%= match_schedule_label(match) %> · <%= match.location %></p>
+  </div>
+  <span class="rounded-full bg-secondary-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-secondary-800">
+    <%= match.capacity ? "#{confirmed}/#{match.capacity}" : confirmed %> confirmados
+  </span>
+</div>
+
+<div class="mb-4 grid grid-cols-2 gap-4 rounded-lg bg-gray-100 p-4">
+  <div>
+    <p class="text-xs font-medium text-gray-500">Custo quadra</p>
+    <p class="font-semibold tabular-nums text-red-700"><%= match.court_cost ? format_brl_text(match.court_cost) : "—" %></p>
+  </div>
+  <div>
+    <p class="text-xs font-medium text-gray-500">Equivalente (<%= confirmed %>×)</p>
+    <p class="font-semibold tabular-nums <%= balance.negative? ? "text-amber-700" : "text-emerald-700" %>"><%= format_brl_text(expected) %></p>
+  </div>
+</div>
+
+<ul class="flex flex-col">
+  <% athletes.each do |athlete| %>
+    <% checked = confirmed_ids.include?(athlete.id) %>
+    <li>
+      <%= button_to attendance_match_path(match, jogo: match.id), method: :patch,
+                    params: { athlete_id: athlete.id },
+                    class: "flex min-h-[44px] w-full items-center justify-between gap-4 rounded-lg px-2 py-1 text-left hover:bg-gray-100",
+                    form: { class: "w-full" } do %>
+        <span class="flex items-center gap-2">
+          <span class="inline-flex size-4 items-center justify-center rounded border <%= checked ? "border-secondary-600 bg-secondary-600 text-white" : "border-gray-300 bg-white" %>" aria-hidden="true">
+            <%= "✓" if checked %>
+          </span>
+          <span class="text-sm font-semibold text-gray-900"><%= athlete.name %></span>
+        </span>
+        <span class="sr-only"><%= checked ? "Remover da lista" : "Confirmar na lista" %></span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

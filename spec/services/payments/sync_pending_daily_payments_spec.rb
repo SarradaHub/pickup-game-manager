@@ -180,10 +180,13 @@ RSpec.describe(Payments::SyncPendingDailyPayments) do
     end
   end
 
-  it "não faz nada sem categoria de diária configurada" do
+  it "cria a categoria de diária quando ela ainda não existe e cobra a rodada" do
     setting.update!(daily_category: nil)
-    allow(TransactionCategory).to(receive(:find_by).and_return(nil))
+    TransactionCategory.where(name: %w(Diário daily)).find_each do |category|
+      category.update!(name: "categoria-antiga-#{category.id}")
+    end
 
-    expect { Match.create!(date: game_day, location: "COPM") }.not_to(change(Payment, :count))
+    expect { Match.create!(date: game_day, location: "COPM") }.to(change(Payment.auto_generated, :count).by(4))
+    expect(FinancialSetting.current.daily_category.name).to(eq("Diário"))
   end
 end

@@ -1,5 +1,5 @@
 class FinancialPlanning
-  # Comparação 4, 5 e 6 times nas três faixas de prêmio, com as despesas padrão da configuração.
+  # Comparação dos times permitidos nas três faixas de prêmio, com as despesas padrão da configuração.
   class EventMatrix
     Cell = Data.define(:teams, :prize_tier, :people, :cost, :daily_by_cash)
 
@@ -11,8 +11,8 @@ class FinancialPlanning
     end
 
     def rows
-      PlannedEvent::TEAM_RANGE.flat_map do |teams|
-        PlannedEvent::PRIZE_TIERS.keys.map { |tier| build_cell(teams, tier) }
+      setting.event_team_range.flat_map do |teams|
+        PlannedEvent.prize_tier_keys.map { |tier| build_cell(teams, tier) }
       end
     end
 

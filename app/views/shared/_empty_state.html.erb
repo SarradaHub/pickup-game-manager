@@ -6,7 +6,9 @@
   </span>
   <p class="max-w-md text-sm text-gray-600"><%= message %></p>
   <% if local_assigns[:action_label] && local_assigns[:action_path] %>
+    <% action_data = local_assigns.fetch(:action_data, {}) %>
+    <% action_data = { turbo_frame: "form_modal" }.merge(action_data) if action_path.to_s.end_with?("/new") %>
     <%= link_to action_label, action_path, class: button_classes(variant: local_assigns.fetch(:action_variant, :secondary), size: compact ? :sm : :base),
-                                           data: local_assigns.fetch(:action_data, {}) %>
+                                           data: action_data %>
   <% end %>
 </div>

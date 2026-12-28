@@ -31,6 +31,10 @@ RSpec.describe(FinancialPlanning) do
       expect(described_class.mensalistas_for(45)).to(eq(18))
       expect(described_class.mensalistas_for(54)).to(eq(22))
     end
+
+    it "usa a proporção informada" do
+      expect(described_class.mensalistas_for(45, share: 0.5)).to(eq(23))
+    end
   end
 
   describe ".ceil_div" do

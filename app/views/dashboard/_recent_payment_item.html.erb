@@ -10,9 +10,7 @@
         Sem jogo · <%= l(payment.date, format: "%d/%m/%Y") %>
       <% end %>
     </p>
-    <span class="inline-flex items-center rounded-full px-2 py-1 text-xs font-medium mt-1 <%= payment.status == 'paid' ? 'bg-success-100 text-success-800 border border-success-200' : 'bg-warning-100 text-warning-800 border border-warning-200' %>">
-      <%= payment.status == 'paid' ? 'Pago' : 'Pendente' %>
-    </span>
+    <%= payment_status_badge(payment.status) %>
   </div>
 </div>
 

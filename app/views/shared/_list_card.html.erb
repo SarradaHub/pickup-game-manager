@@ -6,7 +6,7 @@
                                     "focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary-600" %>
     <%= badge if local_assigns[:badge] %>
   </div>
-  <% Array(local_assigns[:lines]).compact_blank.first(2).each do |line| %>
+  <% Array(local_assigns[:lines]).compact_blank.each do |line| %>
     <p class="mt-1 text-sm text-gray-600"><%= line %></p>
   <% end %>
   <% if local_assigns[:actions] %>

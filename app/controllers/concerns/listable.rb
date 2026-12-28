@@ -2,8 +2,6 @@ module Listable
   extend ActiveSupport::Concern
   include Pagy::Method
 
-  PER_PAGE = 20
-
   included do
     helper_method :list_filters, :list_sorts, :current_sort
   end
@@ -34,7 +32,7 @@ module Listable
   end
 
   def paginate(scope)
-    @pagy, records = pagy(:offset, scope, limit: PER_PAGE)
+    @pagy, records = pagy(:offset, scope, limit: Catalog.limit(:per_page))
     records
   end
 

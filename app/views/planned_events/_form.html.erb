@@ -21,11 +21,13 @@
   <%= form_section "Formato", number: 2, description: "Times, premiação e tamanho dos elencos." do %>
     <label class="grid gap-1 text-sm">
       <span>Times</span>
-      <%= f.select :teams, PlannedEvent::TEAM_RANGE.to_a, {}, class: planning_input_classes %>
+      <% team_options = FinancialSetting.current.event_team_range.to_a %>
+      <% team_options |= [event.teams] if event.teams.present? %>
+      <%= f.select :teams, team_options, {}, class: planning_input_classes %>
     </label>
     <label class="grid gap-1 text-sm">
       <span>Premiação</span>
-      <%= f.select :prize_tier, PlannedEvent::PRIZE_TIERS.invert, {}, class: planning_input_classes %>
+      <%= f.select :prize_tier, PlannedEvent.prize_tier_options, {}, class: planning_input_classes %>
     </label>
     <label class="grid gap-1 text-sm">
       <span>Jogadores de linha por time</span>
@@ -49,7 +51,7 @@
   <% end %>
 
   <% if event.new_record? %>
-    <p class="text-xs text-neutral-500">Arbitragem, churrasco, goleiros e premiação entram como despesas iniciais. Depois você edita e adiciona outras.</p>
+    <p class="text-xs text-neutral-500"><%= Catalog.default_event_cost_labels.to_sentence %> entram como despesas iniciais. Depois você edita e adiciona outras.</p>
   <% end %>
   <div><%= f.submit event.new_record? ? "Criar evento" : "Salvar evento", class: "#{button_classes} w-full sm:w-auto" %></div>
 <% end %>
